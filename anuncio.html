@@ -105,8 +105,11 @@ async function sincronizar() {
         srv[n] = m; if (mudou) subir.push(n);
       });
       marc = srv; gravarLocal(marc);
-      for (const n of subir) await enviar(n);
-      try { localStorage.setItem(CHAVE_SINC, '1'); } catch (e) {}
+      (async () => {                    // sobe por trás, sem travar a lista
+        for (const n of subir) await enviar(n);
+        try { localStorage.setItem(CHAVE_SINC, '1'); } catch (e) {}
+        if (subir.length) aviso('✅ ' + subir.length + ' marcação(ões) deste aparelho salvas na planilha');
+      })();
     } else { marc = srv; gravarLocal(marc); }
   } catch (e) { /* sem internet: segue com a cópia do aparelho */ }
 }
