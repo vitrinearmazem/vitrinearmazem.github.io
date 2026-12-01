@@ -1510,7 +1510,7 @@
  },
  "69": {
   "arquivo": "69-casale-vagao-misturador-vertimix-70-com-balanca.html",
-  "situacao": "Disponível",
+  "situacao": "Vendido",
   "dados": {
    "n": 69,
    "cat": "Implemento",
@@ -1531,7 +1531,8 @@
   },
   "antigos": [],
   "capaVersao": "474f3878",
-  "atualizado": "2026-11-24"
+  "atualizado": "2026-12-01",
+  "saiuEm": "2026-12-01"
  },
  "70": {
   "arquivo": "70-tanque-1-000-litros-com-pneus-bomba-fmc-e-mangueira-para-cat.html",
@@ -1757,14 +1758,14 @@
   "atualizado": "2026-11-26"
  },
  "79": {
-  "arquivo": "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html",
+  "arquivo": "79-baldan-grade-aradora-16x34-espacamento-360mm.html",
   "situacao": "Disponível",
   "dados": {
    "n": 79,
    "cat": "Implemento",
    "cond": "Usado",
    "marca": "Baldan",
-   "desc": "Grade aradora 16 discos,34 polegadas, espaçamento 360 ,",
+   "desc": "Grade aradora 16x34 espaçamento 360mm",
    "ano": 2021,
    "estado": "Semi novo",
    "regiao": "Valentim Gentil",
@@ -1777,7 +1778,9 @@
    ],
    "disp": "1 unidade"
   },
-  "antigos": [],
+  "antigos": [
+   "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html"
+  ],
   "capaVersao": "aeb3d11d",
   "atualizado": "2026-12-01"
  },
