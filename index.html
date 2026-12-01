@@ -165,6 +165,8 @@ a.card,a.dest{text-decoration:none;cursor:pointer}
 .ficha div{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:8px 10px}
 .ficha small{display:block;font-size:12px;color:var(--mut)}
 .ficha b{font-weight:500;font-size:15px}
+.iinfo{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.5}
+.iinfo small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
 .ipreco{font-size:30px;font-weight:600;color:var(--texto);font-family:"Barlow Semi Condensed",Arial,sans-serif}
 .ipreco.bx{color:var(--verde)}
 .ivalidade{font-size:14px;color:var(--laranja);font-weight:500}
@@ -525,7 +527,9 @@ function abrirItem(n, semHistorico) {
     (baixou(i) ? '<div class="risc" style="font-size:15px">' + brl(i.valorAnt) + '</div>' : '') +
     '<div class="ipreco' + (baixou(i) ? ' bx' : '') + '">' + brl(i.valor) + '</div>' +
     (emOferta(i) ? '<div class="ivalidade">🔥 Oferta da semana, válida até ' + ddmm(i.ofertaAte) + '</div>' : '') +
-    '<div class="ficha">' + ficha + '</div></div></div>';
+    '<div class="ficha">' + ficha + '</div>' +
+    (i.info ? '<div class="iinfo"><small>Sobre a máquina</small>' + esc(String(i.info).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim()).replace(/\n/g, '<br>') + '</div>' : '') +
+    '</div></div>';
   document.getElementById('iAcoes').innerHTML = '<div class="in">' +
     '<button class="zap" onclick="abrirInteresse()">💬 Tenho interesse</button>' +
     '<button class="bt2" onclick="abrirProposta()">💰 Fazer proposta</button>' +
