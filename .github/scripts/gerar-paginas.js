@@ -83,6 +83,7 @@ h1{margin:0;font-size:26px;font-weight:600;line-height:1.15}
 .ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;font-size:15px}
 .ficha small{display:block;font-size:12px;color:var(--sec)}
 .texto{margin:14px 16px 0;font-size:15px;line-height:1.5}
+.info{font-size:15px;line-height:1.55}
 .quem{gap:8px}
 .quem .rot{font-size:12px;color:var(--sec)}
 .quem .nm{font-family:"Barlow Semi Condensed",Arial,sans-serif;font-size:20px;font-weight:600;color:var(--azul)}
@@ -161,7 +162,7 @@ const SCRIPT_FOTOS = '<script>(function(){var f=document.getElementById("fotos")
 function ldProduto(i, url, disponibilidade) {
   const o = {
     '@context': 'https://schema.org', '@type': 'Product', name: titulo(i), sku: String(i.n),
-    description: textoMaquina(i), category: i.cat || undefined,
+    description: (infoUmaLinha(i) ? infoUmaLinha(i) + ' ' : '') + textoMaquina(i), category: i.cat || undefined,
     image: (i.fotos || []).filter(Boolean),
     itemCondition: i.cond === 'Novo' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
     offers: {
@@ -182,6 +183,20 @@ function ldProduto(i, url, disponibilidade) {
   if (i.marca) o.brand = { '@type': 'Brand', name: i.marca };
   if (Number(i.valor) > 0) o.offers.price = Math.round(Number(i.valor));
   return o;
+}
+
+// Descrição da máquina (coluna "Descrição no site" da aba Ofertas). Vazia = só o texto padrão.
+const infoDe = i => String(i.info || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+const infoUmaLinha = i => infoDe(i).replace(/\s*\n+\s*/g, ' ').trim();
+function blocoInfo(i) {
+  const t = infoDe(i);
+  return t ? '<div class="box"><div class="tt">Sobre a máquina</div><div class="info">' + esc(t).replace(/\n/g, '<br>') + '</div></div>' : '';
+}
+function descMeta(i) {   // descrição para o Google (até ~155 caracteres)
+  const base = [titulo(i), i.ano, String(i.cond || '').toLowerCase()].filter(Boolean).join(', ') + (i.regiao ? ', em ' + i.regiao : '') + '.';
+  const extra = infoUmaLinha(i);
+  const t = extra ? base + ' ' + extra : textoMaquina(i);
+  return t.length > 155 ? t.slice(0, 152).replace(/\s+\S*$/, '') + '…' : t;
 }
 
 function textoMaquina(i) {
@@ -205,7 +220,7 @@ function paginaDisponivel(i, cfg, capa) {
     .filter(x => x[1] !== '' && x[1] != null).map(x => '<div><small>' + x[0] + '</small>' + esc(x[1]) + '</div>').join('');
   const zap = i.link || ('https://wa.me/' + WHATS + '?text=' + encodeURIComponent('Olá Vitor! Vi na Vitrine Armazém o item nº ' + i.n + ' – ' + t + '.'));
 
-  return cabeca(tituloAba, textoMaquina(i).slice(0, 155), url, capa,
+  return cabeca(tituloAba, descMeta(i), url, capa,
       ldProduto(i, url, reservado ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'), true) +
     '<div class="trilha"><a href="/">Vitrine</a> › <a href="/#cat-' + encodeURIComponent(i.cat || '') + '">' + esc(i.cat) + '</a> › ' + esc(i.desc) + '</div>' +
     blocoFotos(i, reservado ? '<span class="selo res">Reservado</span>' : '', false) +
@@ -214,6 +229,7 @@ function paginaDisponivel(i, cfg, capa) {
     '<div class="acoes"><a class="bt zap" href="' + esc(zap) + '" target="_blank" rel="noopener">' + ICONE_ZAP + 'Chamar no WhatsApp</a>' +
     '<a class="bt sec" href="/#item-' + encodeURIComponent(i.n) + '">Tenho interesse</a></div>' +
     '<div class="box"><div class="tt">Ficha da máquina</div><div class="ficha">' + ficha + '</div></div>' +
+    blocoInfo(i) +
     '<div class="texto">' + esc(textoMaquina(i)) + '</div>' +
     quemVende(cfg) +
     '<div class="vt"><div class="tt">Veja também</div>' +
