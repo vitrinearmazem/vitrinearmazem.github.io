@@ -62,12 +62,10 @@
 <script>
 const URL_DADOS = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
 const RODAPE = 'Armazém do Agro – São José do Rio Preto/SP. Veja mais máquinas em vitrinearmazem.com.br';
-// Canais em uso. O MF Rural está pausado (é pago e não deixa divulgar a vitrine):
-// para voltar, é só colocar ['mf','MF Rural'] de novo nesta lista.
+// Canais em uso (o MF Rural foi abandonado em dez/2026).
 const SITES = [['olx','OLX'], ['fb','Facebook']];
 // Todos os canais que já foram usados: servem para avisar o que precisa sair do ar,
-// inclusive anúncios antigos que ficaram no MF Rural.
-const SITES_TODOS = [['olx','OLX'], ['fb','Facebook'], ['mf','MF Rural']];
+const SITES_TODOS = [['olx','OLX'], ['fb','Facebook']];
 const CHAVE = 'kit_anuncio_v1';
 const app = document.getElementById('app');
 let itens = [], filtro = 'falta', atual = null;
@@ -89,7 +87,7 @@ function enviar(n) {
     .catch(() => aviso('⚠️ Não consegui salvar na planilha. Confira a internet e marque de novo.'));
 }
 function gravar(o, n) { gravarLocal(o); if (n != null) enviar(String(n)); }
-let marc = ler(); // { n: { nome, olx:'20/10/2026', fb:'', mf:'', tirado, textoT, textoD } }
+let marc = ler(); // { n: { nome, olx:'20/10/2026', fb:'', tirado, textoT, textoD } }
 async function sincronizar() {
   try {
     const j = await fetch(URL_DADOS + '?acao=kitLer', { credentials:'omit' }).then(r => r.json());
