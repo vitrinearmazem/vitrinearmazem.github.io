@@ -148,7 +148,7 @@
   },
   "antigos": [],
   "capaVersao": "35b40949",
-  "atualizado": "2026-11-24",
+  "atualizado": "2026-12-01",
   "saiuEm": "2026-11-11"
  },
  "8": {
@@ -1755,5 +1755,155 @@
   "antigos": [],
   "capaVersao": "fbdcbe9a",
   "atualizado": "2026-11-26"
+ },
+ "79": {
+  "arquivo": "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 79,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Baldan",
+   "desc": "Grade aradora 16 discos,34 polegadas, espaçamento 360 ,",
+   "ano": 2021,
+   "estado": "Semi novo",
+   "regiao": "Valentim Gentil",
+   "valor": 70000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1nI4V3TTh3F_CYbiAtbELP2AmZ1MjJngj&sz=w1200",
+    "https://drive.google.com/thumbnail?id=15ewan9bz5r2Shq8hIK466kOsI4vun5hi&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1lz6Rynaw7p6WHgDf7xcljVpJdrPao6EX&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "aeb3d11d",
+  "atualizado": "2026-12-01"
+ },
+ "80": {
+  "arquivo": "80-baldan-subsolador-hidraulico-5-hastes-com-rodas.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 80,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Baldan",
+   "desc": "Subsolador hidráulico, 5 hastes com rodas",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 7300,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1yPOj6E9zrwJQVAux7sfcbsHfAt5iCrfh&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1RvmcDQYGsbAtuPmLwe5cDjPYgC7jP49m&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1qMdD5-jE4A7f-RF2IDd39b2nRcOFFQzF&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "12f185ee",
+  "atualizado": "2026-12-01"
+ },
+ "81": {
+  "arquivo": "81-jacto-pulverizador-canhao-400litros.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 81,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Jacto",
+   "desc": "Pulverizador canhão, 400litros",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 10000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1bLp13OFq-kytNRgtIfKGJhXaspvUjbme&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1FEIiO0Opz01tbvICxdZMI1E1c4eGp3pt&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1SHRnZpmEOz1Cr_F2t3MvS-hTA2QkmcGI&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "eb685d8b",
+  "atualizado": "2026-12-01"
+ },
+ "82": {
+  "arquivo": "82-carreta-vasculante-6ton-9-mts-cubicos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 82,
+   "cat": "Implemento",
+   "cond": "Novo",
+   "marca": "",
+   "desc": "Carreta vasculante 6ton, 9 mts cúbicos",
+   "ano": 2026,
+   "estado": "",
+   "regiao": "Valentim Gentil",
+   "valor": 30000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1vjzL9qJTuz1Bna1i_bUXT7eNSghKQDN-&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1x388uzQqK5p2iv43daR9ZForLC8uwx8E&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1S4k7OqKRxVguecUGJBPv19ktYHahVFwW&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "7de67630",
+  "atualizado": "2026-12-01"
+ },
+ "83": {
+  "arquivo": "83-carreta-madeira-roda-simples.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 83,
+   "cat": "Implemento",
+   "cond": "Novo",
+   "marca": "",
+   "desc": "Carreta madeira roda simples",
+   "ano": "",
+   "estado": "Novo",
+   "regiao": "Votuporanga",
+   "valor": 10000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=10UzmlzUjA6xzN6OaK3HWX7VWIXxUf1u3&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1tTNXDNcBc2_2Fc4DGONOhBYpCZVgdFUS&sz=w1200",
+    "https://drive.google.com/thumbnail?id=18AJztoIo187BvuVJ7cg0Ji0yPDzvX1w1&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "98bd604d",
+  "atualizado": "2026-12-01"
+ },
+ "84": {
+  "arquivo": "84-tatu-marchesan-subsolador-7-hastes-ast-matic-500-com-rolo-e.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 84,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Tatu Marchesan",
+   "desc": "Subsolador 7 hastes AST Matic 500 com rolo e discos de corte",
+   "ano": 2017,
+   "estado": "Semi novo",
+   "regiao": "Votuporanga",
+   "valor": 55000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1PjWLH0tkXsRaVbvYxL8PKBlt4Z0fA6nc&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1aI0CiO48lGcqphyyzlzIX1sF6LivHI8G&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1UF8bIPcyud03a7GnWbqXQyHOdhbC_QSZ&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "f4d3b5ff",
+  "atualizado": "2026-12-01"
  }
 }
