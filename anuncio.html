@@ -76,10 +76,40 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const brl = v => v ? Number(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}) : 'Consulte';
 const hojeTxt = () => new Date().toLocaleDateString('pt-BR');
 
-// ---------- marcações (ficam só neste celular) ----------
+// ---------- marcações (ficam na planilha: aba Kit_Anuncios; o aparelho guarda só uma cópia) ----------
+// Na primeira vez em cada aparelho, o que estava marcado só nele sobe para a planilha.
+// Depois disso, a planilha manda: todo aparelho vê a mesma coisa.
+const CHAVE_SINC = 'kit_anuncio_sinc_v1';
 function ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } }
-function gravar(o) { try { localStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) {} }
-let marc = ler(); // { n: { nome, olx:'20/10/2026', fb:'', mf:'', textoT, textoD } }
+function gravarLocal(o) { try { localStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) {} }
+function enviar(n) {
+  const r = marc[n] || {};
+  return fetch(URL_DADOS + '?acao=kitGravar&n=' + encodeURIComponent(n) + '&r=' + encodeURIComponent(JSON.stringify(r)), { credentials:'omit' })
+    .then(x => x.json()).then(j => { if (!j.ok) throw 0; })
+    .catch(() => aviso('⚠️ Não consegui salvar na planilha. Confira a internet e marque de novo.'));
+}
+function gravar(o, n) { gravarLocal(o); if (n != null) enviar(String(n)); }
+let marc = ler(); // { n: { nome, olx:'20/10/2026', fb:'', mf:'', tirado, textoT, textoD } }
+async function sincronizar() {
+  try {
+    const j = await fetch(URL_DADOS + '?acao=kitLer', { credentials:'omit' }).then(r => r.json());
+    if (!j || !j.ok) return;
+    const srv = j.marc || {};
+    let jaSinc = false; try { jaSinc = localStorage.getItem(CHAVE_SINC) === '1'; } catch (e) {}
+    if (!jaSinc) {                      // primeira vez neste aparelho: junta o que só ele tinha
+      const subir = [];
+      Object.keys(marc).forEach(n => {
+        const s = srv[n] || {}, l = marc[n] || {}, m = { ...s };
+        let mudou = false;
+        Object.keys(l).forEach(k => { if (l[k] && !s[k]) { m[k] = l[k]; mudou = true; } });
+        srv[n] = m; if (mudou) subir.push(n);
+      });
+      marc = srv; gravarLocal(marc);
+      for (const n of subir) await enviar(n);
+      try { localStorage.setItem(CHAVE_SINC, '1'); } catch (e) {}
+    } else { marc = srv; gravarLocal(marc); }
+  } catch (e) { /* sem internet: segue com a cópia do aparelho */ }
+}
 
 function aviso(t) { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', 2600); }
 
@@ -204,7 +234,7 @@ function lista() {
   window.scrollTo(0, 0);
 }
 
-function tirado(n) { marc[n].tirado = hojeTxt(); gravar(marc); lista(); }
+function tirado(n) { marc[n].tirado = hojeTxt(); gravar(marc, n); lista(); }
 
 function abrir(n) {
   const i = itens.find(x => String(x.n) === String(n)); if (!i) return;
@@ -252,7 +282,7 @@ function abrir(n) {
   app.querySelectorAll('.chk input').forEach(c => c.onchange = () => {
     const o = marc[i.n] = marc[i.n] || {};
     o.nome = titulo(i); o[c.dataset.k] = c.checked ? hojeTxt() : ''; delete o.tirado;
-    gravar(marc); c.closest('.chk').querySelector('em').textContent = o[c.dataset.k];
+    gravar(marc, i.n); c.closest('.chk').querySelector('em').textContent = o[c.dataset.k];
     if (completo(i.n)) aviso('✅ Oferta nº ' + i.n + ' postada nos dois sites');
   });
   window.scrollTo(0, 0);
@@ -360,11 +390,12 @@ function salvarTexto(campo, v, padrao) {
   const o = marc[atual.n] = marc[atual.n] || {};
   o.nome = o.nome || tituloPadrao(atual);
   if (v === padrao) delete o[campo]; else o[campo] = v;
-  gravar(marc);
+  gravarLocal(marc);
+  clearTimeout(salvarTexto.t); const n = atual.n; salvarTexto.t = setTimeout(() => enviar(n), 1500); // espera parar de digitar
 }
 function restaurar() {
   if (!atual) return;
-  const o = marc[atual.n] || {}; delete o.textoT; delete o.textoD; gravar(marc);
+  const o = marc[atual.n] || {}; delete o.textoT; delete o.textoD; gravar(marc, atual.n);
   abrir(atual.n); aviso('Texto padrão restaurado');
 }
 function proximo() {
@@ -374,8 +405,8 @@ function proximo() {
   if (prox) abrir(prox.n); else lista();
 }
 
-fetch(URL_DADOS + '?formato=json', { credentials:'omit' })
-  .then(r => r.json())
+Promise.all([fetch(URL_DADOS + '?formato=json', { credentials:'omit' }).then(r => r.json()), sincronizar()])
+  .then(([d]) => d)
   .then(d => {
     itens = (d.itens || []).filter(i => i.disp !== 'Vendido').map(i => ({ ...i, fotos: i.fotos || [] }));
     itens.sort((a, b) => (Number(a.n) || 0) - (Number(b.n) || 0));
