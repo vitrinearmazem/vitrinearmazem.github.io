@@ -105,7 +105,14 @@ function tituloPadrao(i) {
   let t = nomeMaquina(i);
   if (i.ano && t.indexOf(String(i.ano)) < 0) t += ' ' + i.ano;
   t = t.replace(/\s+/g, ' ').trim();
-  if (t.length > 60) { t = t.slice(0, 60); t = t.slice(0, t.lastIndexOf(' ') > 30 ? t.lastIndexOf(' ') : 60); }
+  if (t.length > 60) {
+    t = t.slice(0, 61);                                                 // 61: se o 61º for espaço, a palavra 60 está inteira
+    t = t.slice(0, t.lastIndexOf(' ') > 30 ? t.lastIndexOf(' ') : 60);
+    // não terminar em palavra solta: "…com rolo e" -> "…com rolo"
+    const solta = /[\s,;\/\-–]+(e|ou|com|c\/|sem|de|da|do|das|dos|p|p\/|para|pra|na|no|em|a|o|\+|&)?$/i;
+    let ant;
+    do { ant = t; t = t.replace(solta, '').trim(); } while (t !== ant && t.length > 30);
+  }
   return t;
 }
 function descricaoPadrao(i) {
