@@ -102,7 +102,7 @@
  },
  "6": {
   "arquivo": "6-valtra-bm-145.html",
-  "situacao": "Disponível",
+  "situacao": "Indisponível",
   "dados": {
    "n": 6,
    "cat": "Trator",
@@ -123,7 +123,8 @@
   },
   "antigos": [],
   "capaVersao": "04ee4854",
-  "atualizado": "2026-12-01"
+  "atualizado": "2026-12-03",
+  "saiuEm": "2026-12-03"
  },
  "7": {
   "arquivo": "7-stara-subsolador-5h-asa-cr-com-discos-corte.html",
@@ -1908,5 +1909,105 @@
   "antigos": [],
   "capaVersao": "f4d3b5ff",
   "atualizado": "2026-12-01"
+ },
+ "85": {
+  "arquivo": "85-valtra-bh-145.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 85,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "Valtra",
+   "desc": "BH 145",
+   "ano": 2015,
+   "estado": "Usado",
+   "regiao": "Catanduva- SP",
+   "valor": 210000,
+   "hor": 5200,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1NuCpTHVHUKGFPhdvIONKztcq02XqPmWD&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1l3Sd1S0SW1XaYz87SGQXhnzxugIO_mRN&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1kk5uFDweLvHrZuUv90MC6NhcGJpRaBZP&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "9e5edfca",
+  "atualizado": "2026-12-03"
+ },
+ "86": {
+  "arquivo": "86-valtra-785.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 86,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "Valtra",
+   "desc": "785",
+   "ano": 2009,
+   "estado": "Usado",
+   "regiao": "Catanduva- SP",
+   "valor": 93500,
+   "hor": 8000,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1kuFXDF5A99ARjTOR2YVWMi-M6OqKfjBt&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1l5HB2rCqU2BCFozoRnF-_CYouhEa6kKi&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1hhAaSCWsEAId6lgYS2Qf_6OFGb0WDIY6&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "83a070f1",
+  "atualizado": "2026-12-03"
+ },
+ "87": {
+  "arquivo": "87-valtra-bm-110.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 87,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "Valtra",
+   "desc": "Bm 110",
+   "ano": 2009,
+   "estado": "Usado",
+   "regiao": "Catanduva -SP",
+   "valor": 159000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1vszVu_WDphhmwI7KsUzfWMCgb4x5_BX7&sz=w1200",
+    "https://drive.google.com/thumbnail?id=18SSOFh4SMktnqJ8orpuoAlvWtQ79fbmP&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1Hm1Jxf4Ujww1vybhZhsCGEjYzE_waGLx&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "49951c23",
+  "atualizado": "2026-12-03"
+ },
+ "88": {
+  "arquivo": "88-valtra-bh-180.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 88,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "Valtra",
+   "desc": "BH 180",
+   "ano": 2016,
+   "estado": "Usado",
+   "regiao": "Catanduva- SP",
+   "valor": 215000,
+   "hor": 6500,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=15O7OZ_3UMQIh9cbyMuQffkQ5lr0PHwTv&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1_Q80H2MmoGfUaQTEGnkbOtyw3C-x83GC&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1lQChpP5in1uuKYLpJMsCXNrmqRDVRxw2&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "d3b4e157",
+  "atualizado": "2026-12-03"
  }
 }
