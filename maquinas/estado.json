@@ -2009,5 +2009,30 @@
   "antigos": [],
   "capaVersao": "d3b4e157",
   "atualizado": "2026-12-07"
+ },
+ "89": {
+  "arquivo": "89-aerofertil-aerosolo-com-adubadeira-2-30-m-56-laminas-reforma.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 89,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Aerofertil",
+   "desc": "Aerosolo com adubadeira 2,30 m, 56 lâminas – reformado",
+   "ano": "",
+   "estado": "Reformado",
+   "regiao": "Ribeirão Preto",
+   "valor": 79500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1apGBqfeedDII7DZyxIXXQPLXLWnnQOIN&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1dlckJRIHPpQVW2XKLd_fZXwhX188mo3N&sz=w1200",
+    "https://drive.google.com/thumbnail?id=19jjgm34QcuAqwc73lxfos7HLiHBbphvX&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "0c0ad2f7",
+  "atualizado": "2026-12-07"
  }
 }
