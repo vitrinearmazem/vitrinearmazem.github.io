@@ -583,7 +583,7 @@ function compartilharFoto() {
 function compartilharLink() {
   fecharPaineis();
   const i = itemAtual; if (!i) return;
-  const url = SITE + paginaDe(i);
+  const url = SITE + paginaDe(i) + '?v=1';   // ?v=1 faz o link abrir esta mesma página completa (e o WhatsApp mostra a foto na prévia)
   const texto = titulo(i) + ' – ' + brl(i.valor) + ' na Vitrine Armazém';
   if (navigator.share) { navigator.share({title: titulo(i), text: texto, url: url}).catch(() => {}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url), '_blank');
@@ -1082,7 +1082,13 @@ function iniciar(d) {
   prepararDados(d);
   trocarModo(location.hash === '#procura' ? 'procura' : 'vitrine');
   const m = location.hash.match(/^#item-(.+)$/);
-  if (m) { history.replaceState(null, '', location.pathname); abrirItem(decodeURIComponent(m[1])); }
+  const acao = new URLSearchParams(location.search).get('acao');   // vem dos botões da página da máquina (Google)
+  if (m) {
+    history.replaceState(null, '', location.pathname); abrirItem(decodeURIComponent(m[1]));
+    if (itemAtual && acao === 'interesse') abrirInteresse();
+    if (itemAtual && acao === 'proposta') abrirProposta();
+    if (itemAtual && acao === 'compartilhar') abrirCompartilhar();
+  }
   const mc = location.hash.match(/^#cat-(.+)$/);
   if (mc) {
     const cat = decodeURIComponent(mc[1]);

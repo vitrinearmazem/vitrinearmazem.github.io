@@ -78,6 +78,7 @@ h1{margin:0;font-size:26px;font-weight:600;line-height:1.15}
 .bt{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-radius:10px;padding:14px;font-size:17px;font-weight:600}
 .bt.zap{background:var(--verde);color:#fff}
 .bt.sec{background:#fff;color:var(--azul);border:1px solid var(--azul);font-size:16px;padding:13px}
+.dupla{display:flex;gap:10px}.dupla .bt{flex:1;padding:13px 8px}
 .box{margin:16px 16px 0;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .box .tt{font-family:"Barlow Semi Condensed",Arial,sans-serif;font-size:18px;font-weight:600}
 .ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;font-size:15px}
@@ -111,8 +112,11 @@ const GA_TAG = '<script async src="https://www.googletagmanager.com/gtag/js?id=G
 
 const ICONE_ZAP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.2A8.4 8.4 0 1 1 21 11.5z"></path></svg>';
 
-function cabeca(t, desc, url, capa, ld, indexar) {
+function cabeca(t, desc, url, capa, ld, indexar, nItem) {
   return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">' +
+    // Link compartilhado (termina em ?v=1): a pessoa vai direto para a página completa do item na Vitrine.
+    // A prévia do WhatsApp continua usando a foto desta página, e quem chega pelo Google fica aqui.
+    (nItem != null ? '<script>if(/[?&]v=1/.test(location.search))location.replace("/#item-' + encodeURIComponent(nItem) + '");</script>' : '') +
     GA_TAG +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<title>' + esc(t) + '</title>' +
@@ -221,13 +225,15 @@ function paginaDisponivel(i, cfg, capa) {
   const zap = i.link || ('https://wa.me/' + WHATS + '?text=' + encodeURIComponent('Olá Vitor! Vi na Vitrine Armazém o item nº ' + i.n + ' – ' + t + '.'));
 
   return cabeca(tituloAba, descMeta(i), url, capa,
-      ldProduto(i, url, reservado ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'), true) +
+      ldProduto(i, url, reservado ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'), true, i.n) +
     '<div class="trilha"><a href="/">Vitrine</a> › <a href="/#cat-' + encodeURIComponent(i.cat || '') + '">' + esc(i.cat) + '</a> › ' + esc(i.desc) + '</div>' +
     blocoFotos(i, reservado ? '<span class="selo res">Reservado</span>' : '', false) +
     '<div class="topo"><h1>' + esc(t) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
     '<div class="preco">' + brl(i.valor) + '</div></div>' +
     '<div class="acoes"><a class="bt zap" href="' + esc(zap) + '" target="_blank" rel="noopener">' + ICONE_ZAP + 'Chamar no WhatsApp</a>' +
-    '<a class="bt sec" href="/#item-' + encodeURIComponent(i.n) + '">Tenho interesse</a></div>' +
+    '<a class="bt sec" href="/?acao=interesse#item-' + encodeURIComponent(i.n) + '">💬 Tenho interesse</a>' +
+    '<div class="dupla"><a class="bt sec" href="/?acao=proposta#item-' + encodeURIComponent(i.n) + '">💰 Fazer proposta</a>' +
+    '<a class="bt sec" href="/?acao=compartilhar#item-' + encodeURIComponent(i.n) + '">↗ Compartilhar</a></div></div>' +
     '<div class="box"><div class="tt">Ficha da máquina</div><div class="ficha">' + ficha + '</div></div>' +
     blocoInfo(i) +
     '<div class="texto">' + esc(textoMaquina(i)) + '</div>' +
