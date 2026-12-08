@@ -826,15 +826,22 @@ function desenharStory(cv, p, logo) {
   c.fillStyle = AMB; c.fillText(tp, x0 + ic + 30, yt);
   // Quem procura
   c.fillStyle = '#fff'; c.font = '50px Arial'; textoCentro(c, 'Produtor da região procura:', yt + 152);
-  // Cartão com o que está sendo procurado (nome longo: a letra diminui para caber em até 2 linhas)
+  // Cartão com o que está sendo procurado: a letra diminui até o texto caber inteiro (nunca corta palavra)
   const nomeProc = (p.marca ? p.marca + ' – ' : '') + p.desc;
-  let fs = 88, linhas = [];
-  for (const t of [88, 78, 70]) {
+  let fs = 88, linhas = [], coube = false;
+  const tentativas = [[88, 2], [78, 2], [70, 2], [70, 3], [62, 3], [56, 3], [50, 4], [46, 4], [42, 5], [38, 5]];
+  for (const [t, max] of tentativas) {
     fs = t; c.font = 'bold ' + t + 'px Arial';
     linhas = quebrarTexto(c, nomeProc, W - 280);
-    if (linhas.length <= 2) break;
+    if (linhas.length <= max) { coube = true; break; }
   }
-  linhas = linhas.slice(0, 3);
+  if (!coube) {
+    // texto enorme: mostra 5 linhas e termina com reticências
+    linhas = linhas.slice(0, 5);
+    let ult = linhas[4];
+    while (ult.length && c.measureText(ult + '…').width > W - 280) ult = ult.slice(0, -1);
+    linhas[4] = ult.trim() + '…';
+  }
   const lh = Math.round(fs * 1.18);
   const cond = p.cond === 'Tanto faz' ? 'Novo ou usado' : p.cond;
   const det = [cond, p.qtd > 1 ? p.qtd + ' unidades' : '', p.regiao].filter(Boolean).join('  •  ');
