@@ -1937,7 +1937,7 @@
  },
  "86": {
   "arquivo": "86-valtra-785.html",
-  "situacao": "Disponível",
+  "situacao": "Vendido",
   "dados": {
    "n": 86,
    "cat": "Trator",
@@ -1958,7 +1958,8 @@
   },
   "antigos": [],
   "capaVersao": "83a070f1",
-  "atualizado": "2026-12-07"
+  "atualizado": "2026-12-08",
+  "saiuEm": "2026-12-08"
  },
  "87": {
   "arquivo": "87-valtra-bm-110.html",
