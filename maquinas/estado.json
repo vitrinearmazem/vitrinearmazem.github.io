@@ -123,7 +123,7 @@
   },
   "antigos": [],
   "capaVersao": "04ee4854",
-  "atualizado": "2026-12-07",
+  "atualizado": "2026-12-09",
   "saiuEm": "2026-12-03"
  },
  "7": {
@@ -2035,5 +2035,30 @@
   "antigos": [],
   "capaVersao": "0c0ad2f7",
   "atualizado": "2026-12-07"
+ },
+ "90": {
+  "arquivo": "90-new-holland-tl5-100-cabinado-com-reversor-mecanico.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 90,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "New Holland",
+   "desc": "TL5.100 cabinado com reversor mecânico",
+   "ano": 2024,
+   "estado": "Semi novo",
+   "regiao": "Palestina",
+   "valor": 245000,
+   "hor": 150,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1kb0fFG3NJflWJbqpsDMdlDzd18re2kZx&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1OX19QX5Nr7I7bnycAUg0pgQckRC6YAVW&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1hvr6LPYOIrLr5BOPjLlpm3ybCwsxkElf&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "e2b1b41f",
+  "atualizado": "2026-12-09"
  }
 }
