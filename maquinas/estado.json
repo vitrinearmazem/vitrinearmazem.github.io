@@ -1760,7 +1760,7 @@
  },
  "79": {
   "arquivo": "79-baldan-grade-aradora-16x34-espacamento-360mm.html",
-  "situacao": "Disponível",
+  "situacao": "Vendido",
   "dados": {
    "n": 79,
    "cat": "Implemento",
@@ -1783,7 +1783,8 @@
    "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html"
   ],
   "capaVersao": "aeb3d11d",
-  "atualizado": "2026-12-07"
+  "atualizado": "2026-12-10",
+  "saiuEm": "2026-12-10"
  },
  "80": {
   "arquivo": "80-baldan-subsolador-hidraulico-5-hastes-com-rodas.html",
