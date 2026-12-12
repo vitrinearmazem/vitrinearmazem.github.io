@@ -1783,7 +1783,7 @@
    "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html"
   ],
   "capaVersao": "aeb3d11d",
-  "atualizado": "2026-12-10",
+  "atualizado": "2026-12-12",
   "saiuEm": "2026-12-10"
  },
  "80": {
@@ -2061,5 +2061,176 @@
   "antigos": [],
   "capaVersao": "e2b1b41f",
   "atualizado": "2026-12-09"
+ },
+ "92": {
+  "arquivo": "92-cremasco-distribuidor-de-sementes-cremasco-600-kg.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 92,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Cremasco",
+   "desc": "Distribuidor de sementes Cremasco 600 kg",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 4500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1HPSJOgWj4HOOAkgdn649Wud8mSB9DvKs&sz=w1200",
+    "https://drive.google.com/thumbnail?id=11g68qTmr4ABJGJR19naAnTd6p780XrOj&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "0d0fcc03",
+  "atualizado": "2026-12-12"
+ },
+ "93": {
+  "arquivo": "93-baldan-grade-roma-16x28.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 93,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Baldan",
+   "desc": "Grade Roma 16x28",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 26000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=148wsnCulFpcP7avAKhbCFoS-13abtXp2&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1DU6vDBCXEv_mv8fit3OEVawiKWfyiEWw&sz=w1200",
+    "https://drive.google.com/thumbnail?id=13YGwqtfS3kP5_i9DmnwQmqbclxzxzJSF&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "fbdda3cc",
+  "atualizado": "2026-12-12"
+ },
+ "94": {
+  "arquivo": "94-tatu-grade-niveladora-tatu-32-discos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 94,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Tatu",
+   "desc": "Grade niveladora Tatu 32 discos",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 15500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1srrzbM1bGd5HT61Wm-Llg8G0fHda9HEU&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1r3geiXDrnn9GM4Z8tpv2y9ma3q70TQzB&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1OAcmFlnK1ygTPEqr6AzKno6CZXSB9T0m&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "f9b54c94",
+  "atualizado": "2026-12-12"
+ },
+ "95": {
+  "arquivo": "95-baldan-cultivador-baldan-modelo-c-cac.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 95,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Baldan",
+   "desc": "Cultivador Baldan modelo C CAC",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 11000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1jv3u6w6_BTX_6p5uFpxJJU6cTmK4OdBC&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1ggzeIUclFwq83K6YTVvxyX4xVpvpYD_k&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1aVFDkVLzWJpqi5jEmWx_Ty6qotW_N3UC&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "847e606b",
+  "atualizado": "2026-12-12"
+ },
+ "96": {
+  "arquivo": "96-vicon-distribuidor-de-sementes-vicon-giro-540.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 96,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Vicon",
+   "desc": "Distribuidor de sementes Vicon Giro 540",
+   "ano": 2023,
+   "estado": "Semi novo",
+   "regiao": "Votuporanga",
+   "valor": 5500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=16d9wBja2q7XEaLfXzDRwI7ZsxKOyZ0ZN&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1xYYhlZrDlaUCkpMYBblnWBjF7FNZgD7E&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "6f0e9eb9",
+  "atualizado": "2026-12-12"
+ },
+ "97": {
+  "arquivo": "97-menta-vagao-forrageiro-menta-giromix-4-4.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 97,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Menta",
+   "desc": "Vagão forrageiro Menta Giromix 4.4",
+   "ano": 2019,
+   "estado": "Semi novo",
+   "regiao": "Votuporanga",
+   "valor": 60000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1JuGeiASEZ2dvLuKjFdWrOxH0xy2pl8vF&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1grzHgmQr4bZ7F5HHhxaHPar7RFasB3iK&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "f9217105",
+  "atualizado": "2026-12-12"
+ },
+ "98": {
+  "arquivo": "98-baldan-grade-niveladora-baldan-28-discos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 98,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Baldan",
+   "desc": "Grade niveladora Baldan 28 discos",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 12500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1wBCWJACGVzZiiRdpFtioaOepwHzBdusw&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1DAqu_VeY9Ktu__62irxS_70dsGN6G4fu&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "e8f9b74e",
+  "atualizado": "2026-12-12"
  }
 }
