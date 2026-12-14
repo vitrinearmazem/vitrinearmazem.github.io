@@ -2062,6 +2062,31 @@
   "capaVersao": "e2b1b41f",
   "atualizado": "2026-12-09"
  },
+ "91": {
+  "arquivo": "91-jf-picadeira-jf-60-de-cardan.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 91,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "JF",
+   "desc": "Picadeira JF 60 de Cardan",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 11000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=14g_SjtWpajO27UQ4f4t9w1nd3o9UHsYd&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1JfhAgfudMzIU_pNN_SmwkFrp54t3C0L7&sz=w1200",
+    "https://drive.google.com/thumbnail?id=11A-S8wrPjGfrTmPZadIP-fiuvLNmDFsM&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "6a8c4760",
+  "atualizado": "2026-12-14"
+ },
  "92": {
   "arquivo": "92-cremasco-distribuidor-de-sementes-cremasco-600-kg.html",
   "situacao": "Disponível",
