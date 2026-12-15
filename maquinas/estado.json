@@ -22,7 +22,7 @@
   },
   "antigos": [],
   "capaVersao": "ada8b9ad",
-  "atualizado": "2026-12-07",
+  "atualizado": "2026-12-15",
   "saiuEm": "2026-11-10"
  },
  "2": {
@@ -52,7 +52,7 @@
  },
  "3": {
   "arquivo": "3-asus-sulcador-1-linha.html",
-  "situacao": "Disponível",
+  "situacao": "Vendido",
   "dados": {
    "n": 3,
    "cat": "Implemento",
@@ -73,7 +73,8 @@
   },
   "antigos": [],
   "capaVersao": "9aab5668",
-  "atualizado": "2026-12-07"
+  "atualizado": "2026-12-15",
+  "saiuEm": "2026-12-15"
  },
  "5": {
   "arquivo": "5-baldan-grade-18x28-intermediaria-cri.html",
