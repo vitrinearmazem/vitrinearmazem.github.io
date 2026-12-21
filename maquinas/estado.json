@@ -1139,7 +1139,7 @@
  },
  "53": {
   "arquivo": "53-ford-caminhao-ford-f-4000-boiadeiro-mwm-229-turbinado.html",
-  "situacao": "Disponível",
+  "situacao": "Vendido",
   "dados": {
    "n": 53,
    "cat": "Veículos",
@@ -1160,7 +1160,8 @@
   },
   "antigos": [],
   "capaVersao": "c13f1e77",
-  "atualizado": "2026-12-07"
+  "atualizado": "2026-12-21",
+  "saiuEm": "2026-12-21"
  },
  "54": {
   "arquivo": "54-jumil-plantadeira-2040-2-linhas.html",
