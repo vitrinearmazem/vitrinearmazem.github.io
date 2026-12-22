@@ -1,0 +1,222 @@
+// App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js';
+import { telaPessoas, telaPessoa } from './pessoas.js';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js';
+import { telaVitrine, telaAnuncio } from './vitrine.js';
+import { telaFinanceiro } from './financeiro.js';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js';
+
+const app = document.getElementById('app');
+const ICONES = {
+  hoje: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 14.5l2.2 2.2 4.8-4.7"/></svg>',
+  pessoas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c2.3.8 4 3 4 5.5"/></svg>',
+  armazem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg>',
+  vitrine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+  financeiro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
+};
+const ABAS = [['hoje', 'Hoje'], ['pessoas', 'Pessoas'], ['armazem', 'Armazém'], ['vitrine', 'Vitrine'], ['financeiro', 'Financeiro']];
+
+// ---------- moldura comum das telas
+export function tela({ titulo, sub, voltar, busca, topoExtra = '', corpo = '', aba, fab }) {
+  app.onclick = null;
+  app.innerHTML = `
+    <header class="topo">
+      ${voltar ? `<button class="voltar" data-voltar>‹ ${esc(voltar)}</button>` : ''}
+      <div class="lin"><div class="f" style="flex:1"><h1>${esc(titulo)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+      ${aba === 'hoje' ? `<button class="av" style="background:var(--azul);color:#fff;border:0;cursor:pointer" data-conta aria-label="Conta">VP</button>` : ''}</div>
+      ${busca ? `<label class="busca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a93a5" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="${esc(busca)}" data-busca></label>` : ''}
+      ${topoExtra}
+    </header>
+    <main class="cont">${corpo}</main>
+    ${fab ? '<button class="fab" data-fab aria-label="Novo">+</button>' : ''}
+    <div class="barra"><nav>${ABAS.map(([k, n]) => `<a href="#/${k}" class="${k === aba ? 'on' : ''}">${ICONES[k]}${n}</a>`).join('')}</nav></div>`;
+  app.querySelector('[data-voltar]')?.addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/' + (aba || 'hoje')));
+  if (fab) app.querySelector('[data-fab]').onclick = fab;
+  app.querySelector('[data-conta]')?.addEventListener('click', menuConta);
+  // links dentro de cartões clicáveis não disparam o cartão
+  app.querySelectorAll('[data-pare]').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+  window.scrollTo(0, 0);
+  return app.querySelector('main');
+}
+export const ir = h => { location.hash = h; };
+export const recarregar = () => rota();
+
+// ---------- login
+async function telaLogin(msg = '') {
+  app.innerHTML = `<div class="login">
+    <img class="logo" src="icone.svg" alt="">
+    <h1>Armazém do Agro</h1><div class="sub" style="color:var(--tx2)">Entre com seu e-mail e senha</div>
+    <form class="form"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div class="bts" style="margin-top:18px"><button class="bt bt-p">Entrar</button></div>
+    <div class="erro">${esc(msg)}</div></form></div>`;
+  app.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await db.auth.signInWithPassword({ email: app.querySelector('#em').value.trim(), password: app.querySelector('#pw').value });
+    if (error) return telaLogin('E-mail ou senha não conferem.');
+    rota();
+  };
+}
+function menuConta() {
+  menu('Sua conta', [
+    { t: 'Trocar senha', f: trocarSenha },
+    { t: 'Sair', s: 'Desconectar este aparelho', f: async () => { await db.auth.signOut(); telaLogin(); } },
+  ]);
+}
+function trocarSenha() {
+  const c = abrirModal('Trocar senha', `<form class="form"><label for="n1">Nova senha</label><input id="n1" type="password" autocomplete="new-password" minlength="8" required><label for="n2">Repita a nova senha</label><input id="n2" type="password" autocomplete="new-password" minlength="8" required><div class="erro"></div><div class="bts"><button class="bt bt-p">Salvar</button></div></form>`);
+  c.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const a = c.querySelector('#n1').value, b = c.querySelector('#n2').value;
+    if (a !== b) { c.querySelector('.erro').textContent = 'As senhas não são iguais.'; return; }
+    const { error } = await db.auth.updateUser({ password: a });
+    if (error) { c.querySelector('.erro').textContent = error.message; return; }
+    fecharModal(); toast('Senha trocada');
+  };
+}
+
+// ---------- botão + (o que criar)
+export function menuNovo() {
+  menu('Novo', [
+    { t: 'Negociação', s: 'Alguém procurando uma máquina', f: () => formNegociacao({}) },
+    { t: 'Pessoa', s: 'Cliente, ofertante ou parceiro', f: () => formPessoa({}) },
+    { t: 'Anúncio na Vitrine', s: 'Máquina de terceiro ou particular', f: () => formAnuncio({}) },
+    { t: 'Produto do Armazém', s: 'Modelo novo com código', f: () => formProduto({}) },
+    { t: 'Venda', s: 'Item a item, pelo código', f: () => formVenda({}) },
+    { t: 'Pedido de compra', s: 'Para estoque ou para uma venda', f: () => formCompra({}) },
+    { t: 'Lançamento', s: 'Conta a pagar ou a receber', f: () => formLancamento({}) },
+  ]);
+}
+
+// ---------- busca geral
+async function buscaGeral(termo) {
+  const s = termo.trim();
+  if (s.length < 2) return '';
+  const n = parseInt(s, 10), dig = s.replace(/\D/g, '');
+  const [ps, ns, as, pr, vs] = await Promise.all([
+    q(db.from('pessoas').select('id,nome,telefone,cidade').or(dig.length >= 4 ? `telefone.ilike.%${dig.slice(-4)}%,nome.ilike.%${s}%` : `nome.ilike.%${s}%`).limit(8)),
+    q(db.from('negociacoes').select('id,numero,descricao,status,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').or(isNaN(n) ? `descricao.ilike.%${s}%` : `numero.eq.${n},descricao.ilike.%${s}%`).order('data', { ascending: false }).limit(8)),
+    q(db.from('anuncios').select('id,numero,descricao,marca,status,valor').or(isNaN(n) ? `descricao.ilike.%${s}%,marca.ilike.%${s}%` : `numero.eq.${n},descricao.ilike.%${s}%`).limit(8)),
+    q(db.from('produtos').select('id,codigo,nome,marca').or(`codigo.ilike.%${s}%,nome.ilike.%${s}%,marca.ilike.%${s}%`).limit(8)),
+    isNaN(n) ? Promise.resolve([]) : q(db.from('vendas').select('id,numero,descricao').eq('numero', n).limit(3)),
+  ]);
+  const bloco = (t, itens) => itens.length ? `<div class="sec">${t}</div>${itens.join('')}` : '';
+  const out = bloco('Pessoas', ps.map(p => `<a class="card" href="#/pessoa/${p.id}"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.telefone || '')} ${esc(p.cidade || '')}</div></a>`))
+    + bloco('Negociações', ns.map(x => `<a class="card" href="#/pessoa/${x.pessoa_id}?n=${x.id}"><div class="t">Nº ${x.numero} · ${esc(x.descricao)}</div><div class="s">${esc(x.pessoas?.nome || '')} ${tag(x.status)}</div></a>`))
+    + bloco('Produtos', pr.map(p => `<a class="card" href="#/produto/${p.id}"><div class="row"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div><div class="s">${esc(p.marca)}</div></a>`))
+    + bloco('Anúncios', as.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)} ${tag(a.status)}</div></a>`))
+    + bloco('Vendas', vs.map(v => `<a class="card" href="#/venda/${v.id}"><div class="t">Venda ${v.numero} · ${esc(v.descricao)}</div></a>`));
+  return out || '<div class="vazio">Nada encontrado.</div>';
+}
+function ligarBusca(main, conteudoOriginal) {
+  const inp = app.querySelector('[data-busca]');
+  if (!inp) return;
+  let t;
+  inp.oninput = () => {
+    clearTimeout(t);
+    t = setTimeout(async () => {
+      if (inp.value.trim().length < 2) { main.innerHTML = conteudoOriginal(); return; }
+      main.innerHTML = await buscaGeral(inp.value);
+    }, 250);
+  };
+}
+
+// ---------- tela Hoje
+const PALAVRAS_FRACAS = new Set('para com sem de da do das dos uma um com por mais muito ano anos novo nova usado usada linhas linha tipo marca cabinado cabine'.split(' '));
+const palavras = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PALAVRAS_FRACAS.has(w)));
+
+async function telaHoje() {
+  const h = hoje();
+  const [retornos, analise, vendasPend, contas, abertas, disp, decididos] = await Promise.all([
+    q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
+    q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
+    q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
+    q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome').is('pago_em', null).lte('vencimento', somaDias(h, 3)).order('vencimento')),
+    q(db.from('negociacoes').select('id,numero,descricao,marca,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
+    q(db.from('anuncios').select('id,numero,descricao,marca,valor').eq('status', 'Disponível')),
+    q(db.from('encaixes').select('negociacao_id,anuncio_id')),
+  ]);
+  // encaixes: basta uma palavra em comum; some quando decidido ou descartado
+  const ja = new Set(decididos.map(e => e.negociacao_id + e.anuncio_id));
+  const encaixes = [];
+  for (const n of abertas) {
+    if (n.anuncio_id) continue;
+    const pn = palavras(`${n.descricao} ${n.marca || ''}`);
+    if (!pn.size) continue;
+    const desc = new Set(String(n.anuncios_descartados || '').split(/\D+/).filter(Boolean).map(Number));
+    for (const a of disp) {
+      if (desc.has(a.numero) || ja.has(n.id + a.id)) continue;
+      const pa = palavras(`${a.descricao} ${a.marca || ''}`);
+      const comuns = [...pn].filter(w => pa.has(w));
+      if (comuns.length) encaixes.push({ n, a, peso: comuns.length });
+    }
+  }
+  encaixes.sort((x, y) => y.peso - x.peso);
+
+  const corpo = () => {
+    let out = '';
+    out += `<div class="sec">Ligar hoje <b>${retornos.length}</b></div>`;
+    out += retornos.length ? retornos.map(n => {
+      const d = diasAte(n.proximo_contato);
+      return `<a class="card" href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}</div>${bolinhaWa(n.pessoas?.telefone)}</div></a>`;
+    }).join('') : '<div class="vazio">Ninguém para ligar hoje.</div>';
+    if (encaixes.length) {
+      out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
+      out += encaixes.slice(0, 6).map((e, i) => `<div class="card"><div class="s" style="margin:0">${esc(e.n.pessoas?.nome || '')} procura · Nº ${e.n.numero}</div><div class="t">${esc(e.n.descricao)}</div><div class="s" style="margin-top:6px">Na vitrine: <b style="color:var(--tx)">Nº ${e.a.numero} · ${esc([e.a.marca, e.a.descricao].filter(Boolean).join(' '))} · ${rs0(e.a.valor)}</b></div><div class="bts"><button class="bt bt-p" data-serve="${i}">Serve</button><button class="bt bt-o" data-naoserve="${i}">Não serve</button></div></div>`).join('');
+    }
+    if (analise.length) {
+      out += `<div class="sec">Vitrine em análise <b>${analise.length}</b></div>`;
+      out += analise.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} · ${esc(a.regiao || '')} · ${rs0(a.valor)}</div></div>${tag('Aprovar', 't-a')}</div></a>`).join('');
+    }
+    if (vendasPend.length) {
+      out += `<div class="sec">Vendas pendentes <b>${vendasPend.length}</b></div>`;
+      out += vendasPend.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></a>`).join('');
+    }
+    if (contas.length) {
+      out += `<div class="sec">Contas até ${dCurta(somaDias(h, 3))} <b>${contas.length}</b></div>`;
+      out += contas.map(l => `<a class="card" href="#/financeiro/fluxo"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${quando(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></a>`).join('');
+    }
+    return out;
+  };
+  const main = tela({ titulo: 'Bom dia, Vitor'.replace('Bom dia', new Date().getHours() >= 18 ? 'Boa noite' : new Date().getHours() >= 12 ? 'Boa tarde' : 'Bom dia'), sub: dExtenso(h), busca: 'Buscar pessoa, máquina, código, telefone, nº…', aba: 'hoje', fab: menuNovo, corpo: corpo() });
+  ligarBusca(main, corpo);
+  const decidir = async (i, decisao) => {
+    const e = encaixes[i];
+    await q(db.from('encaixes').insert({ negociacao_id: e.n.id, anuncio_id: e.a.id, decisao }));
+    if (decisao === 'serve') await q(db.from('eventos').insert({ negociacao_id: e.n.id, pessoa_id: e.n.pessoa_id, anuncio_id: e.a.id, tipo: 'encaixe', texto: `Serve: anúncio Nº ${e.a.numero} · ${[e.a.marca, e.a.descricao].filter(Boolean).join(' ')} (${rs0(e.a.valor)})`, autor: 'Vitor' }));
+    toast(decisao === 'serve' ? 'Marcado: serve' : 'Descartado'); telaHoje();
+  };
+  main.addEventListener('click', ev => {
+    const s = ev.target.closest('[data-serve]'), n = ev.target.closest('[data-naoserve]');
+    if (s) decidir(+s.dataset.serve, 'serve'); else if (n) decidir(+n.dataset.naoserve, 'nao_serve');
+  });
+}
+
+// ---------- navegação
+async function rota() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return telaLogin();
+  const [caminho, busca] = location.hash.replace(/^#\/?/, '').split('?');
+  const [p, a] = caminho.split('/');
+  const params = new URLSearchParams(busca || '');
+  try {
+    if (!p || p === 'hoje') return await telaHoje();
+    if (p === 'pessoas') return await telaPessoas(a);
+    if (p === 'pessoa') return await telaPessoa(a, params.get('n'));
+    if (p === 'armazem') return await telaArmazem(a || 'produtos');
+    if (p === 'produto') return await telaProduto(a);
+    if (p === 'venda') return await telaVenda(a);
+    if (p === 'compra') return await telaCompra(a);
+    if (p === 'vitrine') return await telaVitrine(a || 'anuncios');
+    if (p === 'anuncio') return await telaAnuncio(a);
+    if (p === 'financeiro') return await telaFinanceiro(a || 'fluxo');
+    return await telaHoje();
+  } catch (e) {
+    console.error(e);
+    if (e?.code === 'PGRST301' || /JWT/.test(e?.message || '')) return telaLogin('Sua sessão expirou. Entre de novo.');
+    app.innerHTML = `<div class="login"><h1>Algo deu errado</h1><p>${esc(e.message || e)}</p><button class="bt bt-p" onclick="location.reload()">Tentar de novo</button></div>`;
+  }
+}
+window.addEventListener('hashchange', rota);
+db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') telaLogin(); });
+rota();

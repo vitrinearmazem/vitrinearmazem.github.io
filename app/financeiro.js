@@ -1,0 +1,114 @@
+// Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes } from './lib.js';
+import { tela, recarregar } from './app.js';
+import { formLancamento } from './forms.js';
+
+const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
+const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
+
+export async function telaFinanceiro(aba) {
+  await gerarFixosDoMes();
+  if (aba === 'resultado') return resultado();
+  if (aba === 'fixos') return fixos();
+  return fluxo();
+}
+
+// cria, uma vez por mês, as contas fixas ativas (igual ao robô do Gestão)
+async function gerarFixosDoMes() {
+  const h = hoje(), [y, m] = h.split('-').map(Number);
+  const rotulo = `${MES_CURTO[m - 1]}/${y}`;
+  const [fx, ja] = await Promise.all([
+    q(db.from('fixos').select('*').eq('ativo', true)),
+    q(db.from('lancamentos').select('descricao').like('descricao', `%– ${rotulo}`)),
+  ]);
+  const existe = new Set(ja.map(l => l.descricao));
+  const novos = fx.filter(f => (!f.ate || f.ate >= `${y}-${String(m).padStart(2, '0')}-01`) && !existe.has(`${f.descricao} – ${rotulo}`)).map(f => {
+    const ult = new Date(y, m, 0).getDate();
+    const venc = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(f.dia || 1, ult)).padStart(2, '0')}`;
+    return { data: venc, tipo: 'Pagar', categoria: f.categoria, descricao: `${f.descricao} – ${rotulo}`, fornecedor_id: f.fornecedor_id, pessoa_nome: f.pessoa_nome, valor: f.valor, vencimento: venc, conta: f.conta || 'Itaú', observacoes: 'Conta fixa gerada automaticamente' };
+  });
+  if (novos.length) await q(db.from('lancamentos').insert(novos));
+}
+
+let verPagos = false;
+async function fluxo() {
+  const h = hoje();
+  const [contas, pagos, abertos] = await Promise.all([
+    apoio('contas'),
+    q(db.from('lancamentos').select('tipo,valor,pago_em').not('pago_em', 'is', null)),
+    q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome,parcela,categoria,venda_id,compra_id').is('pago_em', null).order('vencimento')),
+  ]);
+  const c = contas[0] || { saldo_inicial: 0, data_saldo: '2000-01-01' };
+  const saldo = +c.saldo_inicial + pagos.filter(l => l.pago_em > c.data_saldo).reduce((s, l) => s + (l.tipo === 'Receber' ? +l.valor : -l.valor), 0);
+  const ate30 = somaDias(h, 30);
+  const ent30 = abertos.filter(l => l.tipo === 'Receber' && (l.vencimento || h) <= ate30).reduce((s, l) => s + +l.valor, 0);
+  const sai30 = abertos.filter(l => l.tipo === 'Pagar' && (l.vencimento || h) <= ate30).reduce((s, l) => s + +l.valor, 0);
+  const grupos = [['Atrasados', l => l.vencimento && l.vencimento < h], ['Hoje', l => !l.vencimento || l.vencimento === h], ['Próximos 7 dias', l => l.vencimento > h && l.vencimento <= somaDias(h, 7)], ['Até 30 dias', l => l.vencimento > somaDias(h, 7) && l.vencimento <= ate30], ['Depois', l => l.vencimento > ate30]];
+  const linha = l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.vencimento ? dBR(l.vencimento) + ' · ' + quando(l.vencimento) : 'sem data'}${l.categoria ? ' · ' + esc(l.categoria) : ''}</div></div><div style="text-align:right"><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><button class="bt bt-s bt-mini" style="margin-top:4px" data-pago="${l.id}">${l.tipo === 'Pagar' ? 'Pago' : 'Recebido'}</button></div></div></div>`;
+  let corpo = `<div class="card destaque"><div class="s">Saldo ${esc(c.nome || 'Itaú')} hoje</div><div style="font-size:26px;font-weight:800" class="mono">${rs(saldo)}</div>
+    <div class="row" style="margin-top:8px;font-size:13px"><div class="f">A receber em 30 dias<br><b style="font-size:15px">+ ${rs0(ent30)}</b></div><div class="f">A pagar em 30 dias<br><b style="font-size:15px">− ${rs0(sai30)}</b></div><div class="f">Previsto em 30 dias<br><b style="font-size:15px">${rs0(saldo + ent30 - sai30)}</b></div></div></div>`;
+  for (const [nome, fn] of grupos) {
+    const g = abertos.filter(fn);
+    if (!g.length) continue;
+    corpo += `<div class="sec">${nome} <b>${g.length}</b></div>` + (nome === 'Depois' ? g.slice(0, 12) : g).map(linha).join('');
+  }
+  if (verPagos) {
+    const ult = await q(db.from('lancamentos').select('tipo,descricao,valor,pago_em').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(40));
+    corpo += `<div class="sec">Últimos pagos</div>` + ult.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${dBR(l.pago_em)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></div>`).join('');
+  } else corpo += `<div class="bts"><button class="bt bt-o" data-verpagos>Ver últimos pagos</button></div>`;
+  const main = tela({ titulo: 'Financeiro', sub: 'Armazém do Agro', aba: 'financeiro', topoExtra: seg('fluxo'), fab: () => formLancamento({}), corpo });
+  main.onclick = async e => {
+    const p = e.target.closest('[data-pago]');
+    if (p) { await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('id', p.dataset.pago)); toast('Baixa feita'); return recarregar(); }
+    if (e.target.closest('[data-verpagos]')) { verPagos = true; recarregar(); }
+  };
+}
+
+// DRE simples: faturamento e custo pelas vendas do mês; despesas pelos lançamentos (categorias fora do grupo "Fluxo")
+let mesSel = null;
+async function resultado() {
+  const h = hoje();
+  mesSel ||= h.slice(0, 7);
+  const [y, m] = mesSel.split('-').map(Number);
+  const ini = `${mesSel}-01`, fim = `${mesSel}-${new Date(y, m, 0).getDate()}`;
+  const [vendas, lancs, cats] = await Promise.all([
+    q(db.from('vendas').select('valor,custo,frete,outras_despesas,comissao_parceiro,taxa_cartao,imposto,destino').gte('data', ini).lte('data', fim)),
+    q(db.from('lancamentos').select('tipo,categoria,valor,data').gte('data', ini).lte('data', fim)),
+    apoio('categorias'),
+  ]);
+  const G = Object.fromEntries(cats.map(c => [c.nome, c.grupo_dre]));
+  const arm = vendas.filter(v => v.destino === 'armazem');
+  const fat = arm.reduce((s, v) => s + (+v.valor || 0), 0);
+  const cmv = arm.reduce((s, v) => s + (+v.custo || 0), 0);
+  const varv = arm.reduce((s, v) => s + (+v.frete || 0) + (+v.outras_despesas || 0) + (+v.comissao_parceiro || 0) + (+v.taxa_cartao || 0), 0);
+  const imp = arm.reduce((s, v) => s + (+v.imposto || 0), 0);
+  const desp = {};
+  lancs.filter(l => l.tipo === 'Pagar' && G[l.categoria] && !/^Fluxo|Vitor Vip|Custos Variáveis/.test(G[l.categoria])).forEach(l => { desp[G[l.categoria]] = (desp[G[l.categoria]] || 0) + +l.valor; });
+  const outras = lancs.filter(l => l.tipo === 'Receber' && G[l.categoria] === 'Outras receitas').reduce((s, l) => s + +l.valor, 0);
+  const totDesp = Object.values(desp).reduce((s, v) => s + v, 0);
+  const res = fat - cmv - varv - totDesp;
+  const meses = [];
+  for (let i = 0; i < 6; i++) { const d = new Date(+h.slice(0, 4), +h.slice(5, 7) - 1 - i, 1); meses.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); }
+  const L = (r, v, cls = '') => `<div class="kv"><span>${r}</span><span class="mono ${cls}">${rs(v)}</span></div>`;
+  const main = tela({
+    titulo: 'Financeiro', sub: 'Resultado do mês', aba: 'financeiro', topoExtra: seg('resultado'),
+    corpo: `<div class="chips" style="margin-bottom:8px">${meses.map(k => `<button class="chip ${k === mesSel ? 'on' : ''}" data-mes="${k}">${MES_CURTO[+k.slice(5) - 1]}/${k.slice(2, 4)}</button>`).join('')}</div>
+      <div class="card destaque"><div class="s">Resultado de ${nomeMes(y, m - 1).toLowerCase()}</div><div style="font-size:26px;font-weight:800" class="mono">${rs(res)}</div><div class="s">${arm.length} venda${arm.length === 1 ? '' : 's'} do Armazém · imposto estimado ${rs0(imp)} (só referência, não desconta)</div></div>
+      <div class="card">${L('Faturamento', fat)}${L('Custo das máquinas (CMV)', -cmv, 'saida')}${L('Frete, comissões e taxas das vendas', -varv, 'saida')}${Object.entries(desp).sort((a, b) => b[1] - a[1]).map(([g, v]) => L(g, -v, 'saida')).join('')}${outras ? L('Outras receitas (fora do resultado)', outras, 'entrada') : ''}<div class="kv"><span><b>Resultado</b></span><span class="mono"><b>${rs(res)}</b></span></div></div>
+      <div class="s" style="margin:8px 4px">Vitor Vip fica fora deste resultado (está na Vitrine › Comissões).</div>`,
+  });
+  main.onclick = e => { const b = e.target.closest('[data-mes]'); if (b) { mesSel = b.dataset.mes; recarregar(); } };
+}
+
+async function fixos() {
+  const lista = await q(db.from('fixos').select('*').order('dia'));
+  const main = tela({
+    titulo: 'Financeiro', sub: 'Contas que se repetem todo mês', aba: 'financeiro', topoExtra: seg('fixos'),
+    corpo: lista.map(f => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(f.descricao)}</div><div class="s">Dia ${f.dia} · ${esc(f.categoria || '')}${f.ate ? ' · até ' + dBR(f.ate) : ''}</div>${f.ativo ? '' : tag('Desativada', 't-c')}</div><div class="t mono">${rs(f.valor)}</div><button class="bt bt-o bt-mini" data-fx="${f.id}">${f.ativo ? 'Desativar' : 'Ativar'}</button></div></div>`).join('')
+      + '<div class="s" style="margin:8px 4px">O app lança sozinho, no começo de cada mês, as contas fixas ativas.</div>',
+  });
+  main.onclick = async e => {
+    const b = e.target.closest('[data-fx]');
+    if (b) { const f = lista.find(x => x.id === b.dataset.fx); await q(db.from('fixos').update({ ativo: !f.ativo }).eq('id', f.id)); recarregar(); }
+  };
+}

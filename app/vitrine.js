@@ -1,0 +1,95 @@
+// Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, iniciais, MES_CURTO, nomeMes } from './lib.js';
+import { tela, recarregar } from './app.js';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js';
+
+const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões']];
+const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
+export const resultadoVip = v => v.comissao_recebida != null ? (+v.comissao_recebida - (+v.comissao_parceiro || 0)) : ((+v.valor || 0) - (+v.custo || 0) - (+v.frete || 0) - (+v.outras_despesas || 0) - (+v.comissao_parceiro || 0));
+
+export async function telaVitrine(aba) {
+  if (aba === 'ofertantes') return ofertantes();
+  if (aba === 'comissoes') return comissoes();
+  return anuncios();
+}
+
+let filtroAn = 'ar';
+async function anuncios() {
+  const lista = await q(db.from('anuncios').select('id,numero,descricao,marca,ano,valor,status,dono,fotos,confirmado_em,data,pessoas:ofertante_id(nome)').neq('dono', 'armazem').order('numero', { ascending: false }));
+  const limite = somaDias(hoje(), -15);
+  const FIL = [['ar', 'No ar', a => a.status === 'Disponível'], ['analise', 'Em análise', a => a.status === 'Em análise'], ['confirmar', 'A confirmar', a => a.status === 'Disponível' && a.dono === 'terceiro' && (!a.confirmado_em || a.confirmado_em < limite) && a.data < limite], ['vendidos', 'Vendidos', a => a.status === 'Vendido'], ['retirados', 'Retirados', a => a.status === 'Retirado'], ['todos', 'Todos', () => true]];
+  const corpo = (s = '') => {
+    const fn = FIL.find(f => f[0] === filtroAn)[2];
+    const f = lista.filter(a => fn(a) && (!s || `${a.numero} ${a.marca} ${a.descricao} ${a.pessoas?.nome}`.toLowerCase().includes(s)));
+    return `<div class="chips" style="margin-bottom:8px">${FIL.map(([k, r, fx]) => `<button class="chip ${k === filtroAn ? 'on' : ''}" data-f="${k}">${r} ${lista.filter(fx).length}</button>`).join('')}</div>`
+      + (f.length ? f.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row">${fotoUrl(a.fotos?.[0]) ? `<img class="foto" src="${esc(a.fotos[0])}" width="52" height="52" alt="">` : '<div class="foto" style="width:52px;height:52px"></div>'}<div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}${a.ano && a.ano !== '0' ? ' · ' + esc(a.ano) : ''}</div><div class="s">Nº ${a.numero} · ${rs0(a.valor)} · ${esc(a.pessoas?.nome || (a.dono === 'particular' ? 'Particular' : ''))}</div></div>${tag(a.status)}</div></a>`).join('') : '<div class="vazio">Nenhum anúncio aqui.</div>');
+  };
+  const main = tela({ titulo: 'Vitrine Armazém', aba: 'vitrine', busca: 'Nº, marca, máquina ou ofertante', topoExtra: seg('anuncios'), fab: () => formAnuncio({ status: 'Disponível' }), corpo: corpo() });
+  const inp = document.querySelector('[data-busca]');
+  inp.oninput = () => (main.innerHTML = corpo(inp.value.toLowerCase().trim()));
+  main.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtroAn = b.dataset.f; main.innerHTML = corpo(inp.value.toLowerCase().trim()); } };
+}
+
+export async function telaAnuncio(id) {
+  const [a, priv, negs] = await Promise.all([
+    q(db.from('anuncios').select('*,pessoas:ofertante_id(id,nome,telefone,cidade,origem),produtos!anuncios_produto_id_fkey(id,codigo)').eq('id', id).single()),
+    q(db.from('anuncios_privado').select('*').eq('anuncio_id', id).maybeSingle()),
+    q(db.from('negociacoes').select('id,numero,descricao,status,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').eq('anuncio_id', id).order('data', { ascending: false })),
+  ]);
+  const of = a.pessoas;
+  const fotos = (a.fotos || []).filter(fotoUrl);
+  const kv = [['Categoria', a.categoria], ['Condição', a.condicao], ['Estado', a.estado], ['Ano', a.ano && a.ano !== '0' ? a.ano : ''], ['Horímetro / km', a.horimetro], ['Quantidade', a.quantidade > 1 ? a.quantidade : ''], ['Região', a.regiao], ['Valor anterior', a.valor_anterior ? rs0(a.valor_anterior) : ''], ['Oferta até', a.oferta_ate ? dBR(a.oferta_ate) : ''], ['Confirmado em', a.confirmado_em ? dBR(a.confirmado_em) : 'nunca'], ['Como conheceu', a.como_conheceu], ['Pedido de troca', a.pedido_troca]].filter(([, v]) => v);
+  const main = tela({
+    titulo: [a.marca, a.descricao].filter(Boolean).join(' '), voltar: 'Voltar', aba: a.dono === 'armazem' ? 'armazem' : 'vitrine',
+    sub: `Nº ${a.numero} ${tag(a.status)} ${tag(a.dono === 'armazem' ? 'Armazém' : a.dono === 'particular' ? 'Particular (Vitor Vip)' : 'Terceiro', 't-c')}`,
+    corpo: `${fotos.length ? `<div class="negs">${fotos.map(f => `<img class="foto" src="${esc(f)}" style="width:260px;height:190px;scroll-snap-align:start" alt="">`).join('')}</div>` : ''}
+      <div class="num" style="color:var(--azul);margin:4px 2px 8px">${rs0(a.valor)}</div>
+      ${a.status === 'Em análise' ? '<div class="bts"><button class="bt bt-p" data-a="aprovar">Aprovar e publicar</button></div>' : ''}
+      <div class="priv"><div class="rot">🔒 SÓ VOCÊ VÊ</div>
+        ${of ? `<div class="row" style="margin-top:8px"><div class="av">${esc(iniciais(of.nome))}</div><a class="f" href="#/pessoa/${of.id}"><div class="t">${esc(of.nome)}</div><div class="s">Ofertante · ${esc(of.cidade || '')}</div></a>${bolinhaWa(of.telefone)}</div>` : a.dono !== 'terceiro' ? `<div class="s" style="margin-top:6px">${a.dono === 'armazem' ? 'Estoque do Armazém' : 'Particular do Vitor'}</div>` : ''}
+        ${[['Pede (dono)', priv?.valor_dono ? rs0(priv.valor_dono) : ''], ['Menor valor aceito', priv?.menor_valor ? rs0(priv.menor_valor) : ''], ['Custo', priv?.custo ? rs0(priv.custo) : ''], ['Obs.', priv?.observacoes]].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
+      <div class="bts">${a.status === 'Disponível' ? '<button class="bt bt-s" data-a="confirmado">Confirmado hoje</button>' : ''}<button class="bt bt-g" data-a="interessado">+ Interessado</button><button class="bt bt-o" data-a="editar">Editar</button></div>
+      ${a.status === 'Disponível' || a.status === 'Em análise' ? `<div class="bts"><button class="bt bt-o" data-a="vendemos">Vendemos</button><button class="bt bt-o" data-a="vendidodono">Vendido pelo dono</button><button class="bt bt-r" data-a="retirar">Retirar</button></div>` : ''}
+      <div class="sec">Interessados <b>${negs.length}</b></div>${negs.length ? negs.map(n => `<a class="card" href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="f"><div class="t">${esc(n.pessoas?.nome || '')}</div><div class="s">Nº ${n.numero} ${tag(n.status)}</div></div>${bolinhaWa(n.pessoas?.telefone)}</div></a>`).join('') : '<div class="vazio">Ninguém ainda.</div>'}
+      <div class="sec">Dados</div><div class="card">${kv.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
+      ${a.descricao_site || a.observacoes ? `<div class="sec">Texto do anúncio</div><div class="card" style="white-space:pre-line">${esc(a.descricao_site || a.observacoes)}</div>` : ''}`,
+  });
+  const muda = async (x, msg) => { await q(db.from('anuncios').update(x).eq('id', a.id)); toast(msg); recarregar(); };
+  main.onclick = async e => {
+    const ac = e.target.closest('[data-a]')?.dataset.a;
+    if (ac === 'aprovar') return muda({ status: 'Disponível', confirmado_em: hoje(), data: a.data || hoje() }, 'Publicado na vitrine');
+    if (ac === 'confirmado') return muda({ confirmado_em: hoje() }, 'Confirmado');
+    if (ac === 'editar') return formAnuncio({ ...a, ...(priv ? { p_valor_dono: priv.valor_dono, p_menor_valor: priv.menor_valor, p_custo: priv.custo, p_obs: priv.observacoes } : {}) });
+    if (ac === 'interessado') return formNegociacao({ anuncio_id: a.id, descricao: [a.marca, a.descricao].filter(Boolean).join(' '), categoria: a.categoria, marca: a.marca, condicao: a.condicao, valor_estimado: a.valor });
+    if (ac === 'vendemos') return formVenda({ destino: a.dono === 'armazem' ? 'armazem' : 'vitor_vip', itens: [{ anuncio: a, quantidade: 1, valor_unit: a.valor, custo_unit: priv?.custo || null }] });
+    if (ac === 'vendidodono') { if (await confirmar('Vendido pelo dono', 'O anúncio sai do ar como vendido, sem negócio nosso.', 'Confirmar')) { await q(db.from('anuncios_privado').upsert({ anuncio_id: a.id, observacoes: [priv?.observacoes, `Vendido pelo próprio dono (baixa em ${dBR(hoje())}) – sem venda nossa.`].filter(Boolean).join(' ') })); return muda({ status: 'Vendido' }, 'Baixa feita'); } }
+    if (ac === 'retirar') { if (await confirmar('Retirar da vitrine', 'O anúncio sai do ar.', 'Retirar')) return muda({ status: 'Retirado' }, 'Retirado'); }
+  };
+}
+
+async function ofertantes() {
+  const lista = await q(db.from('pessoas').select('id,nome,telefone,cidade,eh_parceiro,anuncios!anuncios_ofertante_id_fkey(id,status)').eq('eh_ofertante', true).order('nome'));
+  tela({
+    titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('ofertantes'),
+    corpo: lista.map(p => {
+      const ar = (p.anuncios || []).filter(a => a.status === 'Disponível').length;
+      return `<a class="card" href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.cidade || '')} · ${(p.anuncios || []).length} anúncio${(p.anuncios || []).length === 1 ? '' : 's'}${ar ? `, ${ar} no ar` : ''}</div>${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}</div>${bolinhaWa(p.telefone)}</div></a>`;
+    }).join(''),
+  });
+}
+
+async function comissoes() {
+  const vendas = await q(db.from('vendas').select('id,data,descricao,valor,custo,frete,outras_despesas,comissao_recebida,comissao_parceiro,recebimento,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'vitor_vip').order('data', { ascending: false }));
+  const porMes = {};
+  vendas.forEach(v => { const k = (v.data || '').slice(0, 7); (porMes[k] ||= []).push(v); });
+  const meses = Object.keys(porMes).sort().reverse();
+  const atual = hoje().slice(0, 7);
+  const totalAtual = (porMes[atual] || []).reduce((s, v) => s + resultadoVip(v), 0);
+  const max = Math.max(1, ...meses.map(m => porMes[m].reduce((s, v) => s + resultadoVip(v), 0)));
+  tela({
+    titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('comissoes'),
+    corpo: `<div class="card destaque"><div class="s">Vitor Vip em ${nomeMes(+atual.slice(0, 4), +atual.slice(5) - 1).toLowerCase()}</div><div style="font-size:26px;font-weight:800">${rs0(totalAtual)}</div><div class="s">${(porMes[atual] || []).length} negócio${(porMes[atual] || []).length === 1 ? '' : 's'} fechado${(porMes[atual] || []).length === 1 ? '' : 's'}</div></div>
+      <div class="sec">Por mês</div><div class="card barras">${meses.slice(0, 8).map(m => { const t = porMes[m].reduce((s, v) => s + resultadoVip(v), 0); return `<div style="margin-bottom:8px"><div class="row"><span class="f">${MES_CURTO[+m.slice(5) - 1]}/${m.slice(2, 4)}</span><b class="mono">${rs0(t)}</b></div><div class="b"><i style="width:${Math.max(2, t / max * 100)}%"></i></div></div>`; }).join('')}</div>
+      <div class="sec">Negócios</div>${vendas.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></a>`).join('')}`,
+  });
+}
