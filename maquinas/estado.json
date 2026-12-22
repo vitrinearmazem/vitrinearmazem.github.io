@@ -2259,5 +2259,105 @@
   "antigos": [],
   "capaVersao": "e8f9b74e",
   "atualizado": "2026-12-12"
+ },
+ "101": {
+  "arquivo": "101-piccin-grade-laranjeira-25-discos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 101,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Piccin",
+   "desc": "Grade laranjeira 25 discos",
+   "ano": 99,
+   "estado": "Usado",
+   "regiao": "Urupês",
+   "valor": 12500,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1PjEdgLW2SUunzEUwQdW5FUA1zbq8s3ub&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1j7l_I8EBd7WGFzyd3mt62HUg2cIe6KR4&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1g9hO19ADo9EpZlBn5T2XXKEdOfffoy0f&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "e780be14",
+  "atualizado": "2026-12-22"
+ },
+ "102": {
+  "arquivo": "102-tatu-grade-niveladora-tatu-24-discos-novos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 102,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Tatu",
+   "desc": "Grade Niveladora Tatu 24 discos novos",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 9000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1MztHZVPmNNX2Fgnu6oBrUNu-myLQqmsM&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1NBh5tQuoTx-uWFNAf_Ym7x_qFtwQRDwI&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1p1l1VjEUzDe-UPBy3HRuC3ogbe65-Lh2&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "9b932888",
+  "atualizado": "2026-12-22"
+ },
+ "103": {
+  "arquivo": "103-tatu-plantadeira-tatu-4-linhas.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 103,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Tatu",
+   "desc": "Plantadeira Tatu 4 linhas",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 17000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1xj_yKsqFoPYvR5PTw6aBv_h1kca1FIec&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1MEPs4k-ltcaQSHjDJL66iRHU1aiHxiSo&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1iZvv22PLpSHm88VFJO2B97hXyP1hodGW&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "efe1f114",
+  "atualizado": "2026-12-22"
+ },
+ "104": {
+  "arquivo": "104-tatu-grade-niveladora-tatu-24-discos-novos.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 104,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Tatu",
+   "desc": "Grade Niveladora Tatu 24 discos novos",
+   "ano": "",
+   "estado": "Usado",
+   "regiao": "Votuporanga",
+   "valor": 10000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=12gG43lCUn4Bnxi8Q03G9M5e7GRiKvWHP&sz=w1200",
+    "https://drive.google.com/thumbnail?id=16urwYEraRPjpN64pmgQFjTVANT9T9xwY&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1QVZBikFNR_Hxm9q-hdHN9VJ4BOqwGsV2&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "975e205e",
+  "atualizado": "2026-12-22"
  }
 }
