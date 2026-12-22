@@ -1,6 +1,6 @@
 // Avisos do sistema: notificação no aparelho e a lista dos últimos avisos.
-import { db, esc, q, toast, SUPABASE_URL } from './lib.js?v=20';
-import { tela } from './app.js?v=20';
+import { db, esc, q, toast, abrirModal, SUPABASE_URL } from './lib.js?v=21';
+import { tela } from './app.js?v=21';
 
 const FN = SUPABASE_URL + '/functions/v1/avisos';
 const b64 = s => { const p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(p), c => c.charCodeAt(0)); };
@@ -9,6 +9,25 @@ const registro = () => navigator.serviceWorker.register('/app/sw.js', { scope: '
 export async function avisosLigados() { if (!podeAvisar() || Notification.permission !== 'granted') return false; const r = await navigator.serviceWorker.getRegistration('/app/'); return !!(r && r.scope.endsWith('/app/') && await r.pushManager.getSubscription()); }
 const nomeAparelho = () => /Android/i.test(navigator.userAgent) ? 'Celular Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'Computador';
 
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+// o Android às vezes recusa a primeira tentativa: limpa e tenta de novo
+async function assinar(r, applicationServerKey) {
+  let erro;
+  for (const ms of [0, 1500, 4000]) {
+    await espera(ms);
+    try { return (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }); }
+    catch (e) { erro = e; if (e.name === 'NotAllowedError') break; }
+  }
+  throw erro;
+}
+async function falhou(e) {
+  const brave = !!navigator.brave, marca = brave ? 'Brave' : (navigator.userAgentData?.brands || []).map(b => b.brand).filter(b => !/not/i.test(b)).join(', ') || navigator.userAgent;
+  await db.from('push_falhas').insert({ aparelho: nomeAparelho(), navegador: `${marca} | ${matchMedia('(display-mode: standalone)').matches ? 'app instalado' : 'navegador'}`, erro: `${e.name}: ${e.message}`.slice(0, 500) });
+  const dica = brave ? '<p>Este navegador é o <b>Brave</b>, que vem com os avisos desligados. Abra Configurações › Privacidade e segurança do Brave, ligue <b>Usar serviços do Google para mensagens push</b>, feche o Brave e tente de novo.</p>'
+    : /push service|registration failed/i.test(e.message) ? '<p>O celular não conseguiu falar com o serviço de avisos do Google. Desligue VPN ou bloqueador de anúncios, se usar, e abra o app direto no <b>Chrome</b> (menu ⋮ › Abrir no Chrome).</p>' : '';
+  abrirModal('Os avisos não ligaram', `${dica || '<p>O navegador recusou o registro. Já anotei o motivo para corrigir.</p>'}<p class="s">Motivo: ${esc(e.message || e.name)}</p>`);
+}
+
 export async function ligarAvisos() {
   if (!podeAvisar()) return toast('Este navegador não aceita notificação. Use o Chrome.');
   if (await Notification.requestPermission() !== 'granted') return toast('A notificação está bloqueada. Libere no cadeado, ao lado do endereço.');
@@ -16,12 +35,12 @@ export async function ligarAvisos() {
     const r = await registro();
     if (!r.active) await new Promise(ok => { const w = r.installing || r.waiting; w.addEventListener('statechange', () => w.state === 'activated' && ok()); setTimeout(ok, 5000); });
     const chave = await (await fetch(FN + '?acao=chave')).text();
-    const s = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(chave) });
+    const s = await assinar(r, b64(chave));
     const j = s.toJSON();
     await q(db.from('push_aparelhos').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, nome: nomeAparelho() }, { onConflict: 'endpoint' }));
     await q(db.from('avisos').insert({ titulo: 'Avisos ligados', mensagem: `${nomeAparelho()}: os avisos do Armazém chegam por aqui.` }));
     toast('Avisos ligados neste aparelho');
-  } catch (e) { console.error(e); toast('Não consegui ligar os avisos'); }
+  } catch (e) { console.error(e); await falhou(e); }
 }
 export async function desligarAvisos() {
   const r = await navigator.serviceWorker.getRegistration('/app/'), s = await r?.pushManager.getSubscription();

@@ -1,6 +1,6 @@
-// Achados das rotinas do Claude: máquinas para as demandas, garimpo e gente procurando (grupos do Facebook).
-import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=20';
-import { recarregar, ir } from './app.js?v=20';
+// Aba Agentes: o que as rotinas do Claude acharam (máquinas para demandas, garimpo, compradores) e fizeram.
+import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=21';
+import { recarregar, ir, tela } from './app.js?v=21';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 const linhaInfo = a => [a.ano, a.horas && /\d/.test(a.horas) ? a.horas + (/h/i.test(a.horas) ? '' : ' h') : '', a.cidade].filter(Boolean).map(esc).join(' · ');
@@ -8,52 +8,90 @@ const alerta = a => a.alertas ? `<details style="margin-top:4px"><summary class=
 const botao = (id, ac, r, cls) => `<button class="bt ${cls} bt-mini" data-ach="${id}|${ac}">${r}</button>`;
 const abrir = a => `<a class="bt bt-s bt-mini" href="${esc(/^https?:/.test(a.link) ? a.link : '#')}" target="_blank" rel="noopener">Ver anúncio</a>`;
 
-export function cardDemanda(a) {
-  return `<div class="card"><div class="row"><div class="f"><div class="t">${esc(a.titulo)}</div><div class="s">${linhaInfo(a)}</div>${a.status === 'serve' ? tag('Serve', 't-g') : ''}</div><div class="t mono">${a.preco ? rs0(a.preco) : 'sem preço'}</div></div>${alerta(a)}<div class="bts" style="margin:8px 0 0">${abrir(a)}${a.status === 'serve' ? '' : botao(a.id, 'serve', 'Serve', 'bt-p')}${botao(a.id, 'nao', 'Não serve', 'bt-o')}</div></div>`;
-}
+const golpe = a => /golpe/i.test(a.alertas || '');
+const ordem = l => l.sort((a, b) => golpe(a) - golpe(b) || (a.km ?? 9999) - (b.km ?? 9999));
+const ABERTOS = ['Pesquisando', 'Sem resposta', 'Adiou'];
+
+const cardMaquina = (a, bts) => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(a.titulo)}</div><div class="s">${linhaInfo(a)}</div>${a.status === 'ligar' ? tag('Ligar', 't-a') : ''}${a.desconto ? tag(Math.round(a.desconto) + '% abaixo', 't-g') : ''}</div><div style="text-align:right"><div class="t mono">${a.preco ? rs0(a.preco) : 'sem preço'}</div>${a.media ? `<div class="s">média ${rs0(a.media)}</div>` : ''}</div></div>${alerta(a)}<div class="bts" style="margin:8px 0 0">${abrir(a)}${bts}</div></div>`;
+const cardPost = a => `<div class="card"><div class="t">${esc(a.quem || 'Sem nome')}</div><div class="s">${esc(a.titulo)}</div><div class="s">${[a.cidade, a.grupo, dCurta(a.data)].filter(Boolean).map(esc).join(' · ')}</div><div class="bts" style="margin:8px 0 0"><a class="bt bt-s bt-mini" href="${esc(/^https?:/.test(a.link) ? a.link : '#')}" target="_blank" rel="noopener">Ver post</a>${botao(a.id, 'contato', 'Criar demanda', 'bt-p')}${botao(a.id, 'descartado', 'Descartar', 'bt-o')}</div></div>`;
+
+// ---------- na ficha da pessoa: só o que o Vitor jogou para a demanda
 export async function lerAchados(negIds) {
   if (!negIds.length) return [];
-  return q(db.from('achados').select('*').eq('tipo', 'demanda').in('status', ['novo', 'serve']).in('negociacao_id', negIds).order('status', { ascending: false }).order('km', { nullsFirst: false }));
+  return q(db.from('achados').select('*').eq('tipo', 'demanda').eq('status', 'serve').in('negociacao_id', negIds).order('km', { nullsFirst: false }));
 }
-let verTodos = {};
 export function blocoDemanda(lista, negId) {
   const l = lista.filter(a => a.negociacao_id === negId); if (!l.length) return '';
-  const n = verTodos[negId] ? l.length : 4;
-  return `<div class="sec">Máquinas achadas na internet <b>${l.length}</b></div>${l.slice(0, n).map(cardDemanda).join('')}${l.length > n ? `<button class="bt bt-o" data-ach="${negId}|todos" style="width:100%">Ver as outras ${l.length - n}</button>` : ''}`;
+  return `<div class="sec">Máquinas separadas <b>${l.length}</b></div>${l.map(a => cardMaquina(a, botao(a.id, 'nao', 'Tirar', 'bt-o'))).join('')}`;
 }
-export async function lerHoje() {
+
+// ---------- aba Agentes: cada função num lugar só, nada entra na demanda sem o Vitor mandar
+const FUNCOES = {
+  demandas: { t: 'Máquinas para demandas', s: 'Procura na internet o que os clientes pediram', rot: 'demanda' },
+  garimpo: { t: 'Garimpo', s: 'Máquinas abaixo do preço para comprar e revender', rot: 'garimpo' },
+  compradores: { t: 'Compradores nos grupos', s: 'Gente procurando máquina no Facebook', rot: 'grupos' },
+  marketplace: { t: 'Marketplace', s: 'Respostas aos interessados', aviso: 'Marketplace%' },
+  resumo: { t: 'Resumo da manhã', s: 'O dia de trabalho e o financeiro', aviso: 'Resumo%' },
+};
+const quandoFoi = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function lerAgentes() {
   const h = hoje();
-  const [g, d] = await Promise.all([
-    q(db.from('achados').select('*').in('tipo', ['garimpo', 'lead']).or(`status.eq.ligar,and(status.eq.novo,data.gte.${somaDias(h, -14)})`).order('data', { ascending: false }).order('km', { nullsFirst: false })),
-    q(db.from('achados').select('id,negociacao_id,negociacoes(numero,descricao,pessoa_id,status,pessoas!negociacoes_pessoa_id_fkey(nome))').eq('tipo', 'demanda').eq('status', 'novo').gte('data', somaDias(h, -14)).not('negociacao_id', 'is', null)),
+  const [g, d, logs, avs] = await Promise.all([
+    q(db.from('achados').select('*').in('tipo', ['garimpo', 'lead']).or(`status.eq.ligar,and(status.eq.novo,data.gte.${somaDias(h, -21)})`)),
+    q(db.from('achados').select('*,negociacoes(numero,descricao,pessoa_id,status,pessoas!negociacoes_pessoa_id_fkey(nome))').eq('tipo', 'demanda').eq('status', 'novo').gte('data', somaDias(h, -21)).not('negociacao_id', 'is', null)),
+    q(db.from('rotinas_log').select('rotina,data,status,resumo').order('data', { ascending: false }).limit(30)),
+    q(db.from('avisos').select('id,titulo,mensagem,criado_em').or('titulo.ilike.Marketplace*,titulo.ilike.Resumo*').order('id', { ascending: false }).limit(40)),
   ]);
-  const por = {}; d.filter(a => ['Pesquisando', 'Sem resposta', 'Adiou'].includes(a.negociacoes?.status)).forEach(a => { (por[a.negociacao_id] ||= { n: a.negociacoes, id: a.negociacao_id, q: 0 }).q++; });
-  return { garimpo: g.filter(a => a.tipo === 'garimpo').sort((a, b) => (b.status === 'ligar') - (a.status === 'ligar')), leads: g.filter(a => a.tipo === 'lead'), demandas: Object.values(por).sort((a, b) => b.q - a.q) };
+  return { garimpo: ordem(g.filter(a => a.tipo === 'garimpo')).sort((a, b) => (b.status === 'ligar') - (a.status === 'ligar')), compradores: g.filter(a => a.tipo === 'lead').sort((a, b) => b.data.localeCompare(a.data)),
+    demandas: ordem(d.filter(a => ABERTOS.includes(a.negociacoes?.status))), logs, avs };
 }
-let todosG = false;
-export function blocoHoje(x) {
-  let o = '';
-  if (x.demandas.length) o += `<div class="sec">Máquinas achadas para demandas <b>${x.demandas.length}</b></div>` + x.demandas.map(d => `<div class="card" data-href="#/pessoa/${d.n.pessoa_id}?n=${d.id}"><div class="row"><div class="f"><div class="t">${esc(d.n.pessoas?.nome || '')} · Nº ${d.n.numero}</div><div class="s">${esc(d.n.descricao)}</div></div>${tag(d.q + (d.q > 1 ? ' novas' : ' nova'), 't-g')}</div></div>`).join('');
-  if (x.garimpo.length) {
-    const l = todosG ? x.garimpo : x.garimpo.slice(0, 5);
-    o += `<div class="sec">Garimpo <b>${x.garimpo.length}</b></div>` + l.map(a => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(a.titulo)}</div><div class="s">${linhaInfo(a)}</div>${a.status === 'ligar' ? tag('Ligar', 't-a') : ''}${a.desconto ? tag(Math.round(a.desconto) + '% abaixo', 't-g') : ''}</div><div style="text-align:right"><div class="t mono">${a.preco ? rs0(a.preco) : ''}</div>${a.media ? `<div class="s">média ${rs0(a.media)}</div>` : ''}</div></div>${alerta(a)}<div class="bts" style="margin:8px 0 0">${abrir(a)}${a.status === 'ligar' ? botao(a.id, 'ligado', 'Já liguei', 'bt-p') : botao(a.id, 'ligar', 'Vou ligar', 'bt-p')}${botao(a.id, 'descartado', 'Descartar', 'bt-o')}</div></div>`).join('') + (x.garimpo.length > l.length ? `<button class="bt bt-o" data-ach="g|todosg" style="width:100%">Ver os outros ${x.garimpo.length - l.length}</button>` : '');
+const avisosDe = (x, f) => x.avs.filter(a => a.titulo.toLowerCase().startsWith(FUNCOES[f].aviso.replace('%', '').toLowerCase()));
+export async function telaAgentes(f, negId) {
+  const x = await lerAgentes(), F = FUNCOES[f];
+  let corpo = '', titulo = 'Agentes', sub = 'O que os agentes acharam e fizeram', voltar;
+  if (!F) {
+    corpo = Object.entries(FUNCOES).map(([k, v]) => {
+      const n = x[k]?.length || 0, l = v.rot ? x.logs.find(z => z.rotina === v.rot) : null, a = v.aviso ? avisosDe(x, k)[0] : null;
+      const ult = l ? `${l.status} · ${dCurta(l.data)}` : a ? `Último: ${quandoFoi(a.criado_em)}` : 'Ainda não rodou no app novo';
+      return `<div class="card" data-href="#/agentes/${k}"><div class="row"><div class="f"><div class="t">${v.t}</div><div class="s">${v.s}</div><div class="s">${ult}</div></div>${n ? tag(n + ' para ver', 't-b') : ''}</div></div>`;
+    }).join('');
+  } else {
+    titulo = F.t; sub = F.s; voltar = 'Agentes';
+    if (f === 'demandas' && !negId) {
+      const por = {}; x.demandas.forEach(a => { (por[a.negociacao_id] ||= { n: a.negociacoes, q: 0 }).q++; });
+      corpo = Object.entries(por).sort((a, b) => b[1].n.numero - a[1].n.numero).map(([id, d]) => `<div class="card" data-href="#/agentes/demandas/${id}"><div class="row"><div class="f"><div class="t">${esc(d.n.pessoas?.nome || '')} · Nº ${d.n.numero}</div><div class="s">${esc(d.n.descricao)}</div></div>${tag(d.q, 't-b')}</div></div>`).join('');
+    } else if (f === 'demandas') {
+      const l = x.demandas.filter(a => a.negociacao_id === negId), n = l[0]?.negociacoes; voltar = 'Demandas';
+      if (n) { titulo = `Nº ${n.numero} · ${n.pessoas?.nome || ''}`; sub = esc(n.descricao); }
+      corpo = l.map(a => cardMaquina(a, botao(a.id, 'serve', 'Jogar pra demanda', 'bt-p') + botao(a.id, 'nao', 'Descartar', 'bt-o'))).join('') + (l.length > 1 ? `<button class="bt bt-o" data-ach="${negId}|limpar" style="width:100%">Descartar todas as que sobraram</button>` : '');
+    } else if (f === 'garimpo') corpo = x.garimpo.map(a => cardMaquina(a, (a.status === 'ligar' ? botao(a.id, 'ligado', 'Já liguei', 'bt-p') : botao(a.id, 'ligar', 'Vou ligar', 'bt-p')) + botao(a.id, 'descartado', 'Descartar', 'bt-o'))).join('');
+    else if (f === 'compradores') corpo = x.compradores.map(cardPost).join('');
+    else corpo = avisosDe(x, f).slice(0, 15).map(a => `<div class="card"><div class="s">${quandoFoi(a.criado_em)}</div><div style="white-space:pre-line;margin-top:4px">${esc(a.mensagem)}</div></div>`).join('');
+    corpo ||= '<div class="vazio">Nada novo por aqui.</div>';
+    const l = F.rot && !negId && x.logs.find(z => z.rotina === F.rot && z.resumo && !/importado/i.test(z.resumo));
+    if (l) corpo += `<details class="card"><summary class="s" style="cursor:pointer">Relatório da última busca (${dCurta(l.data)} · ${esc(l.status)})</summary><div class="s" style="white-space:pre-line;margin-top:6px">${esc(l.resumo)}</div></details>`;
   }
-  if (x.leads.length) o += `<div class="sec">Procurando máquina nos grupos <b>${x.leads.length}</b></div>` + x.leads.map(a => `<div class="card"><div class="t">${esc(a.quem || 'Sem nome')}</div><div class="s">${esc(a.titulo)}</div><div class="s">${[a.cidade, a.grupo, dCurta(a.data)].filter(Boolean).map(esc).join(' · ')}</div><div class="bts" style="margin:8px 0 0"><a class="bt bt-s bt-mini" href="${esc(/^https?:/.test(a.link) ? a.link : '#')}" target="_blank" rel="noopener">Ver post</a>${botao(a.id, 'contato', 'Criar demanda', 'bt-p')}${botao(a.id, 'descartado', 'Descartar', 'bt-o')}</div></div>`).join('');
-  return o;
+  const main = tela({ titulo, sub, voltar, aba: 'agentes', corpo });
+  main.addEventListener('click', ev => cliqueAchado(ev, [...x.garimpo, ...x.compradores, ...x.demandas]));
 }
 // devolve true se o clique era de um achado
-export function cliqueAchado(ev, lista, refaz) {
+export function cliqueAchado(ev, lista) {
   const b = ev.target.closest('[data-ach]'); if (!b) return false;
   ev.preventDefault(); const [id, ac] = b.dataset.ach.split('|');
   (async () => {
-    if (ac === 'todos') { verTodos[id] = true; return refaz(); }
-    if (ac === 'todosg') { todosG = true; return refaz(); }
+    const agora = new Date().toISOString();
+    if (ac === 'limpar') {
+      if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = 'Toque de novo para confirmar'; return; }
+      await q(db.from('achados').update({ status: 'nao_serve', decidido_em: agora }).in('id', lista.filter(a => a.negociacao_id === id && a.status === 'novo').map(a => a.id)));
+      toast('Lista limpa'); return ir('#/agentes/demandas');
+    }
     const a = lista.find(x => x.id === id); if (!a) return;
     if (ac === 'contato') return criarDemanda(a);
     b.disabled = true;
-    await q(db.from('achados').update({ status: ac === 'nao' ? 'nao_serve' : ac, decidido_em: new Date().toISOString() }).eq('id', id));
-    if (ac === 'serve') { const n = await q(db.from('negociacoes').select('pessoa_id').eq('id', a.negociacao_id).single()); await q(db.from('eventos').insert({ negociacao_id: a.negociacao_id, pessoa_id: n.pessoa_id, tipo: 'encaixe', texto: `Serve (internet): ${a.titulo}${a.preco ? ' · ' + rs0(a.preco) : ''}${a.cidade ? ' · ' + a.cidade : ''}\n${a.link}`, autor: 'Vitor' })); }
-    toast({ serve: 'Marcado: serve', nao: 'Tirado da lista', ligar: 'Fica na lista até você ligar', ligado: 'Feito', descartado: 'Descartado' }[ac]); recarregar();
+    await q(db.from('achados').update({ status: ac === 'nao' ? 'nao_serve' : ac, decidido_em: agora }).eq('id', id));
+    if (ac === 'serve') await q(db.from('eventos').insert({ negociacao_id: a.negociacao_id, pessoa_id: a.negociacoes.pessoa_id, tipo: 'encaixe', texto: `Máquina separada: ${a.titulo}${a.preco ? ' · ' + rs0(a.preco) : ''}${a.cidade ? ' · ' + a.cidade : ''}\n${a.link}`, autor: 'Vitor' }));
+    toast({ serve: 'Está na demanda', nao: 'Tirado da lista', ligar: 'Fica na lista até você ligar', ligado: 'Feito', descartado: 'Descartado' }[ac]);
+    if (ac === 'ligar' || location.hash.startsWith('#/pessoa')) recarregar(); else b.closest('.card').remove();
   })().catch(e => { console.error(e); b.disabled = false; });
   return true;
 }

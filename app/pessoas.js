@@ -1,10 +1,10 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=20';
-import { gerarCotacao } from './docs.js?v=20';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=20';
-import { tela, ir, recarregar } from './app.js?v=20';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=20';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=20';
+import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=21';
+import { gerarCotacao } from './docs.js?v=21';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=21';
+import { tela, ir, recarregar } from './app.js?v=21';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=21';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=21';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -123,7 +123,7 @@ export async function telaPessoa(id, negSel) {
   });
   const redesenhar = () => { main.innerHTML = corpo(); };
   document.getElementById('app').onclick = async ev => {
-    if (cliqueAchado(ev, achados, redesenhar)) return;
+    if (cliqueAchado(ev, achados)) return;
     const f = ev.target.closest('[data-filtro]'); if (f) { filtro = f.dataset.filtro; return redesenhar(); }
     const n = ev.target.closest('[data-neg]'); if (n) { sel = negs.find(x => x.id === n.dataset.neg); marcarVista(sel); history.replaceState(null, '', `#/pessoa/${id}?n=${sel.id}`); return redesenhar(); }
     const es = ev.target.closest('[data-editsim]'); if (es) return formSimulacao(sel, sims.find(x => x.id === es.dataset.editsim));

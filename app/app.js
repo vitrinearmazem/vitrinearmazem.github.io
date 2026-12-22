@@ -1,13 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { encaixa } from './encaixe.js?v=20';
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=20';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=20';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=20';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=20';
-import { lerHoje, blocoHoje, cliqueAchado } from './achados.js?v=20';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=20';
-import { telaFinanceiro } from './financeiro.js?v=20';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=20';
+import { encaixa } from './encaixe.js?v=21';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=21';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=21';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=21';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=21';
+import { telaAgentes } from './achados.js?v=21';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=21';
+import { telaFinanceiro } from './financeiro.js?v=21';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=21';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -15,9 +15,10 @@ const ICONES = {
   pessoas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c2.3.8 4 3 4 5.5"/></svg>',
   armazem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg>',
   vitrine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+  agentes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v2M15 13v2M2 13v3M22 13v3"/><circle cx="12" cy="3" r="1"/></svg>',
   financeiro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
 };
-const ABAS = [['hoje', 'Hoje'], ['pessoas', 'Pessoas'], ['armazem', 'Armazém'], ['vitrine', 'Vitrine'], ['financeiro', 'Financeiro']];
+const ABAS = [['hoje', 'Hoje'], ['pessoas', 'Pessoas'], ['armazem', 'Armazém'], ['vitrine', 'Vitrine'], ['financeiro', 'Financeiro'], ['agentes', 'Agentes']];
 
 // ---------- moldura comum das telas
 export function tela({ titulo, sub, voltar, busca, topoExtra = '', corpo = '', aba, fab }) {
@@ -145,7 +146,7 @@ let filtroLigar = 'todas';
 const privDe = a => (Array.isArray(a.anuncios_privado) ? a.anuncios_privado[0] : a.anuncios_privado) || {};
 async function telaHoje() {
   const h = hoje();
-  const [retornos, analise, vendasPend, contas, abertas, disp, decididos, avisosDono, achados] = await Promise.all([
+  const [retornos, analise, vendasPend, contas, abertas, disp, decididos, avisosDono] = await Promise.all([
     q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
     q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
@@ -154,7 +155,6 @@ async function telaHoje() {
     q(db.from('anuncios').select('id,numero,descricao,marca,categoria,valor').eq('status', 'Disponível')),
     q(db.from('encaixes').select('negociacao_id,anuncio_id')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,fotos,ano,horimetro,estado,regiao,pedido_dono,edicao_dono,pessoas:ofertante_id(nome,telefone),anuncios_privado(valor_dono,observacoes)').or('pedido_dono.not.is.null,edicao_dono.not.is.null')),
-    lerHoje(),
   ]);
   const pedidos = avisosDono.filter(a => a.pedido_dono), edicoes = avisosDono.filter(a => a.edicao_dono);
   // encaixes: mesmo tipo de máquina (regras em encaixe.js); some quando decidido ou descartado
@@ -191,7 +191,6 @@ async function telaHoje() {
       out += `<div class="sec">Avisos dos anunciantes <b>${pedidos.length}</b></div>`;
       out += pedidos.map((a, i) => { const p = a.pedido_dono, dono = privDe(a).valor_dono; return `<div class="card"><div class="row"><div class="f" data-href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} ${p.tipo === 'vendido' ? 'diz que <b>já vendeu</b>' : `quer <b>${rs0(p.valor)}</b>${dono ? ' (antes ' + rs0(dono) + ')' : ''} · na vitrine ${rs0(a.valor)}`}</div></div>${bolinhaWa(a.pessoas?.telefone)}</div><div class="bts" style="margin-bottom:0">${p.tipo === 'vendido' ? `<button class="bt bt-r" data-ped="${i}|baixa">Dar baixa</button><button class="bt bt-o" data-ped="${i}|manter">Ainda está à venda</button>` : `<button class="bt bt-p" data-ped="${i}|preco">Ajustar preço</button><button class="bt bt-o" data-ped="${i}|manter">Deixar como está</button>`}</div></div>`; }).join('');
     }
-    out += blocoHoje(achados);
     if (encaixes.length) {
       out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
       out += encaixes.slice(0, 6).map((e, i) => `<div class="card"><div class="s" style="margin:0">${esc(e.n.pessoas?.nome || '')} procura · Nº ${e.n.numero}</div><div class="t">${esc(e.n.descricao)}</div><div class="s" style="margin-top:6px">Na vitrine: <b style="color:var(--tx)">Nº ${e.a.numero} · ${esc([e.a.marca, e.a.descricao].filter(Boolean).join(' '))} · ${rs0(e.a.valor)}</b></div><div class="bts"><button class="bt bt-p" data-serve="${i}">Serve</button><button class="bt bt-o" data-naoserve="${i}">Não serve</button></div></div>`).join('');
@@ -243,7 +242,6 @@ async function telaHoje() {
     toast('Feito'); telaHoje();
   };
   main.addEventListener('click', ev => {
-    if (cliqueAchado(ev, [...achados.garimpo, ...achados.leads], () => { main.innerHTML = corpo(); })) return;
     const ed = ev.target.closest('[data-edi]'); if (ed) { ed.disabled = true; const [i, ac] = ed.dataset.edi.split('|'); return resolverEdicao(+i, ac); }
     const pd = ev.target.closest('[data-ped]'); if (pd) { const [i, ac] = pd.dataset.ped.split('|'); return resolver(+i, ac); }
     const fl = ev.target.closest('[data-fl]'); if (fl) { filtroLigar = fl.dataset.fl; main.innerHTML = corpo(); return; }
@@ -262,7 +260,7 @@ async function rota() {
   }
   if (!session) return telaLogin();
   const [caminho, busca] = location.hash.replace(/^#\/?/, '').split('?');
-  const [p, a] = caminho.split('/');
+  const [p, a, b] = caminho.split('/');
   const params = new URLSearchParams(busca || '');
   try {
     if (!p || p === 'hoje') return await telaHoje();
@@ -275,6 +273,7 @@ async function rota() {
     if (p === 'compra') return await telaCompra(a);
     if (p === 'vitrine') return await telaVitrine(a || 'anuncios');
     if (p === 'anuncio') return await telaAnuncio(a);
+    if (p === 'agentes') return await telaAgentes(a, b);
     if (p === 'financeiro') return await telaFinanceiro(a || 'fluxo');
     return await telaHoje();
   } catch (e) {
