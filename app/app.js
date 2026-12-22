@@ -1,11 +1,12 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=17';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=17';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=17';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=17';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=17';
-import { telaFinanceiro } from './financeiro.js?v=17';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=17';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=18';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=18';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=18';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=18';
+import { lerHoje, blocoHoje, cliqueAchado } from './achados.js?v=18';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=18';
+import { telaFinanceiro } from './financeiro.js?v=18';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=18';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -58,11 +59,23 @@ async function telaLogin(msg = '') {
     rota();
   };
 }
+async function entrarNoCelular() {
+  const c = abrirModal('Entrar no celular', '<div class="s" data-qr style="text-align:center">Gerando o código…</div>');
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const r = await (await fetch(SUPABASE_URL + '/functions/v1/entrar-celular', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } })).json();
+    if (!r.codigo) throw new Error(r.erro);
+    if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    const k = window.qrcode(0, 'M'); k.addData('https://vitrinearmazem.com.br/app/#/entrar/' + r.codigo); k.make();
+    c.innerHTML = `<div style="text-align:center"><p>Aponte a câmera do celular para o código e abra o link no Chrome.</p><div style="background:#fff;display:inline-block;padding:12px;border-radius:12px"><img src="${k.createDataURL(6, 0)}" alt="Código para entrar no celular" style="width:240px;height:240px;image-rendering:pixelated"></div><p class="s">Funciona uma vez só e vence em até 1 hora. Não mostre para outras pessoas.</p></div>`;
+  } catch (e) { console.error(e); c.innerHTML = '<p>Não consegui gerar o código. Tente de novo.</p>'; }
+}
 async function menuConta() {
   const lig = await avisosLigados();
   menu('Sua conta', [
     { t: 'Ver avisos', f: () => ir('#/avisos') },
     lig ? { t: 'Desligar avisos neste aparelho', f: desligarAvisos } : { t: 'Ligar avisos neste aparelho', s: 'Notificação de interessados, ofertas novas e resumo da manhã', f: ligarAvisos },
+    { t: 'Entrar no celular', s: 'Mostra um código para a câmera, sem senha', f: entrarNoCelular },
     { t: 'Trocar senha', f: trocarSenha },
     { t: 'Sair', s: 'Desconectar este aparelho', f: async () => { await db.auth.signOut(); telaLogin(); } },
   ]);
@@ -133,7 +146,7 @@ let filtroLigar = 'todas';
 const privDe = a => (Array.isArray(a.anuncios_privado) ? a.anuncios_privado[0] : a.anuncios_privado) || {};
 async function telaHoje() {
   const h = hoje();
-  const [retornos, analise, vendasPend, contas, abertas, disp, decididos, avisosDono] = await Promise.all([
+  const [retornos, analise, vendasPend, contas, abertas, disp, decididos, avisosDono, achados] = await Promise.all([
     q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
     q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
@@ -142,6 +155,7 @@ async function telaHoje() {
     q(db.from('anuncios').select('id,numero,descricao,marca,valor').eq('status', 'Disponível')),
     q(db.from('encaixes').select('negociacao_id,anuncio_id')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,fotos,ano,horimetro,estado,regiao,pedido_dono,edicao_dono,pessoas:ofertante_id(nome,telefone),anuncios_privado(valor_dono,observacoes)').or('pedido_dono.not.is.null,edicao_dono.not.is.null')),
+    lerHoje(),
   ]);
   const pedidos = avisosDono.filter(a => a.pedido_dono), edicoes = avisosDono.filter(a => a.edicao_dono);
   // encaixes: basta uma palavra em comum; some quando decidido ou descartado
@@ -181,6 +195,7 @@ async function telaHoje() {
       out += `<div class="sec">Avisos dos anunciantes <b>${pedidos.length}</b></div>`;
       out += pedidos.map((a, i) => { const p = a.pedido_dono, dono = privDe(a).valor_dono; return `<div class="card"><div class="row"><div class="f" data-href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} ${p.tipo === 'vendido' ? 'diz que <b>já vendeu</b>' : `quer <b>${rs0(p.valor)}</b>${dono ? ' (antes ' + rs0(dono) + ')' : ''} · na vitrine ${rs0(a.valor)}`}</div></div>${bolinhaWa(a.pessoas?.telefone)}</div><div class="bts" style="margin-bottom:0">${p.tipo === 'vendido' ? `<button class="bt bt-r" data-ped="${i}|baixa">Dar baixa</button><button class="bt bt-o" data-ped="${i}|manter">Ainda está à venda</button>` : `<button class="bt bt-p" data-ped="${i}|preco">Ajustar preço</button><button class="bt bt-o" data-ped="${i}|manter">Deixar como está</button>`}</div></div>`; }).join('');
     }
+    out += blocoHoje(achados);
     if (encaixes.length) {
       out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
       out += encaixes.slice(0, 6).map((e, i) => `<div class="card"><div class="s" style="margin:0">${esc(e.n.pessoas?.nome || '')} procura · Nº ${e.n.numero}</div><div class="t">${esc(e.n.descricao)}</div><div class="s" style="margin-top:6px">Na vitrine: <b style="color:var(--tx)">Nº ${e.a.numero} · ${esc([e.a.marca, e.a.descricao].filter(Boolean).join(' '))} · ${rs0(e.a.valor)}</b></div><div class="bts"><button class="bt bt-p" data-serve="${i}">Serve</button><button class="bt bt-o" data-naoserve="${i}">Não serve</button></div></div>`).join('');
@@ -232,6 +247,7 @@ async function telaHoje() {
     toast('Feito'); telaHoje();
   };
   main.addEventListener('click', ev => {
+    if (cliqueAchado(ev, [...achados.garimpo, ...achados.leads], () => { main.innerHTML = corpo(); })) return;
     const ed = ev.target.closest('[data-edi]'); if (ed) { ed.disabled = true; const [i, ac] = ed.dataset.edi.split('|'); return resolverEdicao(+i, ac); }
     const pd = ev.target.closest('[data-ped]'); if (pd) { const [i, ac] = pd.dataset.ped.split('|'); return resolver(+i, ac); }
     const fl = ev.target.closest('[data-fl]'); if (fl) { filtroLigar = fl.dataset.fl; main.innerHTML = corpo(); return; }
@@ -242,7 +258,12 @@ async function telaHoje() {
 
 // ---------- navegação
 async function rota() {
-  const { data: { session } } = await db.auth.getSession();
+  const cod = location.hash.match(/^#\/entrar\/([\w-]+)$/)?.[1];
+  let { data: { session } } = await db.auth.getSession();
+  if (cod) {
+    history.replaceState(null, '', location.pathname + '#/avisos');
+    if (!session) { const { data, error } = await db.auth.verifyOtp({ token_hash: cod, type: 'magiclink' }); if (error) return telaLogin('Este código já foi usado ou venceu. Gere outro no computador.'); session = data.session; }
+  }
   if (!session) return telaLogin();
   const [caminho, busca] = location.hash.replace(/^#\/?/, '').split('?');
   const [p, a] = caminho.split('/');
