@@ -1,12 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=19';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=19';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=19';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=19';
-import { lerHoje, blocoHoje, cliqueAchado } from './achados.js?v=19';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=19';
-import { telaFinanceiro } from './financeiro.js?v=19';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=19';
+import { encaixa } from './encaixe.js?v=20';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=20';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=20';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=20';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=20';
+import { lerHoje, blocoHoje, cliqueAchado } from './achados.js?v=20';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=20';
+import { telaFinanceiro } from './financeiro.js?v=20';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=20';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -139,8 +140,6 @@ function ligarBusca(main, conteudoOriginal) {
 }
 
 // ---------- tela Hoje
-const PALAVRAS_FRACAS = new Set('para com sem de da do das dos uma um com por mais muito ano anos novo nova usado usada linhas linha tipo marca cabinado cabine'.split(' '));
-const palavras = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PALAVRAS_FRACAS.has(w)));
 
 let filtroLigar = 'todas';
 const privDe = a => (Array.isArray(a.anuncios_privado) ? a.anuncios_privado[0] : a.anuncios_privado) || {};
@@ -151,26 +150,23 @@ async function telaHoje() {
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
     q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
     q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome').is('pago_em', null).lte('vencimento', somaDias(h, 3)).order('vencimento')),
-    q(db.from('negociacoes').select('id,numero,descricao,marca,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
-    q(db.from('anuncios').select('id,numero,descricao,marca,valor').eq('status', 'Disponível')),
+    q(db.from('negociacoes').select('id,numero,descricao,marca,categoria,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
+    q(db.from('anuncios').select('id,numero,descricao,marca,categoria,valor').eq('status', 'Disponível')),
     q(db.from('encaixes').select('negociacao_id,anuncio_id')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,fotos,ano,horimetro,estado,regiao,pedido_dono,edicao_dono,pessoas:ofertante_id(nome,telefone),anuncios_privado(valor_dono,observacoes)').or('pedido_dono.not.is.null,edicao_dono.not.is.null')),
     lerHoje(),
   ]);
   const pedidos = avisosDono.filter(a => a.pedido_dono), edicoes = avisosDono.filter(a => a.edicao_dono);
-  // encaixes: basta uma palavra em comum; some quando decidido ou descartado
+  // encaixes: mesmo tipo de máquina (regras em encaixe.js); some quando decidido ou descartado
   const ja = new Set(decididos.map(e => e.negociacao_id + e.anuncio_id));
   const encaixes = [];
   for (const n of abertas) {
     if (n.anuncio_id) continue;
-    const pn = palavras(`${n.descricao} ${n.marca || ''}`);
-    if (!pn.size) continue;
     const desc = new Set(String(n.anuncios_descartados || '').split(/\D+/).filter(Boolean).map(Number));
     for (const a of disp) {
       if (desc.has(a.numero) || ja.has(n.id + a.id)) continue;
-      const pa = palavras(`${a.descricao} ${a.marca || ''}`);
-      const comuns = [...pn].filter(w => pa.has(w));
-      if (comuns.length) encaixes.push({ n, a, peso: comuns.length });
+      const peso = encaixa(n, a);
+      if (peso) encaixes.push({ n, a, peso });
     }
   }
   encaixes.sort((x, y) => y.peso - x.peso);

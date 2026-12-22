@@ -1,6 +1,6 @@
 // Achados das rotinas do Claude: máquinas para as demandas, garimpo e gente procurando (grupos do Facebook).
-import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=19';
-import { recarregar, ir } from './app.js?v=19';
+import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=20';
+import { recarregar, ir } from './app.js?v=20';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 const linhaInfo = a => [a.ano, a.horas && /\d/.test(a.horas) ? a.horas + (/h/i.test(a.horas) ? '' : ' h') : '', a.cidade].filter(Boolean).map(esc).join(' · ');
