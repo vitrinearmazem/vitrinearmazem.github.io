@@ -1,7 +1,7 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, iniciais, MES_CURTO, nomeMes } from './lib.js?v=5';
-import { tela, recarregar } from './app.js?v=5';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=5';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, menu, iniciais, MES_CURTO, nomeMes } from './lib.js?v=6';
+import { tela, recarregar } from './app.js?v=6';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=6';
 
 const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -22,7 +22,7 @@ async function anuncios() {
     const fn = FIL.find(f => f[0] === filtroAn)[2];
     const f = lista.filter(a => fn(a) && (!s || `${a.numero} ${a.marca} ${a.descricao} ${a.pessoas?.nome}`.toLowerCase().includes(s)));
     return `<div class="chips" style="margin-bottom:8px">${FIL.map(([k, r, fx]) => `<button class="chip ${k === filtroAn ? 'on' : ''}" data-f="${k}">${r} ${lista.filter(fx).length}</button>`).join('')}</div>`
-      + (f.length ? f.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row">${fotoUrl(a.fotos?.[0]) ? `<img class="foto" src="${esc(a.fotos[0])}" width="52" height="52" alt="">` : '<div class="foto" style="width:52px;height:52px"></div>'}<div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}${a.ano && a.ano !== '0' ? ' · ' + esc(a.ano) : ''}</div><div class="s">Nº ${a.numero} · ${rs0(a.valor)} · ${esc(a.pessoas?.nome || (a.dono === 'particular' ? 'Particular' : ''))}</div></div>${tag(a.status)}</div></div>`).join('') : '<div class="vazio">Nenhum anúncio aqui.</div>');
+      + (f.length ? f.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row">${fotoUrl(a.fotos?.[0]) ? `<img class="foto" src="${esc(fotoMini(a.fotos[0]))}" width="52" height="52" loading="lazy" alt="">` : '<div class="foto" style="width:52px;height:52px"></div>'}<div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}${a.ano && a.ano !== '0' ? ' · ' + esc(a.ano) : ''}</div><div class="s">Nº ${a.numero} · ${rs0(a.valor)} · ${esc(a.pessoas?.nome || (a.dono === 'particular' ? 'Particular' : ''))}</div></div>${tag(a.status)}</div></div>`).join('') : '<div class="vazio">Nenhum anúncio aqui.</div>');
   };
   const main = tela({ titulo: 'Vitrine Armazém', aba: 'vitrine', busca: 'Nº, marca, máquina ou ofertante', topoExtra: seg('anuncios'), fab: () => formAnuncio({ status: 'Disponível' }), corpo: corpo() });
   const inp = document.querySelector('[data-busca]');
@@ -42,7 +42,8 @@ export async function telaAnuncio(id) {
   const main = tela({
     titulo: [a.marca, a.descricao].filter(Boolean).join(' '), voltar: 'Voltar', aba: a.dono === 'armazem' ? 'armazem' : 'vitrine',
     sub: `Nº ${a.numero} ${tag(a.status)} ${tag(a.dono === 'armazem' ? 'Armazém' : a.dono === 'particular' ? 'Particular (Vitor Vip)' : 'Terceiro', 't-c')}`,
-    corpo: `${fotos.length ? `<div class="negs">${fotos.map(f => `<img class="foto" src="${esc(f)}" style="width:260px;height:190px;scroll-snap-align:start" alt="">`).join('')}</div>` : ''}
+    corpo: `${fotos.length ? `<div class="negs">${fotos.map((f, i) => `<img class="foto" data-foto="${i}" src="${esc(f)}" loading="lazy" style="width:260px;height:190px;scroll-snap-align:start;cursor:pointer" alt="Foto ${i + 1}">`).join('')}</div>` : ''}
+      <div class="bts" style="margin-top:0"><label class="bt bt-o" style="cursor:pointer;text-align:center">${fotos.length ? '+ Fotos' : 'Adicionar fotos'}<input type="file" accept="image/*" multiple hidden data-fotos></label></div>
       <div class="num" style="color:var(--azul);margin:4px 2px 8px">${rs0(a.valor)}</div>
       ${a.status === 'Em análise' ? '<div class="bts"><button class="bt bt-p" data-a="aprovar">Aprovar e publicar</button></div>' : ''}
       <div class="priv"><div class="rot">🔒 SÓ VOCÊ VÊ</div>
@@ -55,8 +56,23 @@ export async function telaAnuncio(id) {
       ${a.descricao_site || a.observacoes ? `<div class="sec">Texto do anúncio</div><div class="card" style="white-space:pre-line">${esc(a.descricao_site || a.observacoes)}</div>` : ''}`,
   });
   const muda = async (x, msg) => { await q(db.from('anuncios').update(x).eq('id', a.id)); toast(msg); recarregar(); };
+  main.querySelector('[data-fotos]').onchange = async e => {
+    if (!e.target.files.length) return;
+    try { const novas = await enviarFotos(e.target.files, a.numero); await muda({ fotos: [...fotos, ...novas] }, 'Fotos adicionadas'); }
+    catch (err) { console.error(err); toast('Não consegui enviar essa foto. Tente outra.'); }
+  };
   main.onclick = async e => {
+    const ft = e.target.closest('[data-foto]');
+    if (ft) {
+      const i = +ft.dataset.foto;
+      return menu(`Foto ${i + 1}`, [
+        ...(i ? [{ t: 'Usar como capa', f: () => muda({ fotos: [fotos[i], ...fotos.filter((_, k) => k !== i)] }, 'Capa trocada') }] : []),
+        { t: 'Ver grande', f: () => window.open(fotos[i], '_blank') },
+        { t: 'Tirar do anúncio', f: () => muda({ fotos: fotos.filter((_, k) => k !== i) }, 'Foto tirada') },
+      ]);
+    }
     const ac = e.target.closest('[data-a]')?.dataset.a;
+    if (ac === 'aprovar' && !fotos.length) return toast('Adicione ao menos uma foto antes de publicar');
     if (ac === 'aprovar') return muda({ status: 'Disponível', confirmado_em: hoje(), data: a.data || hoje() }, 'Publicado na vitrine');
     if (ac === 'confirmado') return muda({ confirmado_em: hoje() }, 'Confirmado');
     if (ac === 'editar') return formAnuncio({ ...a, ...(priv ? { p_valor_dono: priv.valor_dono, p_menor_valor: priv.menor_valor, p_custo: priv.custo, p_obs: priv.observacoes } : {}) });

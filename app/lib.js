@@ -230,3 +230,27 @@ export const tagsOrigem = n => {
   return (ehNova(n) ? tag('Nova', 't-v') : '') + (c === 'marketplace' ? tag('Marketplace', 't-b') : c === 'parceiro' ? tag(parc && parc !== n.pessoas?.nome ? 'Parceiro: ' + parc : 'Parceiro', 't-a') : c === 'site' ? tag('Site', 't-g') : tag('Manual', 't-c'));
 };
 export const fotoUrl = f => (f && /^https?:/.test(f)) ? f : null;
+
+// versão pequena (listas) das fotos guardadas no nosso banco
+export const fotoMini = f => fotoUrl(f)?.replace(/(\/storage\/v1\/object\/public\/fotos\/.+)\.jpg$/, '$1_p.jpg') || null;
+async function reduzir(arquivo, lado, q) {
+  const im = await createImageBitmap(arquivo);
+  const e = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement('canvas');
+  c.width = Math.round(im.width * e); c.height = Math.round(im.height * e);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('foto inválida')), 'image/jpeg', q));
+}
+// manda as fotos (grande + pequena) e devolve os endereços
+export async function enviarFotos(arquivos, numero) {
+  const urls = [];
+  for (const [i, a] of [...arquivos].entries()) {
+    toast(`Enviando foto ${i + 1} de ${arquivos.length}…`);
+    const base = `${numero}/${Date.now()}_${i + 1}`;
+    for (const [nome, lado, qual] of [[base + '.jpg', 1600, .82], [base + '_p.jpg', 420, .75]]) {
+      const { error } = await db.storage.from('fotos').upload(nome, await reduzir(a, lado, qual), { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+    }
+    urls.push(db.storage.from('fotos').getPublicUrl(base + '.jpg').data.publicUrl);
+  }
+  return urls;
+}

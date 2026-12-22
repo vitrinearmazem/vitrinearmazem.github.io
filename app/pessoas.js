@@ -1,8 +1,8 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=5';
-import { tela, ir, recarregar } from './app.js?v=5';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=5';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=5';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=6';
+import { tela, ir, recarregar } from './app.js?v=6';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=6';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=6';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
