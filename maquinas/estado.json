@@ -22,7 +22,7 @@
   },
   "antigos": [],
   "capaVersao": "ada8b9ad",
-  "atualizado": "2026-12-15",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-11-10"
  },
  "2": {
@@ -40,15 +40,15 @@
    "valor": 9000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1YQ89WCqICl3VNteum0oWslZghquXbMNh&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1FB-IZhgDySOD7MxuhkAXCLUEL9sXYeAD&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1RbXOaVsoWJELQamGUQ3uyylINfPldGpM&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/2/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/2/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/2/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "3f4d4665",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9a38b07f",
+  "atualizado": "2026-12-22"
  },
  "3": {
   "arquivo": "3-asus-sulcador-1-linha.html",
@@ -73,7 +73,7 @@
   },
   "antigos": [],
   "capaVersao": "9aab5668",
-  "atualizado": "2026-12-15",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-15"
  },
  "5": {
@@ -91,15 +91,15 @@
    "valor": 26000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Zpv6aD7HT-Lb1Lh5-FkdEf32ukXpZLTF&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1y8Y-Z0lFFP50et6wPR_OUeChX8z82xsE&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1w-5BLi15xASwP9AZyrdnVMBJhvAQF7cB&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/5/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/5/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/5/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "341d262c",
-  "atualizado": "2026-12-07"
+  "capaVersao": "c1578764",
+  "atualizado": "2026-12-22"
  },
  "6": {
   "arquivo": "6-valtra-bm-145.html",
@@ -124,7 +124,7 @@
   },
   "antigos": [],
   "capaVersao": "04ee4854",
-  "atualizado": "2026-12-09",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-03"
  },
  "7": {
@@ -150,7 +150,7 @@
   },
   "antigos": [],
   "capaVersao": "35b40949",
-  "atualizado": "2026-12-07",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-11-11"
  },
  "8": {
@@ -168,15 +168,15 @@
    "valor": 4990,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1b0UiuCJW8HmikS-Zfuzpdg9-d6-pHGNr&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1rjQfwUGl_kas2RrHVT5dlv-Pd1qP7MBb&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1OzfJcpfgbx2_PJ39j0mtBudMLrG_uq1h&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/8/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/8/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/8/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "b75e97ae",
-  "atualizado": "2026-12-07"
+  "capaVersao": "65cc9ff7",
+  "atualizado": "2026-12-22"
  },
  "9": {
   "arquivo": "9-kamaq-rocadeira-arrasto-3-30mts.html",
@@ -193,15 +193,15 @@
    "valor": 9900,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1_PdljEau9L98gpMfMy5AShIkUtGiSI5j&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1PeMkj65VZ1mCopYSTfsdysNIzlKb1-m2&sz=w1200",
-    "https://drive.google.com/thumbnail?id=13ImfJElD8OedcqTPHv9uK33ve02nI-CI&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/9/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/9/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/9/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f0eff5c7",
-  "atualizado": "2026-12-07"
+  "capaVersao": "bd4f6538",
+  "atualizado": "2026-12-22"
  },
  "11": {
   "arquivo": "11-new-holland-tm7040-semi-powershift-pneu-radial.html",
@@ -218,15 +218,15 @@
    "valor": 200000,
    "hor": 7200,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1wfN3ABFMta-ZD_VGjVpqcsS46wIbsvJJ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1xoqjv19vuXw0rpvobX2StdgSwmsYyRcE&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1p714sInDAOMzjNqk6nwDkAAiLwLk0OzG&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/11/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/11/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/11/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "b354f27f",
-  "atualizado": "2026-12-07"
+  "capaVersao": "a7eddc0a",
+  "atualizado": "2026-12-22"
  },
  "12": {
   "arquivo": "12-john-deere-5090e-cabinado-12x12-ps.html",
@@ -243,15 +243,15 @@
    "valor": 230000,
    "hor": 2000,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1coKAq45389JbBACS-60GrWphyzg2I7Os&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1QjQU3md-kDQ2NFZBpUD3P0QDW764fgdj&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1NgCdx210HIOorIAEhdNxxUJn05seXi68&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/12/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/12/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/12/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "39d86a76",
-  "atualizado": "2026-12-07"
+  "capaVersao": "1def3cf3",
+  "atualizado": "2026-12-22"
  },
  "13": {
   "arquivo": "13-new-holland-ts110-cj-frontal-concha-e-bag.html",
@@ -268,15 +268,15 @@
    "valor": 130000,
    "hor": 10000,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1dMlPqk8g28uvh_Anlf_pPX0PGDLPyGe6&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1dH0Jw-FhmjbaeDk_Y125ub5e81ZsyxLw&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1WMVzMPqwD4sZ0S1X--KnZwnVl1aeVGxz&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/13/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/13/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/13/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "52642f1d",
-  "atualizado": "2026-12-07"
+  "capaVersao": "987349d7",
+  "atualizado": "2026-12-22"
  },
  "14": {
   "arquivo": "14-new-holland-t6-130-kit-planter.html",
@@ -293,15 +293,15 @@
    "valor": 270000,
    "hor": 1415,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1-mDc0Y2lc7DaP5pmXgXe1SeqhdqHqswx&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1pkPncPIUB94TCdmZn418HpBSJQAtdKtN&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1wYLE7yCsw7eVS80UZZfm_W8r7wdAplge&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/14/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/14/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/14/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "8befc12b",
-  "atualizado": "2026-12-07"
+  "capaVersao": "1fc49323",
+  "atualizado": "2026-12-22"
  },
  "15": {
   "arquivo": "15-jacto-pulverizador-arrasto-columbia-ad-18-comando-a-cabo-cap.html",
@@ -318,15 +318,15 @@
    "valor": 45000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1e3tHSU1E24xKjXvFB5EP7MHGGjM-H1tX&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Lx6oQukj6csKUD5MK_r9p9g0tKmMrB9e&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Blf-vtIWyef6O2C2yQkr8GlT9eq9uBw6&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/15/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/15/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/15/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "787e664c",
-  "atualizado": "2026-12-07"
+  "capaVersao": "790b59d5",
+  "atualizado": "2026-12-22"
  },
  "16": {
   "arquivo": "16-incomagri-nogueira-distribuidor-de-compostos-liquidos-capaci.html",
@@ -343,15 +343,15 @@
    "valor": 19000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1UH4hVfl_GTm7puudmVeP6IY_LPRR569c&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1vN5sj2VcuiTKGYulCKcPt1z8GNPZ2n5o&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1-fsyUK607eYTCDg4VuXmRpSHip9RtH_2&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/16/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/16/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/16/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "62da24e5",
-  "atualizado": "2026-12-07"
+  "capaVersao": "0669291b",
+  "atualizado": "2026-12-22"
  },
  "17": {
   "arquivo": "17-baldan-rocadeira-1-60-central-super-lateral-correia.html",
@@ -368,15 +368,15 @@
    "valor": 6000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1EhnxnIMfLV3WKZkIiSwYCRfYAKR3pVFm&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1xi_ku5r1bQ_UyJzMY_XBn400CAIPQTL1&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1dgJy-oCj010sj4uEh1Dekt_LDZEtfXFn&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/17/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/17/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/17/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "53faad42",
-  "atualizado": "2026-12-07"
+  "capaVersao": "88b256ad",
+  "atualizado": "2026-12-22"
  },
  "18": {
   "arquivo": "18-menta-picadeira-e-forrageira-de-correia.html",
@@ -393,15 +393,15 @@
    "valor": 5000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1j1gQNK1diZnrv1DJp7hTRzBD5i8L3Ibe&sz=w1200",
-    "https://drive.google.com/thumbnail?id=11iax_J_cIchKN0eu_S1VDQorqtj2-wG2&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1aHPOezlShcxbQO1RqXPnLUbC28YwjQad&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/18/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/18/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/18/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "673bff72",
-  "atualizado": "2026-12-07"
+  "capaVersao": "257418b8",
+  "atualizado": "2026-12-22"
  },
  "19": {
   "arquivo": "19-cremasco-triturador-e-picador.html",
@@ -418,15 +418,15 @@
    "valor": 1700,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1SHf4yRxz2GvudsIeO3kzt3o_ECobDY2V&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1TqfsMnOrPlcdFuIjJbUj7IupZtlz6GMZ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=163V5v3EMpY9NMn4C8qhZX8YZ2m1pxuI5&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/19/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/19/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/19/3.jpg"
    ],
    "disp": "2 unidades"
   },
   "antigos": [],
-  "capaVersao": "4f25564d",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f7ff65af",
+  "atualizado": "2026-12-22"
  },
  "20": {
   "arquivo": "20-goodyear-pneu-medida-18-4x26-sem-ressolar.html",
@@ -443,15 +443,15 @@
    "valor": 2500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=15W1Mf_U6zqGnF6OZVX9ISvBeb_I4znS4&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1tPcFJdLamo6oe9MZfb0ChWYryqnha4fd&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Lp0BksMI__yl3C9Tw2RI73gfjSMUhaFR&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/20/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/20/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/20/3.jpg"
    ],
    "disp": "2 unidades"
   },
   "antigos": [],
-  "capaVersao": "9910dd45",
-  "atualizado": "2026-12-07"
+  "capaVersao": "6ef4e6bc",
+  "atualizado": "2026-12-22"
  },
  "21": {
   "arquivo": "21-goodyear-pneus-com-rodas-11-2x28-p-linha-mf-50x-pulv-arrasto.html",
@@ -468,14 +468,14 @@
    "valor": 4200,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1aRS2l1dDS8ls7qjDx4JxD8yqJuqBKHkZ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1xy3Zat0cUkysjbur24dHqAkkESJZ_Zwb&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/21/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/21/2.jpg"
    ],
    "disp": "2 unidades"
   },
   "antigos": [],
-  "capaVersao": "1fb03f56",
-  "atualizado": "2026-12-07"
+  "capaVersao": "cd0c7f7e",
+  "atualizado": "2026-12-22"
  },
  "22": {
   "arquivo": "22-agrometal-reservatorio-de-diesel-2-000-litros.html",
@@ -492,15 +492,15 @@
    "valor": 3500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1FtxapYDM-R2e8ILTLkhv9_6e1cErQQ3T&sz=w1200",
-    "https://drive.google.com/thumbnail?id=18HEK80U-P8bmZEodDcZx--ZjrIGdrGLq&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1pkEDdmlUMj1vn3Vjs844MxQjiGAZBP0c&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/22/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/22/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/22/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e53cca6b",
-  "atualizado": "2026-12-07"
+  "capaVersao": "cf763dde",
+  "atualizado": "2026-12-22"
  },
  "23": {
   "arquivo": "23-guincho-traseiro-700-kg.html",
@@ -517,15 +517,15 @@
    "valor": 1700,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1M-zp0z19tWQAFrMFNHvDsKGwz8hrnw6O&sz=w1200",
-    "https://drive.google.com/thumbnail?id=13e1-tPhV_qUeF1DxKnR5qQr-uH6yBdrO&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1goDGopjjN7erLbyM0IlWOgV6XsQArZkY&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/23/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/23/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/23/3.jpg"
    ],
    "disp": "4 unidades"
   },
   "antigos": [],
-  "capaVersao": "31291d1b",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9a00f2ca",
+  "atualizado": "2026-12-22"
  },
  "24": {
   "arquivo": "24-mf-235-4x2.html",
@@ -542,15 +542,15 @@
    "valor": 42500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=18mZKucY-KXzAsfMwZpsOl06mre7dNgol&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1vpyIr4_nsrskSfYhjhp8NoK5pwqbAQy6&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1B986gYpV_9IHtzfwfPbThDT4AtN7DPwe&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/24/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/24/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/24/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "dec6daad",
-  "atualizado": "2026-12-07"
+  "capaVersao": "b3151d66",
+  "atualizado": "2026-12-22"
  },
  "25": {
   "arquivo": "25-john-deere-5090e-cabinado-c-cj-frontal-muito-novo.html",
@@ -567,15 +567,15 @@
    "valor": 300000,
    "hor": 350,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=14xxcHA4vYFVkv1G-E8iibJjpqgYOioLV&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1hyOi-xRFo7Kjs9dId8IIMFStXtFJHnsA&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1scApdzxOrKnfBsQ0WtSOtt5QJRWoC4RF&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/25/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/25/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/25/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "db4d2d0f",
-  "atualizado": "2026-12-07"
+  "capaVersao": "c60fe7bf",
+  "atualizado": "2026-12-22"
  },
  "26": {
   "arquivo": "26-tanque-2-000-litros-de-agua.html",
@@ -592,13 +592,13 @@
    "valor": 5200,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=11FsssVj4QRbz6PE3SsnitJoxnW0C6X8q&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/26/1.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "bf1f10cf",
-  "atualizado": "2026-12-07"
+  "capaVersao": "cb48966b",
+  "atualizado": "2026-12-22"
  },
  "27": {
   "arquivo": "27-massey-ferguson-arado-tubular-3-bacias.html",
@@ -615,13 +615,13 @@
    "valor": 2200,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1JtMopY3bmAtSgQuOsI6ZkHWO3xd3zuqS&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/27/1.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e60a067a",
-  "atualizado": "2026-12-07"
+  "capaVersao": "5bc3c933",
+  "atualizado": "2026-12-22"
  },
  "29": {
   "arquivo": "29-tatu-grade-niveladora-24-discos-de-hidraulico.html",
@@ -638,14 +638,14 @@
    "valor": 3800,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1xApPTf6D1Ma5CCKx0_SLzA4zcatoT-2j&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1JtHd7DqSGtVhXtIxKcg6HAqHg2PdCevj&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/29/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/29/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "735fa34e",
-  "atualizado": "2026-12-07"
+  "capaVersao": "e142c5ba",
+  "atualizado": "2026-12-22"
  },
  "30": {
   "arquivo": "30-hatsuta-tanque-400-litros-com-bomba.html",
@@ -662,13 +662,13 @@
    "valor": 5200,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1s1K6rC3ncYc8c6Ppip7nI8BCqPgnqR9l&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/30/1.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "b6785e99",
-  "atualizado": "2026-12-07"
+  "capaVersao": "c61d7143",
+  "atualizado": "2026-12-22"
  },
  "31": {
   "arquivo": "31-jz-distribuidor-de-sementes-e-adubo-de-disco.html",
@@ -685,13 +685,13 @@
    "valor": 3000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Jvkusbrw1GjzBXqTNrvj7hyn0wDpTx8o&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/31/1.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "59d100cd",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f9d5756f",
+  "atualizado": "2026-12-22"
  },
  "32": {
   "arquivo": "32-case-puma-140-unico-dono-remap-180cv-pneus-24-5-32.html",
@@ -708,15 +708,15 @@
    "valor": 320000,
    "hor": 3700,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=10g0h7y_s3imMhSTvN8sD3uNRokYEPJYp&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1hSh5BL104t5WHJ5xwr4BZ7eS_GRXSiCo&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1GBbLTsRUzxu3LJTPtCSJtQ55rBpkF0ZF&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/32/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/32/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/32/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "bf1031e8",
-  "atualizado": "2026-12-07"
+  "capaVersao": "5bc45f7b",
+  "atualizado": "2026-12-22"
  },
  "34": {
   "arquivo": "34-new-holland-t7-240-cabinado.html",
@@ -733,15 +733,15 @@
    "valor": 220000,
    "hor": 9000,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=11x7v6k8Wd8Cpuv8_Gp2D9kbRKDV7vAm8&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1eJUszWx0iQscZjxhJVoCCvCv5TjSL0Rs&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1NIk8jc9x39kdkM8UPAlOf4L52owTbSMg&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/34/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/34/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/34/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "0fc7101e",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f5a0a40a",
+  "atualizado": "2026-12-22"
  },
  "35": {
   "arquivo": "35-baldan-grade-niveladora-28-discos.html",
@@ -758,14 +758,14 @@
    "valor": 11000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1eVg2tHkgqpHIGlWQurgC5T3jxFk8uW9v&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1LmSxISffiUIzZwfucle6rQAEMiePR-OA&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/35/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/35/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "81d86e52",
-  "atualizado": "2026-12-07"
+  "capaVersao": "69f3b27e",
+  "atualizado": "2026-12-22"
  },
  "36": {
   "arquivo": "36-asus-subsolador-hidraulico-com-rodas-5-hastes.html",
@@ -782,15 +782,15 @@
    "valor": 8000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1IaH-JIY8CCchqnxK66d2AJbPCxGWKJoH&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1ervEieGvPdXCfNVk_g7J5fE5hyIWf9VM&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1SV6VUWWaLKU4o-5wZf1fWxUQIU1d4lQb&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/36/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/36/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/36/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "6520dde0",
-  "atualizado": "2026-12-07"
+  "capaVersao": "8c62533a",
+  "atualizado": "2026-12-22"
  },
  "37": {
   "arquivo": "37-avare-rocadeira-de-arrasto.html",
@@ -807,15 +807,15 @@
    "valor": 12000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1RYOZtq7j4H3WDHHAQFBm9LlG6j4Pts1m&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1am3XS4Faio3o_60rtHF0duQ-O5kQNLK2&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1xifTNfFA_82L_EY_wEhQgDnLv0Rgl9Uo&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/37/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/37/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/37/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "d4142ecc",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f30937e3",
+  "atualizado": "2026-12-22"
  },
  "38": {
   "arquivo": "38-leli-churumeira-3-000-litros.html",
@@ -832,14 +832,14 @@
    "valor": 14000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1bpKlyZK-xuiGVfGPX29ubIZHD3yASirP&sz=w1200",
-    "https://drive.google.com/thumbnail?id=13TxBJDXFMC8oH0e7LFhPVQwUF_RwFp1z&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/38/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/38/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "7158b2a2",
-  "atualizado": "2026-12-07"
+  "capaVersao": "4069b0ea",
+  "atualizado": "2026-12-22"
  },
  "39": {
   "arquivo": "39-baldan-plantadeira-baldan-seha-3000-com-monitor-saframax.html",
@@ -856,15 +856,15 @@
    "valor": 55000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1aBIo0sDTWZpSDClPzJnD3qJejxfKnf_W&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1h4YUjAyhBpviTxXCEpKzEofymLIRes2A&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1NrKHhmaf7izhL7rX7YRZAtbNeqQmka3x&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/39/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/39/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/39/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "2a2c7603",
-  "atualizado": "2026-12-07"
+  "capaVersao": "e71fccad",
+  "atualizado": "2026-12-22"
  },
  "40": {
   "arquivo": "40-kbm-rip-strip.html",
@@ -881,15 +881,15 @@
    "valor": 90000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1CMq5uROQmSu5g8pnjaxPKWLU2s7CvrMr&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1ZyrCHKHPwDqCP3trWgYprug7BOFHVtRh&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_Ym0OLqGN_KEcRTj5eIgoVTg-I6M8qf1&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/40/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/40/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/40/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "bc92beab",
-  "atualizado": "2026-12-07"
+  "capaVersao": "d1389a45",
+  "atualizado": "2026-12-22"
  },
  "41": {
   "arquivo": "41-tatu-grade-roma-de-controle-14x28x270.html",
@@ -906,14 +906,14 @@
    "valor": 28500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1S5YC4nmplp6XvgUBl4_XdrfEJL_F3TIu&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1MeecBRl-BgItAZcmO8mI2eMyUbOIm58-&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/41/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/41/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "024d35e0",
-  "atualizado": "2026-12-07"
+  "capaVersao": "2d388b88",
+  "atualizado": "2026-12-22"
  },
  "42": {
   "arquivo": "42-jz-guincho-bag-2-000-kg.html",
@@ -930,15 +930,15 @@
    "valor": 18000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=15EEq2XFkmUTsHfjMViQ8XqpR9wcv0Sgq&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1IcXO-Xyd430QSvZRQEgzzcEbWi5K_NT1&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1kIWkiC1BpARMHNkBB_JYugPYWceUoxNq&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/42/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/42/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/42/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "118c796f",
-  "atualizado": "2026-12-07"
+  "capaVersao": "2697ff6f",
+  "atualizado": "2026-12-22"
  },
  "43": {
   "arquivo": "43-tatu-marchesan-distribuidor-dcco-8000-cardan.html",
@@ -955,15 +955,15 @@
    "valor": 45000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1pEE0HK-0sDrCrnq5XpTJ9P8j2smrWuHW&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1bGzjGnC32Y1PtFKMezPegeIrBllnymeR&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_QgZC3rsCPY3gFZtOVPCT7M37yNyQw-h&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/43/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/43/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/43/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "62d2124d",
-  "atualizado": "2026-12-07"
+  "capaVersao": "85d74e33",
+  "atualizado": "2026-12-22"
  },
  "44": {
   "arquivo": "44-tatu-marchesan-plantadeira-pst-plus-7-linhas-mecanica-com-ap.html",
@@ -980,15 +980,15 @@
    "valor": 70000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1dZfYKMvJsvF__dKgJslTEVO28OXRk7BG&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1QX13TS7E97hvSPIyOfbkLWVYrFiA-gEK&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1YSM1CHmbL5X9NHAOrKiurATYP2dulRy8&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/44/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/44/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/44/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "017b3eee",
-  "atualizado": "2026-12-07"
+  "capaVersao": "b8df1dda",
+  "atualizado": "2026-12-22"
  },
  "47": {
   "arquivo": "47-casale-colhedora-de-capim-crc-180.html",
@@ -1005,15 +1005,15 @@
    "valor": 50000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1P1gfNjsXl1aevg6ZXmzDJHv8urabjTxF&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Oxj5geG7B3OAt-EVOFJVtR0_hbOMFCcp&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1isCKUDV5YrR-pglyhizVEmVQLlY_1RUM&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/47/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/47/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/47/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "be264ce6",
-  "atualizado": "2026-12-07"
+  "capaVersao": "cf404690",
+  "atualizado": "2026-12-22"
  },
  "48": {
   "arquivo": "48-mitsubishi-triton-hpe-2-4-4x4-diesel-aut.html",
@@ -1030,15 +1030,15 @@
    "valor": 229900,
    "hor": 38000,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1FfkUVfYe-uutkfYit1YkQiMtPX2CbmeJ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1pj8L63KmJ2eeGCpiJ1J2JJ50kTH6OZc4&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1s12DeMr19_bo2Fo07NExhrJi76H5dNnm&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/48/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/48/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/48/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "2f4b5c87",
-  "atualizado": "2026-12-07"
+  "capaVersao": "8aa2442d",
+  "atualizado": "2026-12-22"
  },
  "49": {
   "arquivo": "49-baldan-grade-aradora-22x30-espac-300mm.html",
@@ -1055,15 +1055,15 @@
    "valor": 50000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Bocr0oJg1a6igPgXtyQQTTApy14WxmX0&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1AWu_Aht3yZkMnsbQpLfInGeDuCRMOIMW&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1u7MCrXjqE6GvsbWA9Jyxzx_M0yrRvqZN&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/49/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/49/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/49/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f5e940af",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9492c658",
+  "atualizado": "2026-12-22"
  },
  "50": {
   "arquivo": "50-miac-colhedora-de-amendoim-double-ii.html",
@@ -1080,15 +1080,15 @@
    "valor": 45000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Y5kN7qGSGX-5qmxU3ZztyC9gyQQm6dS1&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1rpF4jvvML-s_DylywtLymdZmgn1mautH&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1slWD2jXv_5g6RWCupzxy4_KI10738cR7&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/50/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/50/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/50/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "d30bb339",
-  "atualizado": "2026-12-07"
+  "capaVersao": "5402c147",
+  "atualizado": "2026-12-22"
  },
  "51": {
   "arquivo": "51-jan-bazuca-20-000-mil-litros.html",
@@ -1105,13 +1105,13 @@
    "valor": 45000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1o7LcJuCWUycRd3dVCIiz8HoqaZQQdvns&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/51/1.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "93b77709",
-  "atualizado": "2026-12-07"
+  "capaVersao": "918deb4e",
+  "atualizado": "2026-12-22"
  },
  "52": {
   "arquivo": "52-baldan-plantadeira-8-linhas-plantio-direito.html",
@@ -1128,14 +1128,14 @@
    "valor": 26000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1qIC4NFuisFVuGrHNXqBPLEIXpRzHXKF1&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1WP-bn2AeAu1EYEJJJxWZnbXRVnvM6nNU&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/52/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/52/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "c75072d0",
-  "atualizado": "2026-12-07"
+  "capaVersao": "b561d231",
+  "atualizado": "2026-12-22"
  },
  "53": {
   "arquivo": "53-ford-caminhao-ford-f-4000-boiadeiro-mwm-229-turbinado.html",
@@ -1160,7 +1160,7 @@
   },
   "antigos": [],
   "capaVersao": "c13f1e77",
-  "atualizado": "2026-12-21",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-21"
  },
  "54": {
@@ -1178,15 +1178,15 @@
    "valor": 6000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1ZRKDOPzj34Xw7uxlxvEqSEJDYByOkzEK&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1eK4h6qn_hpA1jqOQX3HLajE71N57AOU2&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1m4xugaG4OcDz_2iFh_XmDjFJW0sNX3DX&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/54/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/54/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/54/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "14c01c11",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9cf1e8af",
+  "atualizado": "2026-12-22"
  },
  "55": {
   "arquivo": "55-ikeda-sulcador-de-mandioca.html",
@@ -1203,15 +1203,15 @@
    "valor": 12500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1vGuq9YyKSFSXfM38OHORK82L5VDzubDE&sz=w1200",
-    "https://drive.google.com/thumbnail?id=13cc-rKeSG_nFXuEiRxj3nCPHUeceJWj6&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1j6Y3dX_2fR0Ol0Yz9bBPe_FiLr2BRw_u&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/55/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/55/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/55/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "3d9057e6",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f91d9402",
+  "atualizado": "2026-12-22"
  },
  "56": {
   "arquivo": "56-ko-tanque-2-000-litros-bomba-jp-75.html",
@@ -1228,15 +1228,15 @@
    "valor": 12000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1qAta5_IpMoGRaQ19yP8-WtPQbdECIYo4&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Otgs7np_hDcdDG8aLQlAHB3coCy_ConK&sz=w1200",
-    "https://drive.google.com/thumbnail?id=12PPz88yFvSO0kFfBCVGN5XN0SD2XvW75&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/56/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/56/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/56/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "c46c320b",
-  "atualizado": "2026-12-07"
+  "capaVersao": "eed05ed3",
+  "atualizado": "2026-12-22"
  },
  "57": {
   "arquivo": "57-jan-triton-2-5-metros.html",
@@ -1253,14 +1253,14 @@
    "valor": 16500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=18aWZKkHvRiphIm_HD-jrL_gkqs46zmdO&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Q79sIVqq7qOVKKkM4-5mCGfGzXc1vt89&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/57/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/57/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "8851a762",
-  "atualizado": "2026-12-07"
+  "capaVersao": "12b7d605",
+  "atualizado": "2026-12-22"
  },
  "59": {
   "arquivo": "59-kbm-arrancador-de-amendoim-kbm-4l.html",
@@ -1277,15 +1277,15 @@
    "valor": 110000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1JlEe9mPws-2SZR9W-6VmZszKqeMTWC_P&sz=w1200",
-    "https://drive.google.com/thumbnail?id=18FGadBGSFhA69M5SxmV_y8rquxUycq23&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_tDVOnBl5SQVWAAyAKUQfszEBbcN_q1Z&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/59/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/59/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/59/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e46a8a11",
-  "atualizado": "2026-12-07"
+  "capaVersao": "fd5071da",
+  "atualizado": "2026-12-22"
  },
  "60": {
   "arquivo": "60-miac-recolhedora-amendoim-double-master-iii.html",
@@ -1302,15 +1302,15 @@
    "valor": 120000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=10lPKiV0R7rwb8Q7FpCM_Zt9HC8n8Z1dd&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1snxGW2V5h5_lNH7q5TPirlMhjxcJPhFs&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_dHTI5jBNhpFdSJcGMn_0E_4YP-LDjci&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/60/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/60/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/60/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "81c7482e",
-  "atualizado": "2026-12-07"
+  "capaVersao": "663e6a35",
+  "atualizado": "2026-12-22"
  },
  "61": {
   "arquivo": "61-tatu-rocadeira-1-70-metros-com-roda.html",
@@ -1327,14 +1327,14 @@
    "valor": 11000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1AnKYfMAH3UMjVpsKVTZGz0piJEokuKKU&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1ArkzG0XYdOnbtlrpxYXqULXaCgB9jyc2&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/61/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/61/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "334f6bcd",
-  "atualizado": "2026-12-07"
+  "capaVersao": "572dd709",
+  "atualizado": "2026-12-22"
  },
  "62": {
   "arquivo": "62-baldan-rocadeira-1-70-metros.html",
@@ -1351,15 +1351,15 @@
    "valor": 11500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1t7jhTA5aefitmbQpx7PeESgHHAsKVhUD&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1ef9KNtAV6BGeCs_2vqIMLPoY43_L5BgF&sz=w1200",
-    "https://drive.google.com/thumbnail?id=16TFzvr-P_WNbj_doRWWG2QHvkXPQsGMA&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/62/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/62/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/62/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "957197e6",
-  "atualizado": "2026-12-07"
+  "capaVersao": "f92cb93c",
+  "atualizado": "2026-12-22"
  },
  "63": {
   "arquivo": "63-rotativa-central.html",
@@ -1376,15 +1376,15 @@
    "valor": 8500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1F1jfOvDOCrg4kX-EGy9OQIW9t7cEq5o3&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1OKYz79McciheljrFIQ2TwFw3O5B0YSJZ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1hgN_OH_abqhe4XxXuttx6-DeuIOiiEem&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/63/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/63/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/63/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "10db0b7d",
-  "atualizado": "2026-12-07"
+  "capaVersao": "ae0966c4",
+  "atualizado": "2026-12-22"
  },
  "64": {
   "arquivo": "64-jacto-pulverizador-columbia-2000-lts-14-metros-barra-comando.html",
@@ -1401,15 +1401,15 @@
    "valor": 28000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1ey8783TAVwh03yzprtT4-RWEUWUimJ-Z&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1RGzXzFjo5f2o6PTvnXdThRlYuPakN6Oq&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1i1oboVNuWmABFy5fRSDq7MJyOd7AkJTI&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/64/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/64/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/64/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "4727af66",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9f7a2b5a",
+  "atualizado": "2026-12-22"
  },
  "65": {
   "arquivo": "65-tatu-terraceador-20-discos-com-pneus-novos.html",
@@ -1426,15 +1426,15 @@
    "valor": 40000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=16leexXVQatGoOunaBLKYH06npPHbUmUi&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1BOCdp16-XgS_4voBgVmhJA784rYrKcZl&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1tMuvHJU5eSBkYkOt6H4DG0xvodpzOeIa&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/65/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/65/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/65/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "ae1d78f7",
-  "atualizado": "2026-12-07"
+  "capaVersao": "686423b6",
+  "atualizado": "2026-12-22"
  },
  "66": {
   "arquivo": "66-jf-forrageira-ensiladeira-jf-92.html",
@@ -1451,15 +1451,15 @@
    "valor": 15000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Ng4B7jBGzYQ6cF6cmGL20ugfhkBRPeW7&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1eB7j9HOYJn7e3XWJJh1WPdAMChWTds_H&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1CL2M4kv8GF5atZlXXuVG-caRhQWLiY9y&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/66/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/66/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/66/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "3c0d8c2a",
-  "atualizado": "2026-12-07"
+  "capaVersao": "a1418d1b",
+  "atualizado": "2026-12-22"
  },
  "67": {
   "arquivo": "67-baldan-grade-niveladora-28-discos.html",
@@ -1476,15 +1476,15 @@
    "valor": 11000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1_9r6mruM0UKDHLDK1yChybUsHCO0RxCm&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1R8S3PeOnQ09q7cdmNSBK5CmdB1gPY08c&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1nfgN7exBcEj_X4XSbDbt-3FiCGQX0mUX&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/67/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/67/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/67/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "1810a2e3",
-  "atualizado": "2026-12-07"
+  "capaVersao": "3a03c345",
+  "atualizado": "2026-12-22"
  },
  "68": {
   "arquivo": "68-baldan-plaina-dianteira-pca.html",
@@ -1501,15 +1501,15 @@
    "valor": 6000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1KLdrhZ1LyGy_wCOTLmHBcNl00xJfIVKz&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1RBuT1_9bJlV_CpawCGCYmebLQBkHbImS&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1jz1kBfBY6m_RPNQI41JuE8twwAAiZXoh&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/68/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/68/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/68/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "5d1910de",
-  "atualizado": "2026-12-07"
+  "capaVersao": "ceb9349e",
+  "atualizado": "2026-12-22"
  },
  "69": {
   "arquivo": "69-casale-vagao-misturador-vertimix-70-com-balanca.html",
@@ -1534,7 +1534,7 @@
   },
   "antigos": [],
   "capaVersao": "474f3878",
-  "atualizado": "2026-12-07",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-01"
  },
  "70": {
@@ -1552,15 +1552,15 @@
    "valor": 6500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1wYkMHAjj9FvDH5e5cnTMforfTc54rWZN&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1AajGag0DD74Ij0YadrraqmbNKhBvsZnq&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Y8uZ6GmtqyXRJgk-Mbdr9SvE9SsbpBqC&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/70/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/70/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/70/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f70fe53f",
-  "atualizado": "2026-12-07"
+  "capaVersao": "c35b0722",
+  "atualizado": "2026-12-22"
  },
  "71": {
   "arquivo": "71-terris-gps-barra-de-luz-gt-500.html",
@@ -1577,15 +1577,15 @@
    "valor": 8500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=14fc5xnkoTVGhuV-TEBgm22_9661dfDkl&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1wDsg3igGlgLe9PmU3W0iLGtX7T19W7AW&sz=w1200",
-    "https://drive.google.com/thumbnail?id=17CxliG-fYa81OfH8blA7ZWPQJLwUz3Uv&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/71/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/71/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/71/3.jpg"
    ],
    "disp": "2 unidades"
   },
   "antigos": [],
-  "capaVersao": "74b836a2",
-  "atualizado": "2026-12-07"
+  "capaVersao": "8d8b9059",
+  "atualizado": "2026-12-22"
  },
  "72": {
   "arquivo": "72-matao-equipamentos-distribuidor-de-calcario-com-esteira-80-c.html",
@@ -1602,15 +1602,15 @@
    "valor": 26000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=13HqzT7jBsUOZtHjj08ONOrkz99bUU9f-&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1oRJWFmeFNHK23T86vDzYOSriep2kFtju&sz=w1200",
-    "https://drive.google.com/thumbnail?id=17MIegEvXced0jTnsMq9Xsx_knZ42Nndm&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/72/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/72/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/72/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "ced1019a",
-  "atualizado": "2026-12-07"
+  "capaVersao": "c43895fd",
+  "atualizado": "2026-12-22"
  },
  "73": {
   "arquivo": "73-baldan-distribuidor-de-calcario-com-esteira-40-cm.html",
@@ -1627,15 +1627,15 @@
    "valor": 26000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1AxmdgwfUJJik_URauLA0xMQ7O74NFRXk&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_L1W2YtgwDzojlDl8p_5IF39x_ANmUvu&sz=w1200",
-    "https://drive.google.com/thumbnail?id=120HnG27QADarm7MxvplnvPqt5iu1bCbt&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/73/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/73/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/73/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "3dfa4db4",
-  "atualizado": "2026-12-07"
+  "capaVersao": "70c300a8",
+  "atualizado": "2026-12-22"
  },
  "74": {
   "arquivo": "74-rural-implementos-transbordo-4500-hidraulico-4-5-t.html",
@@ -1652,15 +1652,15 @@
    "valor": 40000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1md7Bp0fFx3BxVxRVguGJ5hbpDzxFvmda&sz=w1200",
-    "https://drive.google.com/thumbnail?id=18VpUYx2GcdEVxu9sZIOBz27qPsCCkW2g&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1RILr3ixP_GTaXXMYLhXeN4CjuEh4Sps0&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/74/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/74/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/74/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "740fd561",
-  "atualizado": "2026-12-07"
+  "capaVersao": "698da41c",
+  "atualizado": "2026-12-22"
  },
  "75": {
   "arquivo": "75-mercedes-benz-caminhao-1113-prancha-8-5-x-2-40-m-motor-om-36.html",
@@ -1677,15 +1677,15 @@
    "valor": 139900,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1wyNw1B0SGu9Ywo6wk_Nr_0BjgKVdOimq&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1vtZNWg9pqlQ7c94xubTTtqWZhujoGzLr&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1S-lNVjz8RpyJxJKFTCdqfmou4HFvc6DE&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/75/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/75/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/75/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "6e642724",
-  "atualizado": "2026-12-07"
+  "capaVersao": "edf95da1",
+  "atualizado": "2026-12-22"
  },
  "76": {
   "arquivo": "76-massey-ferguson-trator-mf-292-cabinado.html",
@@ -1702,15 +1702,15 @@
    "valor": 140000,
    "hor": 13900,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1l-IzqIAo3tDi9Ne5nU3acTfyM3BwVQ0M&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1h6ysD3RZR4vOKhh5lIornUkJTdX8Snlo&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1IpK1SHCeuVBRPbh5Hi1M4SymCgOAAT7E&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/76/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/76/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/76/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "3498edf4",
-  "atualizado": "2026-12-07"
+  "capaVersao": "46b3e2c2",
+  "atualizado": "2026-12-22"
  },
  "77": {
   "arquivo": "77-galego-fachini-carroceria-bagaceira-lenha-prancha.html",
@@ -1727,13 +1727,13 @@
    "valor": 7000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1d7rWOQiply8ZAkh5LvSUKBrQHrkbUO5W&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/77/1.jpg"
    ],
    "disp": "6 unidades"
   },
   "antigos": [],
-  "capaVersao": "f7151874",
-  "atualizado": "2026-12-07"
+  "capaVersao": "0b4d440a",
+  "atualizado": "2026-12-22"
  },
  "78": {
   "arquivo": "78-catracas-para-instalacao-de-carrocerias-e-baus-de-caminhao-e.html",
@@ -1750,15 +1750,15 @@
    "valor": 12000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1Xa4yT8Zm3C_Sj7OE9m8tgfArWYO3VVnJ&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1O3NtvEa7Fr1Ibv__aiHvF0M6zO5kcnNf&sz=w1200",
-    "https://drive.google.com/thumbnail?id=14e-WHK4a91rZ82mDHrjddsmlMuHkde7T&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/78/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/78/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/78/3.jpg"
    ],
    "disp": "4 unidades"
   },
   "antigos": [],
-  "capaVersao": "fbdcbe9a",
-  "atualizado": "2026-12-07"
+  "capaVersao": "b10c71e6",
+  "atualizado": "2026-12-22"
  },
  "79": {
   "arquivo": "79-baldan-grade-aradora-16x34-espacamento-360mm.html",
@@ -1803,15 +1803,15 @@
    "valor": 7300,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1yPOj6E9zrwJQVAux7sfcbsHfAt5iCrfh&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1RvmcDQYGsbAtuPmLwe5cDjPYgC7jP49m&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1qMdD5-jE4A7f-RF2IDd39b2nRcOFFQzF&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/80/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/80/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/80/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "12f185ee",
-  "atualizado": "2026-12-07"
+  "capaVersao": "9699e14d",
+  "atualizado": "2026-12-22"
  },
  "81": {
   "arquivo": "81-jacto-pulverizador-canhao-400litros.html",
@@ -1828,15 +1828,15 @@
    "valor": 10000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1bLp13OFq-kytNRgtIfKGJhXaspvUjbme&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1FEIiO0Opz01tbvICxdZMI1E1c4eGp3pt&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1SHRnZpmEOz1Cr_F2t3MvS-hTA2QkmcGI&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/81/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/81/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/81/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "eb685d8b",
-  "atualizado": "2026-12-07"
+  "capaVersao": "155a7a85",
+  "atualizado": "2026-12-22"
  },
  "82": {
   "arquivo": "82-carreta-vasculante-6ton-9-mts-cubicos.html",
@@ -1853,15 +1853,15 @@
    "valor": 30000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1vjzL9qJTuz1Bna1i_bUXT7eNSghKQDN-&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1x388uzQqK5p2iv43daR9ZForLC8uwx8E&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1S4k7OqKRxVguecUGJBPv19ktYHahVFwW&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/82/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/82/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/82/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "7de67630",
-  "atualizado": "2026-12-07"
+  "capaVersao": "12ad0b6f",
+  "atualizado": "2026-12-22"
  },
  "83": {
   "arquivo": "83-carreta-madeira-roda-simples.html",
@@ -1878,15 +1878,15 @@
    "valor": 10000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=10UzmlzUjA6xzN6OaK3HWX7VWIXxUf1u3&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1tTNXDNcBc2_2Fc4DGONOhBYpCZVgdFUS&sz=w1200",
-    "https://drive.google.com/thumbnail?id=18AJztoIo187BvuVJ7cg0Ji0yPDzvX1w1&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/83/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/83/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/83/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "98bd604d",
-  "atualizado": "2026-12-07"
+  "capaVersao": "205ae697",
+  "atualizado": "2026-12-22"
  },
  "84": {
   "arquivo": "84-tatu-marchesan-subsolador-7-hastes-ast-matic-500-com-rolo-e.html",
@@ -1903,15 +1903,15 @@
    "valor": 55000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1PjWLH0tkXsRaVbvYxL8PKBlt4Z0fA6nc&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1aI0CiO48lGcqphyyzlzIX1sF6LivHI8G&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1UF8bIPcyud03a7GnWbqXQyHOdhbC_QSZ&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/84/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/84/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/84/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f4d3b5ff",
-  "atualizado": "2026-12-07"
+  "capaVersao": "1e84330a",
+  "atualizado": "2026-12-22"
  },
  "85": {
   "arquivo": "85-valtra-bh-145.html",
@@ -1928,15 +1928,15 @@
    "valor": 210000,
    "hor": 5200,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1NuCpTHVHUKGFPhdvIONKztcq02XqPmWD&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1l3Sd1S0SW1XaYz87SGQXhnzxugIO_mRN&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1kk5uFDweLvHrZuUv90MC6NhcGJpRaBZP&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/85/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/85/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/85/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "9e5edfca",
-  "atualizado": "2026-12-07"
+  "capaVersao": "fd7e4955",
+  "atualizado": "2026-12-22"
  },
  "86": {
   "arquivo": "86-valtra-785.html",
@@ -1961,7 +1961,7 @@
   },
   "antigos": [],
   "capaVersao": "83a070f1",
-  "atualizado": "2026-12-08",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-08"
  },
  "87": {
@@ -1979,15 +1979,15 @@
    "valor": 159000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1vszVu_WDphhmwI7KsUzfWMCgb4x5_BX7&sz=w1200",
-    "https://drive.google.com/thumbnail?id=18SSOFh4SMktnqJ8orpuoAlvWtQ79fbmP&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1Hm1Jxf4Ujww1vybhZhsCGEjYzE_waGLx&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/87/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/87/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/87/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "49951c23",
-  "atualizado": "2026-12-07"
+  "capaVersao": "845c206a",
+  "atualizado": "2026-12-22"
  },
  "88": {
   "arquivo": "88-valtra-bh-180.html",
@@ -2004,15 +2004,15 @@
    "valor": 215000,
    "hor": 6500,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=15O7OZ_3UMQIh9cbyMuQffkQ5lr0PHwTv&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1_Q80H2MmoGfUaQTEGnkbOtyw3C-x83GC&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1lQChpP5in1uuKYLpJMsCXNrmqRDVRxw2&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/88/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/88/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/88/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "d3b4e157",
-  "atualizado": "2026-12-07"
+  "capaVersao": "28e1a7b0",
+  "atualizado": "2026-12-22"
  },
  "89": {
   "arquivo": "89-aerofertil-aerosolo-com-adubadeira-2-30-m-56-laminas-reforma.html",
@@ -2029,15 +2029,15 @@
    "valor": 79500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1apGBqfeedDII7DZyxIXXQPLXLWnnQOIN&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1dlckJRIHPpQVW2XKLd_fZXwhX188mo3N&sz=w1200",
-    "https://drive.google.com/thumbnail?id=19jjgm34QcuAqwc73lxfos7HLiHBbphvX&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/89/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/89/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/89/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "0c0ad2f7",
-  "atualizado": "2026-12-07"
+  "capaVersao": "56799c0f",
+  "atualizado": "2026-12-22"
  },
  "90": {
   "arquivo": "90-new-holland-tl5-100-cabinado-com-reversor-mecanico.html",
@@ -2054,15 +2054,15 @@
    "valor": 245000,
    "hor": 150,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1kb0fFG3NJflWJbqpsDMdlDzd18re2kZx&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1OX19QX5Nr7I7bnycAUg0pgQckRC6YAVW&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1hvr6LPYOIrLr5BOPjLlpm3ybCwsxkElf&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/90/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/90/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/90/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e2b1b41f",
-  "atualizado": "2026-12-09"
+  "capaVersao": "1f5c1429",
+  "atualizado": "2026-12-22"
  },
  "91": {
   "arquivo": "91-jf-picadeira-jf-60-de-cardan.html",
@@ -2079,15 +2079,15 @@
    "valor": 11000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=14g_SjtWpajO27UQ4f4t9w1nd3o9UHsYd&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1JfhAgfudMzIU_pNN_SmwkFrp54t3C0L7&sz=w1200",
-    "https://drive.google.com/thumbnail?id=11A-S8wrPjGfrTmPZadIP-fiuvLNmDFsM&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/91/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/91/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/91/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "6a8c4760",
-  "atualizado": "2026-12-14"
+  "capaVersao": "3e7a63f2",
+  "atualizado": "2026-12-22"
  },
  "92": {
   "arquivo": "92-cremasco-distribuidor-de-sementes-cremasco-600-kg.html",
@@ -2104,14 +2104,14 @@
    "valor": 4500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1HPSJOgWj4HOOAkgdn649Wud8mSB9DvKs&sz=w1200",
-    "https://drive.google.com/thumbnail?id=11g68qTmr4ABJGJR19naAnTd6p780XrOj&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/92/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/92/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "0d0fcc03",
-  "atualizado": "2026-12-12"
+  "capaVersao": "038e58a2",
+  "atualizado": "2026-12-22"
  },
  "93": {
   "arquivo": "93-baldan-grade-roma-16x28.html",
@@ -2128,15 +2128,15 @@
    "valor": 26000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=148wsnCulFpcP7avAKhbCFoS-13abtXp2&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1DU6vDBCXEv_mv8fit3OEVawiKWfyiEWw&sz=w1200",
-    "https://drive.google.com/thumbnail?id=13YGwqtfS3kP5_i9DmnwQmqbclxzxzJSF&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/93/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/93/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/93/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "fbdda3cc",
-  "atualizado": "2026-12-12"
+  "capaVersao": "6b1c4d2a",
+  "atualizado": "2026-12-22"
  },
  "94": {
   "arquivo": "94-tatu-grade-niveladora-tatu-32-discos.html",
@@ -2153,15 +2153,15 @@
    "valor": 15500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1srrzbM1bGd5HT61Wm-Llg8G0fHda9HEU&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1r3geiXDrnn9GM4Z8tpv2y9ma3q70TQzB&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1OAcmFlnK1ygTPEqr6AzKno6CZXSB9T0m&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/94/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/94/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/94/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f9b54c94",
-  "atualizado": "2026-12-12"
+  "capaVersao": "b20c7313",
+  "atualizado": "2026-12-22"
  },
  "95": {
   "arquivo": "95-baldan-cultivador-baldan-modelo-c-cac.html",
@@ -2178,15 +2178,15 @@
    "valor": 11000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1jv3u6w6_BTX_6p5uFpxJJU6cTmK4OdBC&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1ggzeIUclFwq83K6YTVvxyX4xVpvpYD_k&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1aVFDkVLzWJpqi5jEmWx_Ty6qotW_N3UC&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/95/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/95/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/95/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "847e606b",
-  "atualizado": "2026-12-12"
+  "capaVersao": "ddcfd19d",
+  "atualizado": "2026-12-22"
  },
  "96": {
   "arquivo": "96-vicon-distribuidor-de-sementes-vicon-giro-540.html",
@@ -2203,14 +2203,14 @@
    "valor": 5500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=16d9wBja2q7XEaLfXzDRwI7ZsxKOyZ0ZN&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1xYYhlZrDlaUCkpMYBblnWBjF7FNZgD7E&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/96/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/96/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "6f0e9eb9",
-  "atualizado": "2026-12-12"
+  "capaVersao": "9dcc292a",
+  "atualizado": "2026-12-22"
  },
  "97": {
   "arquivo": "97-menta-vagao-forrageiro-menta-giromix-4-4.html",
@@ -2227,14 +2227,14 @@
    "valor": 60000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1JuGeiASEZ2dvLuKjFdWrOxH0xy2pl8vF&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1grzHgmQr4bZ7F5HHhxaHPar7RFasB3iK&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/97/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/97/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "f9217105",
-  "atualizado": "2026-12-12"
+  "capaVersao": "12ae1275",
+  "atualizado": "2026-12-22"
  },
  "98": {
   "arquivo": "98-baldan-grade-niveladora-baldan-28-discos.html",
@@ -2251,14 +2251,14 @@
    "valor": 12500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1wBCWJACGVzZiiRdpFtioaOepwHzBdusw&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1DAqu_VeY9Ktu__62irxS_70dsGN6G4fu&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/98/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/98/2.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e8f9b74e",
-  "atualizado": "2026-12-12"
+  "capaVersao": "1226ea35",
+  "atualizado": "2026-12-22"
  },
  "100": {
   "arquivo": "100-valtra-bh-180.html",
@@ -2275,14 +2275,14 @@
    "valor": 158000,
    "hor": 8800,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1TqTvsE9YsbvRJXgCoXrldwshQI1KuNfn&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1wW3lH0XoiRkoj2IX1yIAQF0pqUr_RCQL&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1DR0JCLS5KtR7-56cjGGp106fIlj3xj1S&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/100/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/100/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/100/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "11e776e3",
+  "capaVersao": "4989d6f2",
   "atualizado": "2026-12-22"
  },
  "101": {
@@ -2300,14 +2300,14 @@
    "valor": 12500,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1PjEdgLW2SUunzEUwQdW5FUA1zbq8s3ub&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1j7l_I8EBd7WGFzyd3mt62HUg2cIe6KR4&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1g9hO19ADo9EpZlBn5T2XXKEdOfffoy0f&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/101/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/101/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/101/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "e780be14",
+  "capaVersao": "9747b20b",
   "atualizado": "2026-12-22"
  },
  "102": {
@@ -2325,14 +2325,14 @@
    "valor": 9000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1MztHZVPmNNX2Fgnu6oBrUNu-myLQqmsM&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1NBh5tQuoTx-uWFNAf_Ym7x_qFtwQRDwI&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1p1l1VjEUzDe-UPBy3HRuC3ogbe65-Lh2&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/102/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/102/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/102/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "9b932888",
+  "capaVersao": "d2113cc5",
   "atualizado": "2026-12-22"
  },
  "103": {
@@ -2350,14 +2350,14 @@
    "valor": 17000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1xj_yKsqFoPYvR5PTw6aBv_h1kca1FIec&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1MEPs4k-ltcaQSHjDJL66iRHU1aiHxiSo&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1iZvv22PLpSHm88VFJO2B97hXyP1hodGW&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/103/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/103/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/103/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "efe1f114",
+  "capaVersao": "e0f0c244",
   "atualizado": "2026-12-22"
  },
  "104": {
@@ -2375,14 +2375,14 @@
    "valor": 10000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=12gG43lCUn4Bnxi8Q03G9M5e7GRiKvWHP&sz=w1200",
-    "https://drive.google.com/thumbnail?id=16urwYEraRPjpN64pmgQFjTVANT9T9xwY&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1QVZBikFNR_Hxm9q-hdHN9VJ4BOqwGsV2&sz=w1200"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/104/1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/104/2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/104/3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "975e205e",
+  "capaVersao": "30e89def",
   "atualizado": "2026-12-22"
  },
  "105": {
@@ -2400,14 +2400,14 @@
    "valor": 65000,
    "hor": 0,
    "fotos": [
-    "https://drive.google.com/thumbnail?id=1gGAwUdOShHiRPBh1YRyhlTTYVbwvDLON&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1A3_f0i_WsrdP6mc5GSt4ShuLcbuYZxLE&sz=w1200",
-    "https://drive.google.com/thumbnail?id=1gUv9l_FQ1VuKJ2CVsvtL6RrgwHB2Ayet&sz=w1200"
+    "https://lh3.googleusercontent.com/d/1gGAwUdOShHiRPBh1YRyhlTTYVbwvDLON",
+    "https://lh3.googleusercontent.com/d/1A3_f0i_WsrdP6mc5GSt4ShuLcbuYZxLE",
+    "https://lh3.googleusercontent.com/d/1gUv9l_FQ1VuKJ2CVsvtL6RrgwHB2Ayet"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "02897e99",
+  "capaVersao": "12f50579",
   "atualizado": "2026-12-22"
  }
 }
