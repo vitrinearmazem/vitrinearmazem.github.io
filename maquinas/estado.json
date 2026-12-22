@@ -2260,6 +2260,31 @@
   "capaVersao": "e8f9b74e",
   "atualizado": "2026-12-12"
  },
+ "100": {
+  "arquivo": "100-valtra-bh-180.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 100,
+   "cat": "Trator",
+   "cond": "Usado",
+   "marca": "Valtra",
+   "desc": "BH 180",
+   "ano": 2013,
+   "estado": "Usado",
+   "regiao": "Catanduva SP",
+   "valor": 158000,
+   "hor": 8800,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1TqTvsE9YsbvRJXgCoXrldwshQI1KuNfn&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1wW3lH0XoiRkoj2IX1yIAQF0pqUr_RCQL&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1DR0JCLS5KtR7-56cjGGp106fIlj3xj1S&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "11e776e3",
+  "atualizado": "2026-12-22"
+ },
  "101": {
   "arquivo": "101-piccin-grade-laranjeira-25-discos.html",
   "situacao": "Disponível",
