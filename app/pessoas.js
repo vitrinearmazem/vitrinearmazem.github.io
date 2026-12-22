@@ -1,10 +1,11 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=22';
-import { gerarCotacao } from './docs.js?v=22';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=22';
-import { tela, ir, recarregar } from './app.js?v=22';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=22';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=22';
+import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=23';
+import { tipoDe } from './encaixe.js?v=23';
+import { gerarCotacao } from './docs.js?v=23';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=23';
+import { tela, ir, recarregar } from './app.js?v=23';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=23';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=23';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -13,13 +14,14 @@ const segP = a => `<div class="seg"><a href="#/pessoas" class="${a === 'pessoas'
 // ---------- todas as demandas, com filtro de situação e de origem
 let dSit = 'abertas', dCanal = '';
 export async function telaDemandas() {
-  const lista = await q(db.from('negociacoes').select('id,numero,data,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').order('numero', { ascending: false }));
+  const lista = await q(db.from('negociacoes').select('id,numero,data,descricao,marca,categoria,motivo_perda,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').order('numero', { ascending: false }));
   const SIT = [['abertas', 'Abertas', n => STATUS_ABERTOS.includes(n.status)], ['novas', 'Novas', ehNova], ['adiadas', 'Adiadas', n => n.status === 'Adiou'], ['fechadas', 'Fechadas', n => n.status === 'Finalizado'], ['perdidas', 'Perdidas', n => n.status === 'Perdido']];
   const corpo = (s = '') => {
+    if (dSit === 'procurados') return `<div class="chips" style="margin-bottom:8px">${SIT.map(([k, r, fn]) => `<button class="chip" data-sit="${k}">${r} ${lista.filter(fn).length}</button>`).join('')}<button class="chip on" data-sit="procurados">Mais procurados</button></div>` + maisProcurados(lista);
     const base = lista.filter(n => !s || `${n.numero} ${n.descricao} ${n.pessoas?.nome} ${n.parceiro?.nome || ''}`.toLowerCase().includes(s));
     const naSit = base.filter(SIT.find(x => x[0] === dSit)[2]);
     const f = naSit.filter(n => !dCanal || canal(n) === dCanal);
-    return `<div class="chips">${SIT.map(([k, r, fn]) => `<button class="chip ${k === dSit ? 'on' : ''}" data-sit="${k}">${r} ${base.filter(fn).length}</button>`).join('')}</div>
+    return `<div class="chips">${SIT.map(([k, r, fn]) => `<button class="chip ${k === dSit ? 'on' : ''}" data-sit="${k}">${r} ${base.filter(fn).length}</button>`).join('')}<button class="chip" data-sit="procurados">Mais procurados</button></div>
       <div class="chips" style="margin-bottom:8px"><button class="chip ${!dCanal ? 'on' : ''}" data-canal="">Todas as origens</button>${CANAIS.map(([k, r]) => `<button class="chip ${k === dCanal ? 'on' : ''}" data-canal="${k}">${r} ${naSit.filter(n => canal(n) === k).length}</button>`).join('')}</div>`
       + (f.length ? f.map(n => `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">Nº ${n.numero} · ${esc(n.descricao || '')}</div><div class="s">${dBR(n.data)}${STATUS_ABERTOS.includes(n.status) && n.proximo_contato ? ' · retorno ' + quando(n.proximo_contato) : ''}</div>${tagsOrigem(n)}${tag(n.status)}</div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`).join('') : '<div class="vazio">Nenhuma demanda nesse filtro.</div>');
   };
@@ -31,6 +33,17 @@ export async function telaDemandas() {
     const s = e.target.closest('[data-sit]'), c = e.target.closest('[data-canal]');
     if (s) { dSit = s.dataset.sit; desenha(); } else if (c) { dCanal = c.dataset.canal; desenha(); }
   };
+}
+
+// o que mais pedem, contando as perdidas (ajuda a decidir o que comprar para revender)
+const NOMES = { rocadeira: 'Roçadeira', gps: 'GPS / barra de luz', vagao: 'Vagão / misturador', caminhao: 'Caminhão', outros: 'Outros' };
+function maisProcurados(lista) {
+  const g = {}; lista.forEach(n => (g[tipoDe(n)] ||= []).push(n));
+  return Object.entries(g).sort((a, b) => (a[0] === 'outros') - (b[0] === 'outros') || b[1].length - a[1].length).map(([t, l]) => {
+    const m = {}; l.forEach(n => { if (n.marca) m[n.marca] = (m[n.marca] || 0) + 1; });
+    const ab = l.filter(n => STATUS_ABERTOS.includes(n.status)).length, na = l.filter(n => /não acha/i.test(n.motivo_perda || '')).length;
+    return `<details class="card"><summary class="row" style="cursor:pointer;list-style:none"><div class="f"><div class="t">${esc(NOMES[t] || t[0].toUpperCase() + t.slice(1))}</div><div class="s">${Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => esc(k) + (v > 1 ? ' ' + v : '')).join(' · ')}</div>${ab ? tag(ab + ' em aberto', 't-b') : ''}${na ? tag(na + ' não achamos', 't-v') : ''}</div><div class="num">${l.length}</div></summary>${l.map(n => `<div class="kv" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}" style="cursor:pointer"><span>Nº ${n.numero} · ${esc(n.descricao || '')}</span><span>${tag(n.status)}</span></div>`).join('')}</details>`;
+  }).join('');
 }
 
 export async function telaPessoas(filtro = 'todos') {
@@ -55,6 +68,8 @@ export async function telaPessoas(filtro = 'todos') {
 }
 
 const ladoDe = n => n.anuncios ? (n.anuncios.dono === 'armazem' ? 'Armazém' : 'Vitrine') : n.produto_id ? 'Armazém' : 'Procura';
+// texto para mandar aos parceiros no WhatsApp: sem o nome do cliente e sem o valor que ele quer pagar
+const textoDivulgar = n => 'https://wa.me/?text=' + encodeURIComponent(`🔎 Procuro para cliente: ${n.descricao}${n.condicao && n.condicao !== 'Tanto faz' ? ` (${n.condicao.toLowerCase()})` : ''}\nVocê tem ou sabe quem tem? Me chama citando a procura Nº ${n.numero}.\nVitor – (17) 98199-1295 · vitrinearmazem.com.br`);
 const grupo = s => STATUS_ABERTOS.includes(s) ? 'abertas' : s === 'Finalizado' ? 'fechadas' : 'perdidas';
 
 export async function telaPessoa(id, negSel) {
@@ -95,7 +110,7 @@ export async function telaPessoa(id, negSel) {
     if (!negs.length) return '<div class="vazio">Nenhuma negociação ainda.</div>';
     return `<div class="chips" style="margin:4px 0 8px">${[['todas', 'Todas'], ['abertas', 'Abertas'], ['fechadas', 'Fechadas'], ['perdidas', 'Perdidas']].map(([k, r]) => `<button class="chip ${k === filtro ? 'on' : ''}" data-filtro="${k}">${r} ${cont[k]}</button>`).join('')}</div>
       <div class="negs">${lst.map(n => `<button class="nb ${n === sel ? 'on' : ''}" data-neg="${n.id}"><div class="t">${esc(n.descricao || '—')}</div><div class="s">Nº ${n.numero} · ${ladoDe(n)}</div>${tag(n.status)}${tagsOrigem({ ...n, pessoas: p })}</button>`).join('')}</div>
-      ${sel && lst.includes(sel) ? `<div class="sec" style="margin-top:6px"><span>${esc(sel.descricao)}</span></div>
+      ${sel && lst.includes(sel) ? `<div class="sec" style="margin-top:6px"><span>${esc(sel.descricao)}</span>${STATUS_ABERTOS.includes(sel.status) && !sel.anuncios ? ` <a href="${esc(textoDivulgar(sel))}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0">Divulgar</a>` : ''}</div>
         ${sel.anuncios ? `<div class="card" data-href="#/anuncio/${sel.anuncios.id}"><div class="s" style="margin:0">Anúncio Nº ${sel.anuncios.numero}</div><div class="t">${esc([sel.anuncios.marca, sel.anuncios.descricao].filter(Boolean).join(' '))} · ${rs0(sel.anuncios.valor)}</div></div>` : ''}
         ${timeline(sel)}
         ${htmlSims(sims.filter(x => x.negociacao_id === sel.id))}

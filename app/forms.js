@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=22';
-import { recarregar, ir } from './app.js?v=22';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=23';
+import { recarregar, ir } from './app.js?v=23';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -102,6 +102,20 @@ export async function formProduto(p) {
     if (!x.marca || !x.nome) { toast('Informe marca e produto'); throw new Error('incompleto'); }
     if (p.id) { await q(db.from('produtos').update(x).eq('id', p.id)); toast('Salvo'); return recarregar(); }
     const novo = await q(db.from('produtos').insert(x).select('id,codigo').single()); toast('Criado ' + novo.codigo); ir('#/produto/' + novo.id);
+  });
+}
+
+// ---------- fornecedor
+export async function formFornecedor(f) {
+  if (f.id) f = await q(db.from('fornecedores').select('*').eq('id', f.id).single());
+  formulario(f.id ? 'Editar fornecedor' : 'Novo fornecedor', [
+    { k: 'nome', r: 'Nome curto (como aparece no app)' }, { k: 'razao_social', r: 'Razão social' },
+    { k: 'cnpj', r: 'CNPJ', meia: true }, { k: 'ie', r: 'Inscrição estadual', meia: true }, { k: 'telefone', r: 'Telefone', t: 'tel' },
+    { k: 'endereco', r: 'Endereço' }, { k: 'cidade', r: 'Cidade', meia: true }, { k: 'uf', r: 'UF', meia: true }, { k: 'cep', r: 'CEP' }, { k: 'observacoes', r: 'Observações', t: 'area' },
+  ], f, async x => {
+    if (!x.nome) { toast('Informe o nome'); throw new Error('sem nome'); }
+    if (x.telefone) x.telefone = fmtFone(x.telefone);
+    await q(f.id ? db.from('fornecedores').update(x).eq('id', f.id) : db.from('fornecedores').insert(x)); limparApoio('fornecedores'); toast('Fornecedor salvo'); recarregar();
   });
 }
 
@@ -249,7 +263,14 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
       let numero = null;
       if (x.destino === 'armazem') { const ult = await q(db.from('vendas').select('numero').not('numero', 'is', null).order('numero', { ascending: false }).limit(1)); numero = (ult[0]?.numero || 148) + 1; }
       const { somar_juros, gerar_compra, ...dados } = x;
-      const venda = await q(db.from('vendas').insert({ ...dados, frete_por_conta: freteTxt || null, previsao_entrega: /^\d+( dias?)?$/.test(x.prazo_entrega || '') ? somaDias(x.data, parseInt(x.prazo_entrega)) : null, numero, descricao: desc, valor, custo, taxa_cartao: arm ? pg.taxa : 0, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (arm && pg.boleto && pg.parcelas > 1 ? ' a cada 28 dias' : '') + (arm && pg.juros ? ` (juros ${rs(pg.juros)})` : '') }).select('id').single());
+      // o mesmo item pode ser produto (estoque) e anúncio (vitrine): liga os dois para baixar nos dois lugares
+      for (const i of itens) {
+        if (i.anuncio && !i.produto) { const an = await q(db.from('anuncios').select('produtos!anuncios_produto_id_fkey(id,codigo,nome,fornecedor_id)').eq('id', i.anuncio.id).single()); if (an.produtos) i.produto = an.produtos; }
+        else if (i.produto && !i.anuncio) { const an = await q(db.from('anuncios').select('id,numero,descricao,marca,valor,dono').eq('produto_id', i.produto.id).in('status', ['Disponível', 'Reservado']).limit(1)); if (an[0]) i.anuncio = an[0]; }
+      }
+      const cfg = arm ? (await q(db.from('config').select('valor').eq('chave', 'parametros').maybeSingle()))?.valor : null;
+      const imposto = arm ? Math.max(0, Math.round((valor - pg.taxa - custo) * (+cfg?.ir_csll || 0) * 100) / 100) : null;   // só referência
+      const venda = await q(db.from('vendas').insert({ ...dados, imposto, frete_por_conta: freteTxt || null, previsao_entrega: /^\d+( dias?)?$/.test(x.prazo_entrega || '') ? somaDias(x.data, parseInt(x.prazo_entrega)) : null, numero, descricao: desc, valor, custo, taxa_cartao: arm ? pg.taxa : 0, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (arm && pg.boleto && pg.parcelas > 1 ? ' a cada 28 dias' : '') + (arm && pg.juros ? ` (juros ${rs(pg.juros)})` : '') }).select('id').single());
       await q(db.from('venda_itens').insert(itens.map(i => ({ venda_id: venda.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || [i.anuncio?.marca, i.anuncio?.descricao].filter(Boolean).join(' ') || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, custo_unit: i.custo_unit }))));
       for (const i of itens.filter(i => i.anuncio)) {
         const [an, vs] = await Promise.all([q(db.from('anuncios').select('quantidade').eq('id', i.anuncio.id).single()), q(db.from('venda_itens').select('quantidade').eq('anuncio_id', i.anuncio.id))]);
@@ -268,17 +289,22 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
         if (gerar_compra) {
           const est = await q(db.from('produto_estoque').select('*'));
           const E = Object.fromEntries(est.map(z => [z.produto_id, +z.estoque]));
-          const faltam = itens.filter(i => i.produto && (E[i.produto.id] || 0) < 0);
+          const faltam = itens.filter(i => i.produto ? (E[i.produto.id] || 0) < 0 : !i.anuncio);
           const porForn = {};
-          faltam.forEach(i => (porForn[i.produto.fornecedor_id || ''] ||= []).push(i));
+          faltam.forEach(i => (porForn[i.produto?.fornecedor_id || i.fornecedor_id || ''] ||= []).push(i));
           for (const [fid, its] of Object.entries(porForn)) {
-            const compra = await q(db.from('compras').insert({ data: hoje(), fornecedor_id: fid || null, descricao: its.map(i => i.produto.nome).join(' + '), valor: its.reduce((s, i) => s + (i.quantidade || 1) * (i.custo_unit || 0), 0), destino: 'Venda', status: 'A pedir', numero: String(numero), venda_id: venda.id }).select('id').single());
-            await q(db.from('compra_itens').insert(its.map(i => ({ compra_id: compra.id, produto_id: i.produto.id, descricao: i.produto.nome, quantidade: i.quantidade || 1, valor_unit: i.custo_unit }))));
+            const compra = await q(db.from('compras').insert({ data: hoje(), fornecedor_id: fid || null, descricao: its.map(i => i.produto?.nome || i.descricao).join(' + '), valor: its.reduce((s, i) => s + (i.quantidade || 1) * (i.custo_unit || 0), 0), destino: 'Venda', status: 'A pedir', numero: String(numero), venda_id: venda.id }).select('id').single());
+            await q(db.from('compra_itens').insert(its.map(i => ({ compra_id: compra.id, produto_id: i.produto?.id || null, descricao: i.produto?.nome || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.custo_unit }))));
           }
           if (faltam.length) toast('Pedido de compra criado (A pedir)');
         }
       }
-      fecharModal(); toast('Venda salva'); ir('#/venda/' + venda.id);
+      if (x.troca_descricao) {
+        // usado da troca vira anúncio "Em análise": falta só foto e preço para publicar
+        const us = await q(db.from('anuncios').insert({ data: hoje(), dono: arm ? 'armazem' : 'particular', categoria: 'Implemento', condicao: 'Usado', descricao: x.troca_descricao, valor: x.troca_valor, quantidade: 1, status: 'Em análise' }).select('id,numero').single());
+        await q(db.from('anuncios_privado').upsert({ anuncio_id: us.id, custo: x.troca_valor, observacoes: `Recebido na troca de ${p.nome}${numero ? ' (venda ' + numero + ')' : ''}` }));
+      }
+      fecharModal(); toast(x.troca_descricao ? 'Venda salva. O usado da troca está em análise na tela Hoje.' : 'Venda salva'); ir('#/venda/' + venda.id);
     } catch (err) { console.error(err); b.disabled = false; b.textContent = 'Salvar venda'; }
   };
 }
@@ -302,8 +328,8 @@ export async function formCompra({ itens = [], fornecedor_id, destino = 'Estoque
     const x = lerCampos(c, campos);
     if (!itens.length) return toast('Adicione ao menos um item');
     if (!x.fornecedor_id) x.fornecedor_id = itens.find(i => i.produto?.fornecedor_id)?.produto.fornecedor_id || null;
-    const compra = await q(db.from('compras').insert({ ...x, venda_id: venda_id || null, status: 'A pedir', descricao: itens.map(i => (i.quantidade > 1 ? i.quantidade + '× ' : '') + (i.produto?.nome || i.anuncio?.descricao)).join(' + '), valor: itens.reduce((s, i) => s + (i.quantidade || 0) * (i.valor_unit || 0), 0) }).select('id').single());
-    await q(db.from('compra_itens').insert(itens.map(i => ({ compra_id: compra.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || i.anuncio?.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, vai_vitrine: x.destino === 'Estoque' }))));
+    const compra = await q(db.from('compras').insert({ ...x, venda_id: venda_id || null, status: 'A pedir', descricao: itens.map(i => (i.quantidade > 1 ? i.quantidade + '× ' : '') + (i.produto?.nome || i.anuncio?.descricao || i.descricao)).join(' + '), valor: itens.reduce((s, i) => s + (i.quantidade || 0) * (i.valor_unit || 0), 0) }).select('id').single());
+    await q(db.from('compra_itens').insert(itens.map(i => ({ compra_id: compra.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || i.anuncio?.descricao || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, vai_vitrine: x.destino === 'Estoque' }))));
     fecharModal(); toast('Pedido de compra criado'); ir('#/compra/' + compra.id);
   };
 }

@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=22';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=22';
-import { tela, recarregar, ir } from './app.js?v=22';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=22';
+import { gerarPedido, gerarOrdem } from './docs.js?v=23';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=23';
+import { tela, recarregar, ir } from './app.js?v=23';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=23';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -131,14 +131,20 @@ export async function telaVenda(id) {
       ${lancs.length ? `<div class="sec">Financeiro</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
       <div class="sec">Detalhes</div><div class="card">${[['Cliente', v.pessoas?.nome], ['Negociação', v.negociacoes?.numero ? 'Nº ' + v.negociacoes.numero : ''], ['Forma de pagamento', v.forma_pagamento], ['Condição', v.condicao_pagamento], ['Vencimento combinado', v.vencimento_cliente ? dBR(v.vencimento_cliente) : ''], ['Parceiro', v.parceiro?.nome], ['Troca', v.troca_descricao ? `${v.troca_descricao} (${rs0(v.troca_valor)})` : ''], ['Previsão de entrega', v.previsao_entrega ? dBR(v.previsao_entrega) : ''], ['Frete', v.frete_por_conta], ['Observações', v.observacoes]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('')}</div>
       ${vip ? '' : `<div class="sec">Documentos</div><div class="bts"><button class="bt bt-p" data-a="pedido">Gerar pedido</button><button class="bt bt-o" data-a="ordem">Enviar ao escritório</button></div>${v.ordem_enviada_em ? `<div class="s" style="margin:-4px 0 10px">Ordem enviada em ${dBR(v.ordem_enviada_em)}</div>` : ''}${/^https:/.test(v.link_pedido || '') ? `<div class="s" style="margin:-4px 0 10px"><a href="${esc(v.link_pedido)}" target="_blank" rel="noopener">Ver o pedido antigo (Drive)</a></div>` : ''}`}
-      <div class="bts">${botaoWa(v.pessoas?.telefone, null, 'WhatsApp do cliente')}<button class="bt bt-o" data-a="editar">Editar</button></div>`,
+      <div class="bts">${botaoWa(v.pessoas?.telefone, null, 'WhatsApp do cliente')}<label class="bt bt-o" style="cursor:pointer;text-align:center">${v.foto_venda ? 'Trocar foto da entrega' : 'Foto da entrega'}<input type="file" accept="image/*" hidden data-fotovenda></label><button class="bt bt-o" data-a="editar">Editar</button></div>`,
   });
+  // aparece nos "Vendidos recentemente" da vitrine e no story de vendido
+  main.querySelector('[data-fotovenda]').onchange = async e => {
+    if (!e.target.files.length) return;
+    try { const [u] = await enviarFotos(e.target.files, 'vendas'); await q(db.from('vendas').update({ foto_venda: u }).eq('id', v.id)); toast('Foto salva – já aparece nos vendidos da vitrine'); recarregar(); }
+    catch (err) { console.error(err); toast('Não consegui enviar essa foto'); }
+  };
   main.onclick = async e => {
     const pg = e.target.closest('[data-pago]');
     if (pg) { await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('id', pg.dataset.pago)); toast('Marcado como pago'); return recarregar(); }
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'abrircompra') ir('#/compra/' + compra.id);
-    if (a === 'gerarcompra') formCompra({ venda_id: v.id, destino: 'Venda', itens: itens.filter(i => i.produtos).map(i => ({ produto: i.produtos, quantidade: i.quantidade, valor_unit: i.custo_unit })) });
+    if (a === 'gerarcompra') formCompra({ venda_id: v.id, destino: 'Venda', itens: itens.filter(i => i.produtos || !i.anuncios).map(i => ({ produto: i.produtos || undefined, descricao: i.descricao, quantidade: i.quantidade, valor_unit: i.custo_unit })) });
     if (a === 'nf') formulario('Nota fiscal', [{ k: 'nf_numero', r: 'Nº da NF' }, { k: 'nf_data', r: 'Data da NF', t: 'date' }, { k: 'nf_enviada', r: 'NF enviada ao cliente', t: 'check' }], { nf_data: v.nf_data || hoje(), nf_numero: v.nf_numero, nf_enviada: v.nf_enviada }, async x => { await q(db.from('vendas').update(x).eq('id', v.id)); recarregar(); });
     if (a === 'entregue') { if (await confirmar('Entregue', 'Marcar a venda como entregue hoje?', 'Entregue')) { await q(db.from('vendas').update({ status_entrega: 'Entregue', data_entrega: hoje() }).eq('id', v.id)); recarregar(); } }
     if (a === 'recebido') { if (await confirmar('Recebido', 'Marcar como recebido (e dar baixa nas parcelas em aberto)?', 'Recebido')) { await q(db.from('vendas').update({ recebimento: 'Recebido' }).eq('id', v.id)); await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('venda_id', v.id).eq('tipo', 'Receber').is('pago_em', null)); recarregar(); } }
@@ -157,6 +163,19 @@ function editarVenda(v) {
     { k: 'status_entrega', r: 'Entrega', t: 'select', op: ['', 'Aguardando fornecedor', 'A entregar', 'Entregue'], meia: true }, { k: 'recebimento', r: 'Recebimento', t: 'select', op: ['A receber', 'Recebido'], meia: true },
     { k: 'observacoes', r: 'Observações', t: 'area' },
   ], v, async x => { await q(db.from('vendas').update(x).eq('id', v.id)); toast('Salvo'); recarregar(); });
+}
+
+// estoque que chegou: soma no anúncio que já existe ou cria um "Em análise" para o Vitor publicar
+async function paraVitrine(itens) {
+  let novos = 0;
+  for (const i of itens.filter(i => i.vai_vitrine && i.produto_id)) {
+    const an = (await q(db.from('anuncios').select('id,quantidade,status').eq('produto_id', i.produto_id).order('numero', { ascending: false }).limit(1)))[0];
+    if (an) { await q(db.from('anuncios').update({ quantidade: (+an.quantidade || 1) + +i.quantidade, ...(['Vendido', 'Retirado'].includes(an.status) ? { status: 'Em análise' } : {}) }).eq('id', an.id)); if (['Vendido', 'Retirado'].includes(an.status)) novos++; continue; }
+    const p = await q(db.from('produtos').select('nome,marca,categoria,preco_venda').eq('id', i.produto_id).single());
+    const a = await q(db.from('anuncios').insert({ data: hoje(), dono: 'armazem', categoria: p.categoria, condicao: 'Novo', marca: p.marca, descricao: p.nome, valor: p.preco_venda, quantidade: +i.quantidade, regiao: 'São José do Rio Preto', status: 'Em análise', produto_id: i.produto_id }).select('id').single());
+    await q(db.from('anuncios_privado').upsert({ anuncio_id: a.id, custo: i.valor_unit })); novos++;
+  }
+  return novos;
 }
 
 // ---------- compras (A pedir → Aguardando entrega → Recebida)
@@ -188,12 +207,13 @@ export async function telaCompra(id) {
       ${c.vendas ? `<div class="card" data-href="#/venda/${c.vendas.id}"><div class="s" style="margin:0">Para a venda</div><div class="t">${c.vendas.numero ? c.vendas.numero + ' · ' : ''}${esc(c.vendas.descricao)}</div></div>` : ''}
       ${lancs.length ? `<div class="sec">Pagamentos</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.parcela ? 'Parcela ' + l.parcela : l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono saida">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
       <div class="sec">Detalhes</div><div class="card">${[['NF do fornecedor', c.nf], ['Faturamento', c.faturamento ? dBR(c.faturamento) : ''], ['Pedido do fornecedor', c.pedido_fornecedor], ['Condição', c.condicao], ['Forma', c.forma], ['Transportadora', c.transportadora]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('') || '<div class="s">—</div>'}</div>
-      <div class="bts"><button class="bt bt-o" data-a="editar">Editar</button></div>`,
+      <div class="bts"><button class="bt bt-o" data-a="editar">Editar</button>${c.fornecedores ? '<button class="bt bt-o" data-a="fornecedor">Dados do fornecedor</button>' : ''}</div>`,
   });
   main.onclick = async e => {
     const pg = e.target.closest('[data-pago]');
     if (pg) { await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('id', pg.dataset.pago)); toast('Pago'); return recarregar(); }
     const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'fornecedor') return formFornecedor(c.fornecedores);
     if (a === 'editar') return formulario('Editar compra', [{ k: 'descricao', r: 'Descrição' }, { k: 'data', r: 'Data', t: 'date', meia: true }, { k: 'valor', r: 'Valor total', t: 'money', meia: true }, { k: 'nf', r: 'NF do fornecedor', meia: true }, { k: 'faturamento', r: 'Faturamento', t: 'date', meia: true }, { k: 'pedido_fornecedor', r: 'Pedido do fornecedor', meia: true }, { k: 'frete', r: 'Frete', t: 'money', meia: true }, { k: 'transportadora', r: 'Transportadora' }, { k: 'status', r: 'Situação', t: 'select', op: ['A pedir', 'Aguardando entrega', 'Recebida'] }], c, async x => { await q(db.from('compras').update(x).eq('id', c.id)); recarregar(); });
     if (a === 'avancar' && c.status === 'A pedir') {
       // pedido feito: nascem as parcelas a pagar (vencimento estimado)
@@ -205,10 +225,22 @@ export async function telaCompra(id) {
         });
     }
     if (a === 'avancar' && c.status === 'Aguardando entrega') {
-      return formulario('Máquina chegou', [{ k: 'nf', r: 'Nº da NF do fornecedor' }, { k: 'faturamento', r: 'Data do faturamento', t: 'date', meia: true }, { k: 'frete', r: 'Frete pago', t: 'money', meia: true }], { faturamento: hoje(), nf: c.nf, frete: c.frete }, async x => {
-        await q(db.from('compras').update({ ...x, status: 'Recebida' }).eq('id', c.id));
-        if (lancs.some(l => !l.pago_em)) toast('Recebida. Confira os vencimentos das parcelas.'); else toast('Recebida – estoque atualizado');
-        recarregar();
+      const abertas = lancs.filter(l => !l.pago_em), pagas = lancs.length - abertas.length;
+      const campos = [{ k: 'nf', r: 'Nº da NF do fornecedor', meia: true }, { k: 'faturamento', r: 'Data do faturamento', t: 'date', meia: true },
+        ...(pagas ? [] : [{ k: 'n_parcelas', r: 'Nº de parcelas', t: 'num', meia: true }, { k: 'intervalo_dias', r: 'Intervalo (dias)', t: 'num', meia: true, ajuda: 'Vazio = todo mês no mesmo dia' }, { k: 'primeiro_vencimento', r: '1º vencimento (confirme no boleto)', t: 'date' }]),
+        { k: 'frete', r: 'Frete da carga (total)', t: 'money', meia: true }, { k: 'venc_frete', r: 'Pagar o frete em', t: 'date', meia: true }, { k: 'transportadora', r: 'Transportadora' }];
+      return formulario('Máquina chegou', campos, { faturamento: hoje(), nf: c.nf, frete: c.frete, venc_frete: hoje(), transportadora: c.transportadora, n_parcelas: abertas.length || c.n_parcelas || 1, intervalo_dias: c.intervalo_dias, primeiro_vencimento: abertas[0]?.vencimento || c.primeiro_vencimento || somaDias(hoje(), 28) }, async x => {
+        if (!x.nf || !x.faturamento) { toast('Informe o nº da NF e a data do faturamento'); throw new Error('sem NF'); }
+        const { venc_frete, ...d } = x;
+        await q(db.from('compras').update({ ...d, status: 'Recebida' }).eq('id', c.id));
+        // as parcelas são refeitas com o vencimento de verdade (se nada foi pago ainda)
+        if (!pagas && +c.valor) {
+          await gerarParcelas({ tipo: 'Pagar', categoria: 'Pagamento a fornecedor', descricao: `${c.fornecedores?.nome || 'Fornecedor'} – ${c.descricao || 'compra'} – NF ${x.nf}`, fornecedor_id: c.fornecedor_id, pessoa_nome: c.fornecedores?.nome, valor: +c.valor, n: x.n_parcelas || 1, primeiro: x.primeiro_vencimento, intervalo: x.intervalo_dias, forma: c.forma || 'Boleto', compra_id: c.id, venda_id: c.venda_id });
+          if (abertas.length) await q(db.from('lancamentos').delete().in('id', abertas.map(l => l.id)));
+        }
+        if (x.frete) await gerarParcelas({ tipo: 'Pagar', categoria: 'Frete de compra', descricao: `Frete da compra – ${c.fornecedores?.nome || ''} NF ${x.nf}`, pessoa_nome: x.transportadora, valor: x.frete, primeiro: x.venc_frete, forma: 'Pix', compra_id: c.id });
+        const novos = c.destino === 'Venda' ? 0 : await paraVitrine(itens);
+        toast(novos ? 'Recebida. O item está em análise na tela Hoje, falta foto e preço.' : 'Recebida – estoque atualizado'); recarregar();
       });
     }
   };

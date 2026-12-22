@@ -21,6 +21,7 @@ function ler(x) {
   return { t, tipo, discos, linhas: faixa(t, /(\d{1,2})( a | ou |\/)?(\d{1,2})? linhas/g), marcas: MARCAS.filter(m => new RegExp(`\\b${m}\\b`).test(t)),
     series: [...t.matchAll(/\b([a-z]{1,3}) ?\d/g)].map(m => m[1]).filter(s => !SEM_SERIE.has(s)), nums: new Set(t.match(/\d{3,}/g) || []) };
 }
+export const tipoDe = x => ler(x).tipo || 'outros';
 const cruza = (a, b) => [...a].some(v => b.has(v));
 export function encaixa(neg, anuncio) {
   const n = ler(neg), a = ler(anuncio);

@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=22';
-import { tela, recarregar } from './app.js?v=22';
-import { formLancamento } from './forms.js?v=22';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=23';
+import { tela, recarregar } from './app.js?v=23';
+import { formLancamento } from './forms.js?v=23';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -30,7 +30,7 @@ async function gerarFixosDoMes() {
   if (novos.length) await q(db.from('lancamentos').insert(novos));
 }
 
-let verPagos = false;
+let verPagos = false, verDepois = false;
 async function fluxo() {
   const h = hoje();
   const [contas, pagos, abertos] = await Promise.all([
@@ -50,7 +50,7 @@ async function fluxo() {
   for (const [nome, fn] of grupos) {
     const g = abertos.filter(fn);
     if (!g.length) continue;
-    corpo += `<div class="sec">${nome} <b>${g.length}</b></div>` + (nome === 'Depois' ? g.slice(0, 12) : g).map(linha).join('');
+    corpo += `<div class="sec">${nome} <b>${g.length}</b></div>` + (nome === 'Depois' && !verDepois ? g.slice(0, 12) : g).map(linha).join('') + (nome === 'Depois' && !verDepois && g.length > 12 ? `<button class="bt bt-o" data-verdepois style="width:100%">Ver os outros ${g.length - 12}</button>` : '');
   }
   if (verPagos) {
     const ult = await q(db.from('lancamentos').select('tipo,descricao,valor,pago_em').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(40));
@@ -60,6 +60,7 @@ async function fluxo() {
   main.onclick = async e => {
     const p = e.target.closest('[data-pago]');
     if (p) { await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('id', p.dataset.pago)); toast('Baixa feita'); return recarregar(); }
+    if (e.target.closest('[data-verdepois]')) { verDepois = true; return recarregar(); }
     if (e.target.closest('[data-verpagos]')) { verPagos = true; recarregar(); }
     const m = e.target.closest('[data-mais]');
     if (m) {
@@ -111,12 +112,24 @@ async function resultado() {
 async function fixos() {
   const lista = await q(db.from('fixos').select('*').order('dia'));
   const main = tela({
-    titulo: 'Financeiro', sub: 'Contas que se repetem todo mês', aba: 'financeiro', topoExtra: seg('fixos'),
-    corpo: lista.map(f => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(f.descricao)}</div><div class="s">Dia ${f.dia} · ${esc(f.categoria || '')}${f.ate ? ' · até ' + dBR(f.ate) : ''}</div>${f.ativo ? '' : tag('Desativada', 't-c')}</div><div class="t mono">${rs(f.valor)}</div><button class="bt bt-o bt-mini" data-fx="${f.id}">${f.ativo ? 'Desativar' : 'Ativar'}</button></div></div>`).join('')
-      + '<div class="s" style="margin:8px 4px">O app lança sozinho, no começo de cada mês, as contas fixas ativas.</div>',
+    titulo: 'Financeiro', sub: 'Contas que se repetem todo mês', aba: 'financeiro', topoExtra: seg('fixos'), fab: () => formFixo({}),
+    corpo: lista.map(f => `<div class="card"><div class="row"><div class="f" data-edfx="${f.id}" style="cursor:pointer"><div class="t">${esc(f.descricao)}</div><div class="s">Dia ${f.dia} · ${esc(f.categoria || '')}${f.ate ? ' · até ' + dBR(f.ate) : ''}</div>${f.ativo ? '' : tag('Desativada', 't-c')}</div><div class="t mono">${rs(f.valor)}</div><button class="bt bt-o bt-mini" data-fx="${f.id}">${f.ativo ? 'Desativar' : 'Ativar'}</button></div></div>`).join('')
+      + '<div class="s" style="margin:8px 4px">Toque numa conta para editar. O sistema lança sozinho, no começo de cada mês, as contas ativas.</div>',
   });
   main.onclick = async e => {
+    const ed = e.target.closest('[data-edfx]'); if (ed) return formFixo(lista.find(x => x.id === ed.dataset.edfx));
     const b = e.target.closest('[data-fx]');
     if (b) { const f = lista.find(x => x.id === b.dataset.fx); await q(db.from('fixos').update({ ativo: !f.ativo }).eq('id', f.id)); recarregar(); }
   };
+}
+
+async function formFixo(f) {
+  const cats = await apoio('categorias');
+  formulario(f.id ? 'Editar conta fixa' : 'Nova conta fixa', [
+    { k: 'descricao', r: 'Descrição' }, { k: 'valor', r: 'Valor por mês', t: 'money', meia: true }, { k: 'dia', r: 'Dia do vencimento', t: 'num', meia: true },
+    { k: 'categoria', r: 'Categoria', t: 'select', op: cats.map(c => c.nome), meia: true }, { k: 'pessoa_nome', r: 'Para quem', meia: true }, { k: 'ate', r: 'Até (vazio = sem fim)', t: 'date' },
+  ], { dia: 10, ...f }, async x => {
+    if (!x.descricao || !x.valor || !x.dia) { toast('Informe descrição, valor e dia'); throw new Error('incompleto'); }
+    await q(f.id ? db.from('fixos').update(x).eq('id', f.id) : db.from('fixos').insert({ ...x, ativo: true, conta: 'Itaú' })); toast('Salvo'); recarregar();
+  });
 }

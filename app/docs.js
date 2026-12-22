@@ -1,6 +1,6 @@
 // Documentos em PDF: cotação, pedido de venda, proposta (financiamento) e ordem de faturamento. Mesmo conteúdo dos PDFs antigos.
-import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=22';
-import { calcula } from './sim.js?v=22';
+import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=23';
+import { calcula } from './sim.js?v=23';
 
 const AZUL = '#0E4D8A', CINZA = '#5B6570', BORDA = '#C9CDD1';
 const brl = v => 'R$ ' + (Math.round((+v || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

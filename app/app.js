@@ -1,13 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { encaixa } from './encaixe.js?v=22';
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=22';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=22';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=22';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=22';
-import { telaAgentes } from './achados.js?v=22';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=22';
-import { telaFinanceiro } from './financeiro.js?v=22';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=22';
+import { encaixa } from './encaixe.js?v=23';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=23';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=23';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=23';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=23';
+import { telaAgentes } from './achados.js?v=23';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=23';
+import { telaFinanceiro } from './financeiro.js?v=23';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=23';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -103,6 +103,7 @@ export function menuNovo() {
     { t: 'Produto do Armazém', s: 'Modelo novo com código', f: () => formProduto({}) },
     { t: 'Venda', s: 'Item a item, pelo código', f: () => formVenda({}) },
     { t: 'Pedido de compra', s: 'Para estoque ou para uma venda', f: () => formCompra({}) },
+    { t: 'Fornecedor', s: 'Fábrica, transportadora ou prestador', f: () => formFornecedor({}) },
     { t: 'Lançamento', s: 'Conta a pagar ou a receber', f: () => formLancamento({}) },
   ]);
 }
