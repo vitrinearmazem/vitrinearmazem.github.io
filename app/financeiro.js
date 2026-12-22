@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes } from './lib.js?v=2';
-import { tela, recarregar } from './app.js?v=2';
-import { formLancamento } from './forms.js?v=2';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=3';
+import { tela, recarregar } from './app.js?v=3';
+import { formLancamento } from './forms.js?v=3';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -44,7 +44,7 @@ async function fluxo() {
   const ent30 = abertos.filter(l => l.tipo === 'Receber' && (l.vencimento || h) <= ate30).reduce((s, l) => s + +l.valor, 0);
   const sai30 = abertos.filter(l => l.tipo === 'Pagar' && (l.vencimento || h) <= ate30).reduce((s, l) => s + +l.valor, 0);
   const grupos = [['Atrasados', l => l.vencimento && l.vencimento < h], ['Hoje', l => !l.vencimento || l.vencimento === h], ['Próximos 7 dias', l => l.vencimento > h && l.vencimento <= somaDias(h, 7)], ['Até 30 dias', l => l.vencimento > somaDias(h, 7) && l.vencimento <= ate30], ['Depois', l => l.vencimento > ate30]];
-  const linha = l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.vencimento ? dBR(l.vencimento) + ' · ' + quando(l.vencimento) : 'sem data'}${l.categoria ? ' · ' + esc(l.categoria) : ''}</div></div><div style="text-align:right"><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><button class="bt bt-s bt-mini" style="margin-top:4px" data-pago="${l.id}">${l.tipo === 'Pagar' ? 'Pago' : 'Recebido'}</button></div></div></div>`;
+  const linha = l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.vencimento ? dBR(l.vencimento) + ' · ' + quando(l.vencimento) : 'sem data'}${l.categoria ? ' · ' + esc(l.categoria) : ''}</div></div><div style="text-align:right"><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><div class="row" style="gap:4px;justify-content:flex-end;margin-top:4px"><button class="bt bt-o bt-mini" data-mais="${l.id}" aria-label="Mais opções">⋯</button><button class="bt bt-s bt-mini" data-pago="${l.id}">${l.tipo === 'Pagar' ? 'Pago' : 'Recebido'}</button></div></div></div></div>`;
   let corpo = `<div class="card destaque"><div class="s">Saldo ${esc(c.nome || 'Itaú')} hoje</div><div style="font-size:26px;font-weight:800" class="mono">${rs(saldo)}</div>
     <div class="row" style="margin-top:8px;font-size:13px"><div class="f">A receber em 30 dias<br><b style="font-size:15px">+ ${rs0(ent30)}</b></div><div class="f">A pagar em 30 dias<br><b style="font-size:15px">− ${rs0(sai30)}</b></div><div class="f">Previsto em 30 dias<br><b style="font-size:15px">${rs0(saldo + ent30 - sai30)}</b></div></div></div>`;
   for (const [nome, fn] of grupos) {
@@ -61,6 +61,14 @@ async function fluxo() {
     const p = e.target.closest('[data-pago]');
     if (p) { await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('id', p.dataset.pago)); toast('Baixa feita'); return recarregar(); }
     if (e.target.closest('[data-verpagos]')) { verPagos = true; recarregar(); }
+    const m = e.target.closest('[data-mais]');
+    if (m) {
+      const l = abertos.find(x => x.id === m.dataset.mais);
+      menu(l.descricao, [
+        { t: 'Editar', s: 'Valor, vencimento ou descrição', f: () => formulario('Editar lançamento', [{ k: 'descricao', r: 'Descrição' }, { k: 'valor', r: 'Valor', t: 'money', meia: true }, { k: 'vencimento', r: 'Vencimento', t: 'date', meia: true }], l, async x => { await q(db.from('lancamentos').update(x).eq('id', l.id)); toast('Salvo'); recarregar(); }) },
+        { t: 'Excluir', s: 'Apaga este lançamento', f: async () => { if (await confirmar('Excluir lançamento', `Apagar "${l.descricao}" (${rs(l.valor)})? Não dá para desfazer.`, 'Excluir')) { await q(db.from('lancamentos').delete().eq('id', l.id)); toast('Excluído'); recarregar(); } } },
+      ]);
+    }
   };
 }
 

@@ -1,10 +1,10 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js?v=2';
-import { telaPessoas, telaPessoa } from './pessoas.js?v=2';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=2';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=2';
-import { telaFinanceiro } from './financeiro.js?v=2';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=2';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js?v=3';
+import { telaPessoas, telaPessoa } from './pessoas.js?v=3';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=3';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=3';
+import { telaFinanceiro } from './financeiro.js?v=3';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=3';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -130,7 +130,7 @@ async function telaHoje() {
   const [retornos, analise, vendasPend, contas, abertas, disp, decididos] = await Promise.all([
     q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
-    q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
+    q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
     q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome').is('pago_em', null).lte('vencimento', somaDias(h, 3)).order('vencimento')),
     q(db.from('negociacoes').select('id,numero,descricao,marca,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor').eq('status', 'Disponível')),

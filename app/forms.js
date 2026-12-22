@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS } from './lib.js?v=2';
-import { recarregar, ir } from './app.js?v=2';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS } from './lib.js?v=3';
+import { recarregar, ir } from './app.js?v=3';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -182,7 +182,7 @@ function ligarItens(raiz, itens, comCusto, aoMudar) {
 const BUSCA_ITEM = `<label>Adicionar item</label><input data-buscaitem placeholder="Código (ASU-002), nome ou nº do anúncio" autocomplete="off"><div class="opcoes" data-opitens hidden></div><div data-itens style="margin-top:8px"></div>`;
 
 // ---------- venda (item a item, pelo código)
-export async function formVenda({ negociacao, pessoa_id, itens = [], destino }) {
+export async function formVenda({ negociacao, pessoa_id, itens = [], destino, forma, frete, outras, comissao }) {
   const [formas, parceiros] = await Promise.all([apoio('formas'), apoio('parceiros')]);
   itens = itens.map(i => ({ ...i }));
   if (negociacao && !itens.length && negociacao.anuncio_id) {
@@ -213,7 +213,7 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino }) 
     { k: 'observacoes', r: 'Observação (sai no pedido)', t: 'area' },
     { k: 'gerar_compra', r: 'Gerar pedido de compra dos itens sem estoque', t: 'check' },
   ];
-  const v = { pessoa_id: pessoa_id || negociacao?.pessoa_id, destino, data: hoje(), forma_pagamento: 'Pix', n_parcelas: 1, vencimento_cliente: hoje(), parceiro_id: negociacao?.parceiro_id || '', gerar_compra: destino === 'armazem' };
+  const v = { pessoa_id: pessoa_id || negociacao?.pessoa_id, destino, data: hoje(), forma_pagamento: forma && forma !== 'PIX / Dinheiro / Boleto' ? forma : 'Pix', frete, outras_despesas: outras, comissao_parceiro: comissao, n_parcelas: 1, vencimento_cliente: hoje(), parceiro_id: negociacao?.parceiro_id || '', gerar_compra: destino === 'armazem' };
   const c = abrirModal(negociacao ? `Fechar negócio · Nº ${negociacao.numero}` : 'Nova venda', `<form class="form">${htmlCampos(campos.slice(0, 1), v)}${BUSCA_ITEM}<div class="card destaque" data-total style="margin-top:8px"></div>${htmlCampos(campos.slice(1), v)}<div class="bts" style="margin-top:18px"><button type="button" class="bt bt-o" data-cancel>Cancelar</button><button class="bt bt-p">Salvar venda</button></div></form>`);
   montarPickers(c);
   const tot = () => { const val = itens.reduce((s, i) => s + (i.quantidade || 0) * (i.valor_unit || 0), 0), cus = itens.reduce((s, i) => s + (i.quantidade || 0) * (i.custo_unit || 0), 0); c.querySelector('[data-total]').innerHTML = `<div class="row"><div class="f"><div class="s">Total</div><b style="font-size:20px">${rs(val)}</b></div><div class="f"><div class="s">Custo</div><b>${rs(cus)}</b></div><div class="f"><div class="s">Margem bruta</div><b>${rs(val - cus)}</b></div></div>`; };
@@ -232,8 +232,8 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino }) 
       let numero = null;
       if (x.destino === 'armazem') { const ult = await q(db.from('vendas').select('numero').not('numero', 'is', null).order('numero', { ascending: false }).limit(1)); numero = (ult[0]?.numero || 148) + 1; }
       const { n_parcelas, gerar_compra, ...dados } = x;
-      const venda = await q(db.from('vendas').insert({ ...dados, numero, descricao: desc, valor, custo, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' && x.comissao_recebida ? 'Recebido' : 'A receber', status_entrega: 'A entregar', condicao_pagamento: x.forma_pagamento + (n_parcelas > 1 ? ` em ${n_parcelas}x` : '') }).select('id').single());
-      await q(db.from('venda_itens').insert(itens.map(i => ({ venda_id: venda.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || [i.anuncio?.marca, i.anuncio?.descricao].filter(Boolean).join(' '), quantidade: i.quantidade || 1, valor_unit: i.valor_unit, custo_unit: i.custo_unit }))));
+      const venda = await q(db.from('vendas').insert({ ...dados, numero, descricao: desc, valor, custo, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (n_parcelas > 1 ? ` em ${n_parcelas}x` : '') }).select('id').single());
+      await q(db.from('venda_itens').insert(itens.map(i => ({ venda_id: venda.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || [i.anuncio?.marca, i.anuncio?.descricao].filter(Boolean).join(' ') || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, custo_unit: i.custo_unit }))));
       for (const i of itens.filter(i => i.anuncio)) await q(db.from('anuncios').update({ status: 'Vendido' }).eq('id', i.anuncio.id));
       if (negociacao) await q(db.from('negociacoes').update({ status: 'Finalizado' }).eq('id', negociacao.id));
       const p = await q(db.from('pessoas').select('nome').eq('id', x.pessoa_id).single());
