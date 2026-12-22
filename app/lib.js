@@ -177,12 +177,35 @@ export function montarPickers(raiz) {
 }
 function prompt2(t) { try { return window.prompt(t); } catch { return null; } }
 
+// ---------- regras de pagamento (um lugar só)
+// boleto parcelado: juros sobre o valor a prazo e parcelas a cada 28 dias; cartão: cai no próximo dia útil, já sem a taxa da maquininha
+export const cent = v => Math.round((v + Number.EPSILON) * 100) / 100;
+export const proxDiaUtil = s => { let d = somaDias(s, 1); while ([0, 6].includes(dParse(d).getDay())) d = somaDias(d, 1); return d; };
+export function regraPagamento(f, data) {
+  const nome = f?.nome || '';
+  const boleto = /^Boleto/.test(nome), aVista = /vista/.test(nome), cartao = +f?.taxa > 0;
+  return {
+    boleto, cartao, juros: boleto ? +f.juros || 0 : 0, taxa: cartao ? +f.taxa : 0,
+    parcelas: boleto ? +f.parcelas || 1 : 1, intervalo: boleto ? 28 : null,
+    primeiro: boleto ? somaDias(data, aVista ? 7 : 28) : cartao ? proxDiaUtil(data) : data,
+    tipo: cartao ? 'Cartão' : boleto ? 'Boleto' : /Dinheiro/.test(nome) ? 'Dinheiro' : /Financ/.test(nome) ? 'Financiamento' : 'Pix',
+  };
+}
+export function contaPagamento(f, { itens, troca = 0, somarJuros = true, data }) {
+  const r = regraPagamento(f, data);
+  const aPrazo = Math.max(0, itens - (troca || 0));
+  const juros = somarJuros ? cent(aPrazo * r.juros) : 0;
+  const cobrado = cent(aPrazo + juros);
+  const taxa = cent(cobrado * r.taxa);
+  return { ...r, juros, taxaPct: r.taxa, taxa, total: cent(itens + juros), receber: cent(cobrado - taxa) };
+}
+
 // ---------- cache simples de listas de apoio
 const cache = {};
 export async function apoio(nome) {
   if (cache[nome]) return cache[nome];
   const consultas = {
-    formas: () => db.from('formas_pagamento').select('nome').order('ordem'),
+    formas: () => db.from('formas_pagamento').select('*').order('ordem'),
     categorias: () => db.from('categorias_fin').select('nome,tipo,grupo_dre').order('nome'),
     fornecedores: () => db.from('fornecedores').select('id,nome').order('nome'),
     parceiros: () => db.from('pessoas').select('id,nome').eq('eh_parceiro', true).order('nome'),

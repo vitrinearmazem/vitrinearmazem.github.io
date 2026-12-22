@@ -1,7 +1,7 @@
 // Simulação de preço dentro da negociação: custo + frete + despesas + comissão, várias formas de pagamento.
-import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=3';
-import { recarregar } from './app.js?v=3';
-import { formVenda } from './forms.js?v=3';
+import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=4';
+import { recarregar } from './app.js?v=4';
+import { formVenda } from './forms.js?v=4';
 
 let PARAM = null;
 async function parametros() {
@@ -17,12 +17,13 @@ export function calcula(s, forma, margem, preco) {
   const qtd = +s.quantidade || 1;
   const custo = (+s.custo_unit || 0) * qtd + (+s.frete || 0) + (+s.outras_despesas || 0) + (+s.comissao_parceiro || 0);
   const pct = (+f.taxa || 0) + (+s.pis_cofins || 0) + (+s.icms || 0);
-  const sugerido = custo / Math.max(0.05, 1 - (margem ?? s.margem ?? 0.15) - pct) / qtd;
+  const jur = /^Boleto/.test(forma) ? +f.juros || 0 : 0;
+  const sugerido = custo / Math.max(0.05, 1 - (margem ?? s.margem ?? 0.15) - pct) / qtd * (1 + jur);
   const p = preco || sugerido;
   const receita = p * qtd;
   const resultado = receita - custo - receita * pct;
   const ir = Math.max(0, resultado * (+s.ir_csll || 0));
-  return { custo, sugerido, preco: p, taxa: receita * (+f.taxa || 0), resultado, ir, margemReal: receita ? resultado / receita : 0, juros: +f.juros || 0 };
+  return { custo, sugerido, preco: p, taxa: receita * (+f.taxa || 0), resultado, ir, margemReal: receita ? resultado / receita : 0, juros: receita - receita / (1 + jur) };
 }
 
 export async function listaSims(negId) {
@@ -63,7 +64,7 @@ export async function formSimulacao(neg, sim) {
     c.querySelector('[data-conds]').innerHTML = conds.map((k, i) => { const r = calcula(base, k.forma, k.margem, k.preco); return `<div class="card"><div class="dupla" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px"><div><label>Forma</label><select data-i="${i}" data-c="forma">${formasOp.map(o => `<option ${o === k.forma ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div><div><label>Margem %</label><input data-i="${i}" data-c="margem" inputmode="decimal" value="${((k.margem ?? 0) * 100).toFixed(1).replace('.', ',')}"></div></div>
       <div class="kv"><span>Preço sugerido (un.)</span><span><b>${rs(r.sugerido)}</b></span></div>
       <div><label>Preço praticado (un.)</label><input data-i="${i}" data-c="preco" inputmode="decimal" placeholder="vazio = sugerido" value="${k.preco ? String(k.preco).replace('.', ',') : ''}"></div>
-      <div class="kv"><span>Taxa do cartão</span><span>${rs(r.taxa)}</span></div><div class="kv"><span>Resultado</span><span><b>${rs(r.resultado)}</b> (${(r.margemReal * 100).toFixed(1)}%)</span></div><div class="kv"><span>IR/CSLL estimado (referência)</span><span>${rs(r.ir)}</span></div>
+      ${r.juros ? `<div class="kv"><span>Juros do boleto (já no preço)</span><span>${rs(r.juros)}</span></div>` : ''}${r.taxa ? `<div class="kv"><span>Taxa do cartão</span><span>${rs(r.taxa)}</span></div>` : ''}<div class="kv"><span>Resultado</span><span><b>${rs(r.resultado)}</b> (${(r.margemReal * 100).toFixed(1)}%)</span></div><div class="kv"><span>IR/CSLL estimado (referência)</span><span>${rs(r.ir)}</span></div>
       ${conds.length > 1 ? `<button type="button" class="bt bt-o bt-mini" data-delc="${i}">Tirar esta forma</button>` : ''}</div>`; }).join('');
   };
   c.oninput = e => { const t = e.target; if (t.dataset.i != null) { const k = conds[+t.dataset.i]; if (t.dataset.c === 'margem') k.margem = (num(t.value) ?? 0) / 100; else if (t.dataset.c === 'preco') k.preco = num(t.value); else k.forma = t.value; } clearTimeout(c._t); c._t = setTimeout(() => { const foco = document.activeElement; const sel = foco?.dataset?.i != null ? `[data-i="${foco.dataset.i}"][data-c="${foco.dataset.c}"]` : null; const pos = foco?.selectionStart; desenha(); if (sel) { const n = c.querySelector(sel); n?.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }, 500); };
@@ -94,5 +95,5 @@ export async function virouNegocio(neg, sims, simId, condId) {
     : s.anuncios ? { anuncio: s.anuncios, quantidade: 1, valor_unit: k.preco_praticado, custo_unit: s.custo_unit }
     : { descricao: s.item, quantidade: +s.quantidade || 1, valor_unit: k.preco_praticado, custo_unit: s.custo_unit };
   await q(db.from('sim_condicoes').update({ escolhida: true }).eq('id', condId));
-  formVenda({ negociacao: neg, pessoa_id: neg.pessoa_id, itens: [item], forma: k.forma_pagamento, frete: s.frete, outras: s.outras_despesas, comissao: s.comissao_parceiro });
+  formVenda({ negociacao: neg, pessoa_id: neg.pessoa_id, itens: [item], forma: k.forma_pagamento, frete: s.frete, outras: s.outras_despesas, comissao: s.comissao_parceiro, jurosIncluso: true });
 }

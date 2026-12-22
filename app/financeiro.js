@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=3';
-import { tela, recarregar } from './app.js?v=3';
-import { formLancamento } from './forms.js?v=3';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=4';
+import { tela, recarregar } from './app.js?v=4';
+import { formLancamento } from './forms.js?v=4';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -81,7 +81,7 @@ async function resultado() {
   const ini = `${mesSel}-01`, fim = `${mesSel}-${new Date(y, m, 0).getDate()}`;
   const [vendas, lancs, cats] = await Promise.all([
     q(db.from('vendas').select('valor,custo,frete,outras_despesas,comissao_parceiro,taxa_cartao,imposto,destino').gte('data', ini).lte('data', fim)),
-    q(db.from('lancamentos').select('tipo,categoria,valor,data').gte('data', ini).lte('data', fim)),
+    q(db.from('lancamentos').select('tipo,categoria,valor,data,venda_id').gte('data', ini).lte('data', fim)),
     apoio('categorias'),
   ]);
   const G = Object.fromEntries(cats.map(c => [c.nome, c.grupo_dre]));
@@ -91,7 +91,7 @@ async function resultado() {
   const varv = arm.reduce((s, v) => s + (+v.frete || 0) + (+v.outras_despesas || 0) + (+v.comissao_parceiro || 0) + (+v.taxa_cartao || 0), 0);
   const imp = arm.reduce((s, v) => s + (+v.imposto || 0), 0);
   const desp = {};
-  lancs.filter(l => l.tipo === 'Pagar' && G[l.categoria] && !/^Fluxo|Vitor Vip|Custos Variáveis/.test(G[l.categoria])).forEach(l => { desp[G[l.categoria]] = (desp[G[l.categoria]] || 0) + +l.valor; });
+  lancs.filter(l => l.tipo === 'Pagar' && !(l.venda_id && l.categoria === 'Taxa de cartão') && G[l.categoria] && !/^Fluxo|Vitor Vip|Custos Variáveis/.test(G[l.categoria])).forEach(l => { desp[G[l.categoria]] = (desp[G[l.categoria]] || 0) + +l.valor; });
   const outras = lancs.filter(l => l.tipo === 'Receber' && G[l.categoria] === 'Outras receitas').reduce((s, l) => s + +l.valor, 0);
   const totDesp = Object.values(desp).reduce((s, v) => s + v, 0);
   const res = fat - cmv - varv - totDesp;
