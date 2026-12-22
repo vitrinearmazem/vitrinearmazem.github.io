@@ -280,7 +280,7 @@
       if (!res.ok) throw new Error(res.erro || 'erro');
       document.getElementById('tela').innerHTML =
         '<div class="cartao ok"><h2>✅ Recebido!</h2>' +
-        '<p>' + itens.length + (itens.length > 1 ? ' equipamentos enviados' : ' equipamento enviado') + ' para análise.<br>Em breve ' + (itens.length > 1 ? 'eles aparecem' : 'ele aparece') + ' na vitrine.</p>' +
+        '<p>' + itens.length + (itens.length > 1 ? ' equipamentos enviados' : ' equipamento enviado') + ' para análise.<br>Em breve ' + (itens.length > 1 ? 'eles aparecem' : 'ele aparece') + ' na vitrine.</p>' + (window.BANCO_NOVO ? '<p>' + (res.email ? 'Mandamos um e-mail para você criar sua senha e acompanhar seus anúncios.' : 'Para acompanhar seus anúncios, <a href="/conta.html">entre aqui</a> com seu telefone.') + '</p>' : '') +
         '<button class="bt enviar" onclick="location.reload()">Cadastrar mais equipamentos</button>' +
         '<p><a class="voltar" href="/">← Voltar à vitrine</a></p></div>';
       window.scrollTo(0, 0);

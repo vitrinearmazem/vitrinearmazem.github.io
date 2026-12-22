@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=8';
-import { recarregar, ir } from './app.js?v=8';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=9';
+import { recarregar, ir } from './app.js?v=9';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 

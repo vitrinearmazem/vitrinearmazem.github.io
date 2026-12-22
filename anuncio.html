@@ -86,7 +86,7 @@ function gravarLocal(o) { try { localStorage.setItem(CHAVE, JSON.stringify(o)); 
 const dataIso = t => { const p = String(t || '').match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return p ? p[3] + '-' + p[2] + '-' + p[1] : t ? '2000-01-01' : null; };
 const dataTxt = d => !d ? '' : d < '2001' ? 'já postado' : d.slice(0, 10).split('-').reverse().join('/');
 let bancoP = null;
-const banco = () => bancoP || (bancoP = import('/app/lib.js?v=8').then(m => m.db));
+const banco = () => bancoP || (bancoP = import('/app/lib.js?v=9').then(m => m.db));
 async function lerBanco() {
   const db = await banco(); const { data: { session } } = await db.auth.getSession();
   if (!session) { aviso('Entre no app (vitrinearmazem.com.br/app) neste aparelho para ver e salvar as marcações.'); return; }

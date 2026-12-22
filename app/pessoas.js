@@ -1,8 +1,8 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=8';
-import { tela, ir, recarregar } from './app.js?v=8';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=8';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=8';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=9';
+import { tela, ir, recarregar } from './app.js?v=9';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=9';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=9';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -114,7 +114,7 @@ export async function telaPessoa(id, negSel) {
   const main = tela({
     titulo: p.nome, voltar: 'Voltar', aba: 'pessoas',
     sub: `${esc(fmtFone(p.telefone) || 'sem telefone')} ${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}${p.eh_ofertante ? tag('Ofertante', 't-a') : ''}${p.eh_cliente ? tag('Cliente', 't-c') : ''}`,
-    topoExtra: `<div class="bts" style="margin-bottom:0">${botaoWa(p.telefone)}${tel ? `<a class="bt bt-s" href="${tel}">Ligar</a>` : ''}<button class="bt bt-o" data-acao="nova">+ Negociação</button></div>`,
+    topoExtra: `<div class="bts" style="margin-bottom:0">${botaoWa(p.telefone)}${tel ? `<a class="bt bt-s" href="${tel}">Ligar</a>` : ''}<button class="bt bt-o" data-acao="nova">+ Negociação</button></div>${p.eh_ofertante && p.telefone ? `<div class="bts" style="margin:8px 0 0"><button class="bt bt-o" data-acao="acesso">${p.auth_user ? 'Mandar link de nova senha' : 'Mandar acesso ao site'}</button></div>` : ''}`,
     corpo: corpo(),
   });
   const redesenhar = () => { main.innerHTML = corpo(); };
@@ -126,6 +126,15 @@ export async function telaPessoa(id, negSel) {
     const a = ev.target.closest('[data-acao]'); if (!a) return;
     ev.preventDefault();
     const acao = a.dataset.acao;
+    if (acao === 'acesso') {
+      const jan = window.open('', '_blank');   // abre já no toque: o navegador bloqueia depois da espera
+      try {
+        const t = await q(db.rpc('admin_gerar_acesso', { p: id }));
+        const u = linkWa(p.telefone, `Olá ${(p.nome || '').split(' ')[0]}! Aqui é o Vitor, do Armazém do Agro. Agora você pode acompanhar seus anúncios na Vitrine, mandar fotos e mudar seu preço. Crie sua senha aqui (o link é só seu, vale 7 dias e funciona uma vez): https://vitrinearmazem.com.br/conta.html?c=${t}`);
+        if (jan) jan.location = u; else location.href = u;
+      } catch (e) { if (jan) jan.close(); toast('Não consegui gerar o link'); }
+      return;
+    }
     if (acao === 'nova') return formNegociacao({ pessoa_id: id });
     if (acao === 'editarpessoa') return formPessoa(p);
     if (acao === 'editar') return formNegociacao(sel);

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Meus anúncios – Vitrine Armazém</title>
+<style>
+  :root { --fundo:#F4F6F8; --cartao:#fff; --texto:#1D2329; --sec:#5B6570; --linha:#D9DEE3; --azul:#0E4D8A; --verde:#1F7A3A; --erro:#C0392B; }
+  @media (prefers-color-scheme: dark) { :root { --fundo:#121417; --cartao:#1E2226; --texto:#E8EAED; --sec:#9AA3AB; --linha:#33393F; --azul:#5B9BD9; --verde:#2E9E52; --erro:#E57368; } }
+  * { box-sizing:border-box; } body { margin:0; background:var(--fundo); color:var(--texto); font-family:Arial,sans-serif; }
+  .topo { background:#0E4D8A; color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .topo h1 { margin:0; font-size:19px; } .topo button { background:none; border:1px solid #ffffff80; color:#fff; border-radius:8px; padding:8px 12px; font-size:14px; }
+  .box { max-width:560px; margin:0 auto; padding:12px; }
+  .cartao { background:var(--cartao); border:1px solid var(--linha); border-radius:12px; padding:14px; margin-bottom:12px; }
+  h2 { margin:0 0 8px; font-size:18px; } p { line-height:1.4; } .sec { color:var(--sec); font-size:14px; }
+  label { display:block; font-size:14px; margin:12px 0 4px; }
+  input, textarea { width:100%; padding:12px; border:1px solid var(--linha); border-radius:8px; font-size:16px; background:var(--cartao); color:var(--texto); font-family:inherit; }
+  .bt { display:block; width:100%; padding:14px; border-radius:10px; font-size:16px; border:0; background:var(--verde); color:#fff; margin-top:14px; text-align:center; text-decoration:none; cursor:pointer; }
+  .bt.az { background:#0E4D8A; } .bt.cl { background:none; border:1px solid var(--linha); color:var(--texto); } .bt:disabled { opacity:.6; }
+  .erro { color:var(--erro); font-size:15px; min-height:18px; margin:10px 0 0; }
+  .it { display:flex; gap:12px; } .it img, .it .sf { width:92px; height:92px; border-radius:8px; object-fit:cover; background:var(--linha); flex:none; }
+  .tit { font-weight:bold; font-size:16px; } .etq { display:inline-block; font-size:12px; font-weight:bold; padding:3px 8px; border-radius:20px; margin:5px 0; background:#DDF1E2; color:#1F7A3A; }
+  .etq.a { background:#FFF1CF; color:#7A5410; } .etq.v { background:#E3E7EB; color:#4A545E; }
+  .ops { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; } .ops button { padding:11px 6px; border-radius:8px; border:1px solid var(--linha); background:none; color:var(--texto); font-size:14px; cursor:pointer; }
+  .av { background:#FFF8E6; color:#5A4632; border-radius:8px; padding:9px 11px; font-size:14px; margin-top:10px; }
+  .fts { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .fts img { width:70px; height:70px; object-fit:cover; border-radius:8px; }
+</style>
+</head>
+<body>
+<div class="topo"><h1>Meus anúncios</h1><button id="sair" style="display:none">Sair</button></div>
+<div class="box" id="m"></div>
+<script>
+// Área do anunciante. O servidor só entrega os anúncios da própria pessoa.
+const API = 'https://ghpixgbohihgeprlvzcy.supabase.co/functions/v1/site', BASE = 'https://ghpixgbohihgeprlvzcy.supabase.co', PUB = 'sb_publishable_GHDkvGJSpExuLwV3vtiLpA_6wOc6z2m';
+const WA = 'https://wa.me/5517981991295?text=' + encodeURIComponent('Olá Vitor! Quero meu link para acessar meus anúncios na Vitrine.');
+const m = document.getElementById('m'), $ = i => document.getElementById(i);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const brl = v => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 });
+const fone = t => { const d = String(t || '').replace(/\D/g, '').slice(0, 11); return d.length > 6 ? '(' + d.slice(0,2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4) : d; };
+const S = { ler() { try { return JSON.parse(localStorage.getItem('anunciante') || 'null'); } catch (e) { return S.v || null; } }, gravar(v) { S.v = v; try { v ? localStorage.setItem('anunciante', JSON.stringify(v)) : localStorage.removeItem('anunciante'); } catch (e) {} } };
+let token = new URLSearchParams(location.search).get('c');
+if (token) history.replaceState(null, '', 'conta.html');   // o link não fica no histórico
+let conta = null;
+
+async function chamar(d) {
+  const h = { 'Content-Type': 'text/plain;charset=utf-8' };
+  let s = S.ler();
+  if (s && !['entrar', 'criarSenha', 'esqueci'].includes(d.acao)) {
+    if (s.expires_at * 1000 < Date.now() + 60000) {
+      const r = await fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ apikey: PUB, 'Content-Type':'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if (r.ok) { s = await r.json(); S.gravar({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at }); }
+      else if (r.status < 500) { S.gravar(null); telaEntrar(); throw 0; }
+    }
+    h.Authorization = 'Bearer ' + s.access_token;
+  }
+  const j = await (await fetch(API, { method:'POST', headers: h, body: JSON.stringify(d) })).json();
+  if (j.sair) { S.gravar(null); telaEntrar(); throw 0; }
+  return j;
+}
+function enviar(form, fn) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const b = form.querySelector('.bt'), er = form.querySelector('.erro'), t = b.textContent;
+    b.disabled = true; b.textContent = 'Aguarde…'; er.textContent = '';
+    try { const x = await fn(); if (x) er.textContent = x; } catch (err) { if (err !== 0) er.textContent = 'Sem conexão agora. Tente de novo.'; }
+    b.disabled = false; b.textContent = t;
+  });
+}
+function telaSenha() {
+  m.innerHTML = '<form class="cartao"><h2>Crie sua senha</h2><p class="sec">Depois é só entrar com seu telefone e esta senha.</p><label>Nova senha (8 letras ou números, no mínimo)</label><input id="s1" type="password" autocomplete="new-password" minlength="8" required><label>Repita a senha</label><input id="s2" type="password" autocomplete="new-password" required><p class="erro"></p><button class="bt">Salvar e entrar</button></form>';
+  enviar(m.querySelector('form'), async () => {
+    if ($('s1').value !== $('s2').value) return 'As duas senhas estão diferentes.';
+    const r = await chamar({ acao:'criarSenha', token, senha: $('s1').value });
+    if (r.vencido) { token = null; telaEntrar(r.erro); return; }
+    if (!r.ok) return r.erro;
+    token = null; S.gravar(r.sessao); await abrir();
+  });
+}
+function telaEntrar(aviso) {
+  $('sair').style.display = 'none';
+  m.innerHTML = (aviso ? '<div class="av" style="margin-bottom:12px">' + esc(aviso) + '</div>' : '') + '<form class="cartao"><h2>Entrar</h2><label>Seu WhatsApp (com DDD)</label><input id="tel" type="tel" inputmode="tel" autocomplete="username" placeholder="(17) 99999-9999" required><label>Senha</label><input id="sen" type="password" autocomplete="current-password" required><p class="erro"></p><button class="bt">Entrar</button><button type="button" class="bt cl" id="esq">Primeiro acesso ou esqueci a senha</button></form><p class="sec" style="text-align:center">Ainda não anunciou? <a href="/anunciar.html">Anuncie aqui</a></p>';
+  $('tel').addEventListener('input', e => e.target.value = fone(e.target.value));
+  enviar(m.querySelector('form'), async () => { const r = await chamar({ acao:'entrar', tel: $('tel').value, senha: $('sen').value }); if (!r.ok) return r.erro; S.gravar(r.sessao); await abrir(); });
+  $('esq').onclick = () => {
+    m.innerHTML = '<form class="cartao"><h2>Receber um link</h2><p class="sec">Se você cadastrou e-mail, mandamos o link para criar a senha.</p><label>Seu WhatsApp (com DDD)</label><input id="tel" type="tel" inputmode="tel" required><p class="erro"></p><button class="bt">Receber por e-mail</button><a class="bt cl" target="_blank" rel="noopener" href="' + WA + '">Não tenho e-mail: pedir ao Vitor</a></form>';
+    $('tel').addEventListener('input', e => e.target.value = fone(e.target.value));
+    enviar(m.querySelector('form'), async () => { const r = await chamar({ acao:'esqueci', tel: $('tel').value }); if (!r.ok) return r.erro; telaEntrar('Se este número tiver e-mail cadastrado, o link chega em alguns minutos. Se não chegar, peça ao Vitor pelo WhatsApp.'); });
+  };
+}
+const nomeIt = i => (i.marca && !i.desc.toLowerCase().includes(i.marca.toLowerCase()) ? i.marca + ' ' : '') + i.desc;
+async function abrir(msg) {
+  conta = await chamar({ acao:'minhaConta' });
+  if (!conta.ok) { m.innerHTML = '<div class="cartao">' + esc(conta.erro) + '</div>'; return; }
+  $('sair').style.display = '';
+  const v = conta.itens.filter(i => i.sit !== 'Vendido'), vend = conta.itens.filter(i => i.sit === 'Vendido');
+  m.innerHTML = '<p>Olá, <b>' + esc((conta.nome || '').split(' ')[0]) + '</b>!</p>' + (msg ? '<div class="av" style="margin-bottom:12px">' + esc(msg) + '</div>' : '') +
+    (v.length ? '' : '<div class="cartao">Você não tem anúncio ativo no momento.</div>') + v.map(cartao).join('') +
+    '<a class="bt" href="/anunciar.html" id="novo">+ Anunciar outro equipamento</a>' +
+    (vend.length ? '<h2 style="margin:22px 0 8px">Vendidos</h2>' + vend.map(cartao).join('') : '');
+  $('novo').onclick = () => { try { localStorage.setItem('anunciar_vendedor', JSON.stringify({ nome: conta.nome, tel: conta.tel, cidade: conta.cidade || '' })); } catch (e) {} };
+}
+function cartao(i) {
+  const p = i.pedido, av = [];
+  if (p && p.tipo === 'vendido') av.push('Você avisou que vendeu. O Vitor vai tirar da Vitrine.');
+  if (p && p.tipo === 'preco') av.push('Novo preço enviado: ' + brl(p.valor) + '. O Vitor vai ajustar.');
+  if (i.edicao) av.push('Suas alterações estão esperando aprovação.');
+  return '<div class="cartao"><div class="it">' + (i.fotos[0] ? '<img src="' + esc(i.fotos[0]) + '" alt="">' : '<div class="sf"></div>') + '<div><div class="tit">' + esc(nomeIt(i)) + '</div><span class="etq ' + (i.sit === 'Em análise' ? 'a' : i.sit === 'Vendido' ? 'v' : '') + '">' + i.sit + '</span><div class="sec">Nº ' + i.n + (i.ano ? ' · ' + esc(i.ano) : '') + (i.valor ? '<br>Seu valor: <b>' + brl(i.valor) + '</b>' : '') + '</div></div></div>' +
+    av.map(a => '<div class="av">' + esc(a) + '</div>').join('') +
+    (i.sit === 'Na Vitrine' ? '<div class="ops"><button data-a="ok" data-n="' + i.n + '">✅ Continua à venda</button><button data-a="vendido" data-n="' + i.n + '">🤝 Já vendi</button><button data-a="preco" data-n="' + i.n + '">💲 Mudar meu preço</button><button data-a="editar" data-n="' + i.n + '">✏️ Fotos e dados</button></div>' : i.sit === 'Em análise' ? '<div class="ops" style="grid-template-columns:1fr"><button data-a="editar" data-n="' + i.n + '">✏️ Fotos e dados</button></div>' : '') + '</div>';
+}
+async function responder(n, acao, valor) { const r = await chamar({ acao:'responder', itens:[{ n, acao, valor }] }); await abrir(r.ok ? 'Recebido, obrigado!' : r.erro); scrollTo(0, 0); }
+m.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const n = +b.dataset.n, i = conta.itens.find(x => x.n === n), a = b.dataset.a;
+  if (a === 'preco') return telaPreco(i); if (a === 'editar') return telaEditar(i);
+  if (a === 'vendido' && b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'Toque de novo para confirmar'; return; }
+  b.disabled = true; try { await responder(n, a); } catch (x) { b.disabled = false; }
+});
+function telaPreco(i) {
+  m.innerHTML = '<form class="cartao"><h2>' + esc(nomeIt(i)) + '</h2><label>Seu novo valor (R$)</label><input id="v" inputmode="numeric" required><p class="sec">O Vitor recebe o aviso e ajusta o preço na Vitrine.</p><p class="erro"></p><button class="bt">Enviar</button><button type="button" class="bt cl" onclick="abrir()">Voltar</button></form>';
+  $('v').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('pt-BR') : ''; });
+  enviar(m.querySelector('form'), async () => { const v = +$('v').value.replace(/\D/g, ''); if (!v) return 'Digite o valor.'; await responder(i.n, 'preco', v); });
+}
+function telaEditar(i) {
+  const fotos = [];
+  const c = (k, r, v) => '<label>' + r + '</label><input id="c_' + k + '" value="' + esc(v) + '">';
+  m.innerHTML = '<form class="cartao"><h2>' + esc(nomeIt(i)) + '</h2>' + c('descricao', 'Descrição', i.desc) + c('ano', 'Ano', i.ano) + c('horimetro', 'Horímetro / KM', i.hor) + c('estado', 'Estado de conservação', i.estado) + c('regiao', 'Cidade / região', i.regiao) + '<label>Recado para o Vitor</label><textarea id="c_recado"></textarea><label>Fotos novas (até 6)</label><input type="file" id="fs" accept="image/*" multiple><div class="fts" id="fts"></div><p class="sec">As mudanças aparecem na Vitrine depois da aprovação.</p><p class="erro"></p><button class="bt">Enviar para aprovação</button><button type="button" class="bt cl" onclick="abrir()">Voltar</button></form>';
+  $('fs').addEventListener('change', async e => {
+    for (const f of [...e.target.files].slice(0, 6 - fotos.length)) try {
+      const im = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = im.width * k; cv.height = im.height * k; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const u = cv.toDataURL('image/jpeg', .82); fotos.push({ b64: u.split(',')[1] }); $('fts').insertAdjacentHTML('beforeend', '<img alt="" src="' + u + '">');
+    } catch (x) { m.querySelector('.erro').textContent = 'Não consegui ler uma das fotos.'; }
+    e.target.value = '';
+  });
+  enviar(m.querySelector('form'), async () => {
+    const campos = {}, de = { descricao:i.desc, ano:i.ano, horimetro:i.hor, estado:i.estado, regiao:i.regiao, recado:'' };
+    for (const k in de) { const v = $('c_' + k).value.trim(); if (v && v !== String(de[k])) campos[k] = v; }
+    if (!Object.keys(campos).length && !fotos.length) return 'Você ainda não mudou nada.';
+    const r = await chamar({ acao:'editar', n:i.n, campos, fotos }); if (!r.ok) return r.erro; await abrir('Enviado! O Vitor confere e publica.'); scrollTo(0, 0);
+  });
+}
+$('sair').onclick = () => { S.gravar(null); telaEntrar(); };
+if (token) telaSenha(); else if (S.ler()) abrir().catch(e => { if (e !== 0) m.innerHTML = '<div class="cartao">Sem conexão agora. Atualize a página em instantes.</div>'; }); else telaEntrar();
+</script>
+</body>
+</html>
