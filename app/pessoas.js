@@ -1,8 +1,8 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=6';
-import { tela, ir, recarregar } from './app.js?v=6';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=6';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=6';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=7';
+import { tela, ir, recarregar } from './app.js?v=7';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=7';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=7';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -79,7 +79,7 @@ export async function telaPessoa(id, negSel) {
     if (STATUS_ABERTOS.includes(n.status) && n.proximo_contato) evs.push({ d: n.proximo_contato, c: 'a', r: 'Próximo contato', x: n.status === 'Adiou' ? 'Adiou – retomar' : 'Retornar' });
     if (n.status === 'Perdido') evs.push({ d: null, c: 'r', r: 'Perdida', x: n.motivo_perda || 'Sem motivo anotado' });
     vendas.filter(v => v.negociacao_id === n.id).forEach(v => evs.push({ d: v.data, c: 'g', r: 'Negócio fechado', x: `${v.descricao} · ${v.destino === 'vitor_vip' ? 'Vitor Vip' + (v.comissao_recebida ? ' · comissão ' + rs(v.comissao_recebida) : '') : 'Armazém · ' + rs(v.valor)}`, link: `#/venda/${v.id}` }));
-    eventos.filter(e => e.negociacao_id === n.id).forEach(e => evs.push({ d: e.data, c: e.tipo === 'encaixe' ? 'g' : '', r: e.tipo === 'contato' || e.tipo === 'nota' ? 'Anotação' : e.tipo === 'marketplace' ? 'Facebook Marketplace' : e.tipo, x: e.texto }));
+    eventos.filter(e => e.negociacao_id === n.id).forEach(e => evs.push({ d: e.data, c: e.tipo === 'encaixe' ? 'g' : '', r: e.tipo === 'contato' || e.tipo === 'nota' ? 'Anotação' : e.tipo === 'marketplace' ? 'Facebook Marketplace' : e.tipo === 'aviso_preco' ? 'Aviso de preço' : e.tipo, x: e.texto }));
     evs.sort((a, b) => (b.d || '9999') < (a.d || '9999') ? -1 : 1);
     const abertura = { d: n.data, c: '', r: `Negociação Nº ${n.numero} aberta`, x: [n.descricao, n.marca, n.condicao, n.valor_estimado ? 'valor ' + rs0(n.valor_estimado) : '', n.origem ? 'origem ' + n.origem : '', n.como_conheceu].filter(Boolean).join(' · ') + (n.observacoes ? '\n' + n.observacoes : '') };
     evs.push(abertura);
@@ -140,12 +140,14 @@ export async function telaPessoa(id, negSel) {
 export function anotar(n) {
   const campos = [
     { k: 'texto', r: 'O que aconteceu', t: 'area' },
+    { k: 'proposta', r: 'Quanto o cliente ofereceu (se ofereceu)', t: 'money' },
     { k: 'proximo_contato', r: 'Próximo contato', t: 'date', meia: true },
     { k: 'status', r: 'Situação', t: 'select', op: ['Pesquisando', 'Sem resposta', 'Adiou'], meia: true },
   ];
-  formulario(`Anotar · Nº ${n.numero}`, campos, { proximo_contato: n.proximo_contato, status: STATUS_ABERTOS.includes(n.status) ? n.status : 'Pesquisando' }, async v => {
+  formulario(`Anotar · Nº ${n.numero}`, campos, { proposta: n.proposta, proximo_contato: n.proximo_contato, status: STATUS_ABERTOS.includes(n.status) ? n.status : 'Pesquisando' }, async v => {
+    if (v.proposta && +v.proposta !== +n.proposta) v.texto = [v.texto, 'Ofereceu ' + rs0(v.proposta)].filter(Boolean).join(' – ');
     if (v.texto) await q(db.from('eventos').insert({ negociacao_id: n.id, pessoa_id: n.pessoa_id, tipo: 'nota', texto: v.texto, autor: 'Vitor' }));
-    await q(db.from('negociacoes').update({ proximo_contato: v.proximo_contato, status: v.status }).eq('id', n.id));
+    await q(db.from('negociacoes').update({ proposta: v.proposta, proximo_contato: v.proximo_contato, status: v.status }).eq('id', n.id));
     toast('Anotado'); recarregar();
   });
 }

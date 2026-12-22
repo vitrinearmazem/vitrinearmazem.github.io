@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=6';
-import { recarregar, ir } from './app.js?v=6';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=7';
+import { recarregar, ir } from './app.js?v=7';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -14,6 +14,7 @@ export async function formNegociacao(n) {
     { k: 'condicao', r: 'Condição', t: 'select', op: ['', 'Novo', 'Usado', 'Tanto faz'], meia: true },
     { k: 'marca', r: 'Marca', meia: true },
     { k: 'valor_estimado', r: 'Valor estimado', t: 'money', meia: true },
+    { k: 'proposta', r: 'Quanto o cliente ofereceu', t: 'money' },
     { k: 'origem', r: 'Origem', t: 'select', op: ['Direto', 'Parceiro'], meia: true },
     { k: 'parceiro_id', r: 'Parceiro', t: 'select', op: [['', '—'], ...parceiros.map(p => [p.id, p.nome])], meia: true },
     { k: 'anuncio_num', r: 'Nº do anúncio (se for de um)', t: 'num', meia: true },
