@@ -1,9 +1,9 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { gerarCotacao } from './docs.js?v=16';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=16';
-import { tela, ir, recarregar } from './app.js?v=16';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=16';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=16';
+import { gerarCotacao } from './docs.js?v=17';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=17';
+import { tela, ir, recarregar } from './app.js?v=17';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=17';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=17';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 

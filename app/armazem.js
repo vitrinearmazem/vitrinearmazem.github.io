@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=16';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=16';
-import { tela, recarregar, ir } from './app.js?v=16';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=16';
+import { gerarPedido, gerarOrdem } from './docs.js?v=17';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=17';
+import { tela, recarregar, ir } from './app.js?v=17';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=17';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
