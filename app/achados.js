@@ -1,6 +1,6 @@
 // Aba Agentes: o que as rotinas do Claude acharam (máquinas para demandas, garimpo, compradores) e fizeram.
-import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=23';
-import { recarregar, ir, tela } from './app.js?v=23';
+import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=24';
+import { recarregar, ir, tela } from './app.js?v=24';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 const linhaInfo = a => [a.ano, a.horas && /\d/.test(a.horas) ? a.horas + (/h/i.test(a.horas) ? '' : ' h') : '', a.cidade].filter(Boolean).map(esc).join(' · ');

@@ -1,15 +1,16 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, MES_CURTO, nomeMes } from './lib.js?v=23';
-import { tela, recarregar } from './app.js?v=23';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=23';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=24';
+import { tela, recarregar } from './app.js?v=24';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=24';
 
-const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões']];
+const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões'], ['tv', 'TV']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
 export const resultadoVip = v => v.comissao_recebida != null ? (+v.comissao_recebida - (+v.comissao_parceiro || 0)) : ((+v.valor || 0) - (+v.custo || 0) - (+v.frete || 0) - (+v.outras_despesas || 0) - (+v.comissao_parceiro || 0));
 
 export async function telaVitrine(aba) {
   if (aba === 'ofertantes') return ofertantes();
   if (aba === 'comissoes') return comissoes();
+  if (aba === 'tv') return tvLoja();
   return anuncios();
 }
 
@@ -132,4 +133,43 @@ async function comissoes() {
       <div class="sec">Por mês</div><div class="card barras">${meses.slice(0, 8).map(m => { const t = porMes[m].reduce((s, v) => s + resultadoVip(v), 0); return `<div style="margin-bottom:8px"><div class="row"><span class="f">${MES_CURTO[+m.slice(5) - 1]}/${m.slice(2, 4)}</span><b class="mono">${rs0(t)}</b></div><div class="b"><i style="width:${Math.max(2, t / max * 100)}%"></i></div></div>`; }).join('')}</div>
       <div class="sec">Negócios</div>${vendas.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></div>`).join('')}`,
   });
+}
+
+// ---------- TV da loja: o que passa na tela (tv.html lê daqui)
+async function tvLoja() {
+  const lista = await q(db.from('tv_videos').select('*').order('ordem').order('criado_em'));
+  const main = tela({
+    titulo: 'Vitrine Armazém', sub: 'Vídeos da TV da loja', aba: 'vitrine', topoExtra: seg('tv'),
+    corpo: `<div class="bts" style="margin-top:0"><label class="bt bt-p" style="cursor:pointer;text-align:center">+ Vídeo<input type="file" accept="video/*" hidden data-video></label><a class="bt bt-o" href="/tv.html" target="_blank" rel="noopener">Abrir a TV</a></div>`
+      + (lista.length ? lista.map((v, i) => `<div class="card" style="${v.ativo ? '' : 'opacity:.55'}"><div class="row"><div class="f"><div class="t">${i + 1}. ${esc(v.titulo)}</div>${v.ativo ? '' : '<div class="s">Fora da TV</div>'}</div><button class="bt bt-s bt-mini" data-agora="${v.id}">Passar agora</button><button class="bt bt-o bt-mini" data-mais="${v.id}" aria-label="Mais opções">⋯</button></div></div>`).join('') : '<div class="vazio">Nenhum vídeo. A TV mostra as máquinas da vitrine.</div>')
+      + '<div class="s" style="margin:8px 4px">Eles passam nessa ordem, sem som. “Passar agora” troca o vídeo da TV em até 15 segundos.</div>',
+  });
+  const avisarTv = video_id => q(db.from('tv_comando').update({ video_id, em: new Date().toISOString() }).eq('id', 1));
+  const muda = async (x, id, msg) => { await q(db.from('tv_videos').update(x).eq('id', id)); await avisarTv(null); toast(msg); recarregar(); };
+  main.querySelector('[data-video]').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 50 * 1024 * 1024) return toast('Esse vídeo passa de 50 MB. Mande uma versão menor (a do WhatsApp serve).');
+    formulario('Novo vídeo da TV', [{ k: 'titulo', r: 'Nome do vídeo' }], { titulo: f.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ') }, async x => {
+      toast('Enviando o vídeo…');
+      const nome = `${Date.now()}.${(f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      const { error } = await db.storage.from('tv').upload(nome, f, { contentType: f.type || 'video/mp4', cacheControl: '31536000' });
+      if (error) { toast('Não consegui enviar esse vídeo'); throw error; }
+      await q(db.from('tv_videos').insert({ titulo: x.titulo || 'Vídeo', url: db.storage.from('tv').getPublicUrl(nome).data.publicUrl, ordem: Math.max(0, ...lista.map(v => v.ordem)) + 1 }));
+      await avisarTv(null); toast('Vídeo na TV'); recarregar();
+    });
+  };
+  main.onclick = async e => {
+    const a = e.target.closest('[data-agora]'), m = e.target.closest('[data-mais]');
+    if (a) { await avisarTv(a.dataset.agora); return toast('A TV troca em até 15 segundos'); }
+    if (!m) return;
+    const i = lista.findIndex(v => v.id === m.dataset.mais), v = lista[i];
+    const trocar = async o => { await q(db.from('tv_videos').update({ ordem: o.ordem }).eq('id', v.id)); await muda({ ordem: v.ordem }, o.id, 'Ordem trocada'); };
+    menu(v.titulo, [
+      ...(i ? [{ t: 'Subir', f: () => trocar(lista[i - 1]) }] : []), ...(i < lista.length - 1 ? [{ t: 'Descer', f: () => trocar(lista[i + 1]) }] : []),
+      { t: v.ativo ? 'Tirar da TV' : 'Voltar para a TV', s: v.ativo ? 'Fica guardado aqui' : '', f: () => muda({ ativo: !v.ativo }, v.id, v.ativo ? 'Fora da TV' : 'De volta na TV') },
+      { t: 'Mudar o nome', f: () => formulario('Nome do vídeo', [{ k: 'titulo', r: 'Nome' }], v, async x => { await q(db.from('tv_videos').update(x).eq('id', v.id)); recarregar(); }) },
+      { t: 'Ver o vídeo', f: () => window.open(v.url, '_blank') },
+      { t: 'Excluir', f: async () => { if (!(await confirmar('Excluir vídeo', `Apagar "${v.titulo}"? Não dá para desfazer.`, 'Excluir'))) return; await q(db.from('tv_videos').delete().eq('id', v.id)); const n = v.url.split('/object/public/tv/')[1]; if (n) await db.storage.from('tv').remove([n]); await avisarTv(null); toast('Excluído'); recarregar(); } },
+    ]);
+  };
 }
