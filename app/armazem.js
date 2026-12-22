@@ -31,9 +31,9 @@ async function produtos() {
     return `<div class="chips" style="margin-bottom:8px"><button class="chip ${!marcaSel ? 'on' : ''}" data-marca="">Todas</button>${marcas.map(m => `<button class="chip ${m === marcaSel ? 'on' : ''}" data-marca="${esc(m)}">${esc(m)}</button>`).join('')}</div>`
       + (f.length ? f.map(p => {
         const e = E[p.id] || {};
-        return `<a class="card" href="#/produto/${p.id}"><div class="row"><div class="f"><div class="row" style="gap:8px"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div>
+        return `<div class="card" data-href="#/produto/${p.id}"><div class="row"><div class="f"><div class="row" style="gap:8px"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div>
           <div class="s" style="margin-top:4px">${esc(p.marca)} · ${e.estoque > 0 ? `<b style="color:var(--verde)">estoque ${+e.estoque}</b>` : 'sem estoque'}${e.n_vendas ? ` · ${e.n_vendas} venda${e.n_vendas > 1 ? 's' : ''}` : ''}${e.ultimo_custo ? ` · últ. custo ${rs0(e.ultimo_custo)}` : ''}</div></div>
-          <div>${interessados[p.id] ? tag(interessados[p.id] + ' interessado' + (interessados[p.id] > 1 ? 's' : ''), 't-g') : ''}${p.na_vitrine ? tag('Na vitrine', 't-b') : ''}</div></div></a>`;
+          <div>${interessados[p.id] ? tag(interessados[p.id] + ' interessado' + (interessados[p.id] > 1 ? 's' : ''), 't-g') : ''}${p.na_vitrine ? tag('Na vitrine', 't-b') : ''}</div></div></div>`;
       }).join('') : '<div class="vazio">Nenhum produto.</div>');
   };
   const main = tela({ titulo: 'Armazém do Agro', aba: 'armazem', busca: 'Código, nome ou marca', topoExtra: seg('produtos'), fab: () => formProduto({ marca: marcaSel || '' }), corpo: corpo() });
@@ -63,7 +63,7 @@ export async function telaProduto(id) {
     titulo: p.nome, voltar: 'Produtos', aba: 'armazem', sub: `<span class="cod">${esc(p.codigo)}</span> ${esc(p.marca)}`,
     corpo: `<div class="card"><div class="row"><div class="f"><div class="s">Em estoque</div><div class="num">${+(est?.estoque || 0)}</div></div><div class="f"><div class="s">Vendas</div><div class="num">${est?.n_vendas || 0}</div></div><div class="f"><div class="s">Interessados</div><div class="num">${interessados.length}</div></div></div></div>
       <div class="bts"><button class="bt bt-p" data-a="compra">Pedido de compra</button><button class="bt bt-g" data-a="vender">Vender</button><button class="bt bt-o" data-a="editar">Editar</button></div>
-      ${interessados.length ? `<div class="sec">Interessados <b>${interessados.length}</b></div>${interessados.map(n => `<a class="card" href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="t">${esc(n.pessoas?.nome || '')}</div><div class="s">Nº ${n.numero} · ${esc(n.descricao)} ${tag(n.status)}</div></a>`).join('')}` : ''}
+      ${interessados.length ? `<div class="sec">Interessados <b>${interessados.length}</b></div>${interessados.map(n => `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="t">${esc(n.pessoas?.nome || '')}</div><div class="s">Nº ${n.numero} · ${esc(n.descricao)} ${tag(n.status)}</div></div>`).join('')}` : ''}
       <div class="sec">Histórico</div>${hist.length ? `<div class="card" style="padding:14px 14px 4px"><div class="tl">${hist.map(e => `<div class="ev ${e.c}"><div class="d">${dCurta(e.d)} · ${esc(e.r)}</div><div class="x"><a href="${e.l}">${esc(e.x)}</a></div></div>`).join('')}</div></div>` : '<div class="vazio">Sem compras nem vendas ainda.</div>'}
       <div class="sec">Cadastro</div><div class="card">${kv.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>`,
   });
@@ -81,7 +81,7 @@ async function usados() {
   tela({
     titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('usados'), fab: () => formAnuncio({ dono: 'armazem', condicao: 'Usado' }),
     corpo: `<div class="s" style="margin:4px 4px 10px;color:var(--tx2);font-size:13px">Usados do próprio Armazém (troca ou compra para revender). Cada máquina é única.</div>`
-      + (lista.length ? lista.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao, a.ano].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></a>`).join('') : '<div class="vazio">Nenhum usado próprio.</div>'),
+      + (lista.length ? lista.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao, a.ano].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></div>`).join('') : '<div class="vazio">Nenhum usado próprio.</div>'),
   });
 }
 
@@ -90,8 +90,8 @@ async function vendas() {
   const lista = await q(db.from('vendas').select('id,numero,data,descricao,valor,custo,recebimento,status_entrega,nf_numero,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').order('data', { ascending: false }));
   tela({
     titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('vendas'), fab: () => formVenda({ destino: 'armazem' }),
-    corpo: lista.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${v.numero ? v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')}</div><div class="s">${esc(v.descricao)} · ${dBR(v.data)}</div>
-      ${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entregar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}${!v.nf_numero ? tag('Sem NF', 't-c') : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></a>`).join(''),
+    corpo: lista.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${v.numero ? v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')}</div><div class="s">${esc(v.descricao)} · ${dBR(v.data)}</div>
+      ${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entregar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}${!v.nf_numero ? tag('Sem NF', 't-c') : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></div>`).join(''),
   });
 }
 
@@ -160,7 +160,7 @@ async function compras() {
   const corpo = () => {
     const f = lista.filter(c => statusCompra === 'todas' || (statusCompra === 'abertas' ? c.status !== 'Recebida' : c.status === statusCompra));
     return `<div class="chips" style="margin-bottom:8px">${[['abertas', 'Em aberto'], ['A pedir', 'A pedir'], ['Aguardando entrega', 'Aguardando'], ['Recebida', 'Recebidas'], ['todas', 'Todas']].map(([k, r]) => `<button class="chip ${k === statusCompra ? 'on' : ''}" data-st="${k}">${r}</button>`).join('')}</div>`
-      + (f.length ? f.map(c => `<a class="card" href="#/compra/${c.id}"><div class="row"><div class="f"><div class="t">${esc(c.fornecedores?.nome || '—')} · ${esc(c.descricao || '')}</div><div class="s">${dBR(c.data)} · ${c.destino === 'Venda' ? 'para venda ' + (c.vendas?.numero || '') : 'estoque'}${c.nf ? ' · NF ' + esc(c.nf) : ''}</div>${tag(c.status)}</div><div class="t mono">${rs0(c.valor)}</div></div></a>`).join('') : '<div class="vazio">Nenhuma compra aqui.</div>');
+      + (f.length ? f.map(c => `<div class="card" data-href="#/compra/${c.id}"><div class="row"><div class="f"><div class="t">${esc(c.fornecedores?.nome || '—')} · ${esc(c.descricao || '')}</div><div class="s">${dBR(c.data)} · ${c.destino === 'Venda' ? 'para venda ' + (c.vendas?.numero || '') : 'estoque'}${c.nf ? ' · NF ' + esc(c.nf) : ''}</div>${tag(c.status)}</div><div class="t mono">${rs0(c.valor)}</div></div></div>`).join('') : '<div class="vazio">Nenhuma compra aqui.</div>');
   };
   const main = tela({ titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('compras'), fab: () => formCompra({}), corpo: corpo() });
   main.onclick = e => { const b = e.target.closest('[data-st]'); if (b) { statusCompra = b.dataset.st; main.innerHTML = corpo(); } };
@@ -179,7 +179,7 @@ export async function telaCompra(id) {
     corpo: `<div class="card"><div class="row"><div class="f"><div class="s">Valor</div><div class="num">${rs0(c.valor)}</div></div>${c.frete ? `<div class="f"><div class="s">Frete</div><div class="num" style="color:var(--tx2)">${rs0(c.frete)}</div></div>` : ''}</div></div>
       ${prox ? `<div class="bts"><button class="bt bt-p" data-a="avancar">${prox[0]}</button></div>` : ''}
       <div class="sec">Itens</div>${itens.map(i => `<div class="card">${i.produtos ? `<a href="#/produto/${i.produtos.id}"><span class="cod">${esc(i.produtos.codigo)}</span></a> ` : i.anuncios ? `<span class="cod">Nº ${i.anuncios.numero}</span> ` : ''}<span class="t">${esc(i.descricao || i.produtos?.nome)}</span><div class="s">${+i.quantidade} × ${rs(i.valor_unit)}${i.vai_vitrine ? ' · vai para a vitrine' : ''}</div></div>`).join('')}
-      ${c.vendas ? `<a class="card" href="#/venda/${c.vendas.id}"><div class="s" style="margin:0">Para a venda</div><div class="t">${c.vendas.numero ? c.vendas.numero + ' · ' : ''}${esc(c.vendas.descricao)}</div></a>` : ''}
+      ${c.vendas ? `<div class="card" data-href="#/venda/${c.vendas.id}"><div class="s" style="margin:0">Para a venda</div><div class="t">${c.vendas.numero ? c.vendas.numero + ' · ' : ''}${esc(c.vendas.descricao)}</div></div>` : ''}
       ${lancs.length ? `<div class="sec">Pagamentos</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.parcela ? 'Parcela ' + l.parcela : l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono saida">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
       <div class="sec">Detalhes</div><div class="card">${[['NF do fornecedor', c.nf], ['Faturamento', c.faturamento ? dBR(c.faturamento) : ''], ['Pedido do fornecedor', c.pedido_fornecedor], ['Condição', c.condicao], ['Forma', c.forma], ['Transportadora', c.transportadora]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('') || '<div class="s">—</div>'}</div>
       <div class="bts"><button class="bt bt-o" data-a="editar">Editar</button></div>`,

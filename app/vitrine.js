@@ -22,7 +22,7 @@ async function anuncios() {
     const fn = FIL.find(f => f[0] === filtroAn)[2];
     const f = lista.filter(a => fn(a) && (!s || `${a.numero} ${a.marca} ${a.descricao} ${a.pessoas?.nome}`.toLowerCase().includes(s)));
     return `<div class="chips" style="margin-bottom:8px">${FIL.map(([k, r, fx]) => `<button class="chip ${k === filtroAn ? 'on' : ''}" data-f="${k}">${r} ${lista.filter(fx).length}</button>`).join('')}</div>`
-      + (f.length ? f.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row">${fotoUrl(a.fotos?.[0]) ? `<img class="foto" src="${esc(a.fotos[0])}" width="52" height="52" alt="">` : '<div class="foto" style="width:52px;height:52px"></div>'}<div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}${a.ano && a.ano !== '0' ? ' · ' + esc(a.ano) : ''}</div><div class="s">Nº ${a.numero} · ${rs0(a.valor)} · ${esc(a.pessoas?.nome || (a.dono === 'particular' ? 'Particular' : ''))}</div></div>${tag(a.status)}</div></a>`).join('') : '<div class="vazio">Nenhum anúncio aqui.</div>');
+      + (f.length ? f.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row">${fotoUrl(a.fotos?.[0]) ? `<img class="foto" src="${esc(a.fotos[0])}" width="52" height="52" alt="">` : '<div class="foto" style="width:52px;height:52px"></div>'}<div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}${a.ano && a.ano !== '0' ? ' · ' + esc(a.ano) : ''}</div><div class="s">Nº ${a.numero} · ${rs0(a.valor)} · ${esc(a.pessoas?.nome || (a.dono === 'particular' ? 'Particular' : ''))}</div></div>${tag(a.status)}</div></div>`).join('') : '<div class="vazio">Nenhum anúncio aqui.</div>');
   };
   const main = tela({ titulo: 'Vitrine Armazém', aba: 'vitrine', busca: 'Nº, marca, máquina ou ofertante', topoExtra: seg('anuncios'), fab: () => formAnuncio({ status: 'Disponível' }), corpo: corpo() });
   const inp = document.querySelector('[data-busca]');
@@ -50,7 +50,7 @@ export async function telaAnuncio(id) {
         ${[['Pede (dono)', priv?.valor_dono ? rs0(priv.valor_dono) : ''], ['Menor valor aceito', priv?.menor_valor ? rs0(priv.menor_valor) : ''], ['Custo', priv?.custo ? rs0(priv.custo) : ''], ['Obs.', priv?.observacoes]].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
       <div class="bts">${a.status === 'Disponível' ? '<button class="bt bt-s" data-a="confirmado">Confirmado hoje</button>' : ''}<button class="bt bt-g" data-a="interessado">+ Interessado</button><button class="bt bt-o" data-a="editar">Editar</button></div>
       ${a.status === 'Disponível' || a.status === 'Em análise' ? `<div class="bts"><button class="bt bt-o" data-a="vendemos">Vendemos</button><button class="bt bt-o" data-a="vendidodono">Vendido pelo dono</button><button class="bt bt-r" data-a="retirar">Retirar</button></div>` : ''}
-      <div class="sec">Interessados <b>${negs.length}</b></div>${negs.length ? negs.map(n => `<a class="card" href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="f"><div class="t">${esc(n.pessoas?.nome || '')}</div><div class="s">Nº ${n.numero} ${tag(n.status)}</div></div>${bolinhaWa(n.pessoas?.telefone)}</div></a>`).join('') : '<div class="vazio">Ninguém ainda.</div>'}
+      <div class="sec">Interessados <b>${negs.length}</b></div>${negs.length ? negs.map(n => `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="f"><div class="t">${esc(n.pessoas?.nome || '')}</div><div class="s">Nº ${n.numero} ${tag(n.status)}</div></div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`).join('') : '<div class="vazio">Ninguém ainda.</div>'}
       <div class="sec">Dados</div><div class="card">${kv.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
       ${a.descricao_site || a.observacoes ? `<div class="sec">Texto do anúncio</div><div class="card" style="white-space:pre-line">${esc(a.descricao_site || a.observacoes)}</div>` : ''}`,
   });
@@ -73,7 +73,7 @@ async function ofertantes() {
     titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('ofertantes'),
     corpo: lista.map(p => {
       const ar = (p.anuncios || []).filter(a => a.status === 'Disponível').length;
-      return `<a class="card" href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.cidade || '')} · ${(p.anuncios || []).length} anúncio${(p.anuncios || []).length === 1 ? '' : 's'}${ar ? `, ${ar} no ar` : ''}</div>${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}</div>${bolinhaWa(p.telefone)}</div></a>`;
+      return `<div class="card" data-href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.cidade || '')} · ${(p.anuncios || []).length} anúncio${(p.anuncios || []).length === 1 ? '' : 's'}${ar ? `, ${ar} no ar` : ''}</div>${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}</div>${bolinhaWa(p.telefone)}</div></div>`;
     }).join(''),
   });
 }
@@ -90,6 +90,6 @@ async function comissoes() {
     titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('comissoes'),
     corpo: `<div class="card destaque"><div class="s">Vitor Vip em ${nomeMes(+atual.slice(0, 4), +atual.slice(5) - 1).toLowerCase()}</div><div style="font-size:26px;font-weight:800">${rs0(totalAtual)}</div><div class="s">${(porMes[atual] || []).length} negócio${(porMes[atual] || []).length === 1 ? '' : 's'} fechado${(porMes[atual] || []).length === 1 ? '' : 's'}</div></div>
       <div class="sec">Por mês</div><div class="card barras">${meses.slice(0, 8).map(m => { const t = porMes[m].reduce((s, v) => s + resultadoVip(v), 0); return `<div style="margin-bottom:8px"><div class="row"><span class="f">${MES_CURTO[+m.slice(5) - 1]}/${m.slice(2, 4)}</span><b class="mono">${rs0(t)}</b></div><div class="b"><i style="width:${Math.max(2, t / max * 100)}%"></i></div></div>`; }).join('')}</div>
-      <div class="sec">Negócios</div>${vendas.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></a>`).join('')}`,
+      <div class="sec">Negócios</div>${vendas.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></div>`).join('')}`,
   });
 }

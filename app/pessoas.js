@@ -13,8 +13,8 @@ export async function telaPessoas(filtro = 'todos') {
   const lista = await q(qq);
   const linha = p => {
     const ab = (p.negociacoes || []).filter(n => STATUS_ABERTOS.includes(n.status)).length;
-    return `<a class="card" href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.telefone || 'sem telefone')}${p.cidade ? ' · ' + esc(p.cidade) : ''}</div>
-      ${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}${p.eh_ofertante ? tag('Ofertante', 't-a') : ''}${ab ? tag(ab + ' aberta' + (ab > 1 ? 's' : ''), 't-g') : ''}</div>${bolinhaWa(p.telefone)}</div></a>`;
+    return `<div class="card" data-href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.telefone || 'sem telefone')}${p.cidade ? ' · ' + esc(p.cidade) : ''}</div>
+      ${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}${p.eh_ofertante ? tag('Ofertante', 't-a') : ''}${ab ? tag(ab + ' aberta' + (ab > 1 ? 's' : ''), 't-g') : ''}</div>${bolinhaWa(p.telefone)}</div></div>`;
   };
   const corpo = (lst) => `<div class="chips" style="margin-bottom:8px">${FILTROS.map(([k, n]) => `<a class="chip ${k === filtro ? 'on' : ''}" href="#/pessoas/${k}">${n}</a>`).join('')}</div>` + (lst.length ? lst.map(linha).join('') : '<div class="vazio">Ninguém aqui.</div>');
   const main = tela({ titulo: 'Pessoas', sub: `${lista.length} cadastradas`, busca: 'Nome, telefone ou cidade', aba: 'pessoas', fab: () => formPessoa({}), corpo: corpo(lista) });
@@ -61,7 +61,7 @@ export async function telaPessoa(id, negSel) {
     return `<div class="chips" style="margin:4px 0 8px">${[['todas', 'Todas'], ['abertas', 'Abertas'], ['fechadas', 'Fechadas'], ['perdidas', 'Perdidas']].map(([k, r]) => `<button class="chip ${k === filtro ? 'on' : ''}" data-filtro="${k}">${r} ${cont[k]}</button>`).join('')}</div>
       <div class="negs">${lst.map(n => `<button class="nb ${n === sel ? 'on' : ''}" data-neg="${n.id}"><div class="t">${esc(n.descricao || '—')}</div><div class="s">Nº ${n.numero} · ${ladoDe(n)}</div>${tag(n.status)}</button>`).join('')}</div>
       ${sel && lst.includes(sel) ? `<div class="sec" style="margin-top:6px"><span>${esc(sel.descricao)}</span></div>
-        ${sel.anuncios ? `<a class="card" href="#/anuncio/${sel.anuncios.id}"><div class="s" style="margin:0">Anúncio Nº ${sel.anuncios.numero}</div><div class="t">${esc([sel.anuncios.marca, sel.anuncios.descricao].filter(Boolean).join(' '))} · ${rs0(sel.anuncios.valor)}</div></a>` : ''}
+        ${sel.anuncios ? `<div class="card" data-href="#/anuncio/${sel.anuncios.id}"><div class="s" style="margin:0">Anúncio Nº ${sel.anuncios.numero}</div><div class="t">${esc([sel.anuncios.marca, sel.anuncios.descricao].filter(Boolean).join(' '))} · ${rs0(sel.anuncios.valor)}</div></div>` : ''}
         ${timeline(sel)}
         <div class="bts"><button class="bt bt-p" data-acao="anotar">+ Anotar</button>${STATUS_ABERTOS.includes(sel.status) ? '<button class="bt bt-g" data-acao="fechar">Fechar negócio</button><button class="bt bt-o" data-acao="perdida">Perdida</button>' : '<button class="bt bt-o" data-acao="reabrir">Reabrir</button>'}<button class="bt bt-o" data-acao="editar">Editar</button></div>` : '<div class="vazio">Nenhuma nesse filtro.</div>'}`;
   };
@@ -73,8 +73,8 @@ export async function telaPessoa(id, negSel) {
 
   const corpo = () => `
     <div class="sec">Negociações</div>${blocoNegs()}
-    ${anuncios.length ? `<div class="sec">Anúncios na Vitrine <b>${anuncios.length}</b></div>${anuncios.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></a>`).join('')}` : ''}
-    ${vendas.length ? `<div class="sec">Comprou <b>${vendas.length}</b></div>${vendas.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)}${v.numero ? ' · Venda ' + v.numero : ''}</div></div><div class="t mono">${rs0(v.valor)}</div></div></a>`).join('')}` : ''}
+    ${anuncios.length ? `<div class="sec">Anúncios na Vitrine <b>${anuncios.length}</b></div>${anuncios.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></div>`).join('')}` : ''}
+    ${vendas.length ? `<div class="sec">Comprou <b>${vendas.length}</b></div>${vendas.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)}${v.numero ? ' · Venda ' + v.numero : ''}</div></div><div class="t mono">${rs0(v.valor)}</div></div></div>`).join('')}` : ''}
     <div class="sec">Dados <a href="#" data-acao="editarpessoa" style="text-transform:none;letter-spacing:0">Editar</a></div>${dados()}`;
 
   const tel = linkTel(p.telefone);

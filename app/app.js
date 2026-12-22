@@ -101,11 +101,11 @@ async function buscaGeral(termo) {
     isNaN(n) ? Promise.resolve([]) : q(db.from('vendas').select('id,numero,descricao').eq('numero', n).limit(3)),
   ]);
   const bloco = (t, itens) => itens.length ? `<div class="sec">${t}</div>${itens.join('')}` : '';
-  const out = bloco('Pessoas', ps.map(p => `<a class="card" href="#/pessoa/${p.id}"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.telefone || '')} ${esc(p.cidade || '')}</div></a>`))
-    + bloco('Negociações', ns.map(x => `<a class="card" href="#/pessoa/${x.pessoa_id}?n=${x.id}"><div class="t">Nº ${x.numero} · ${esc(x.descricao)}</div><div class="s">${esc(x.pessoas?.nome || '')} ${tag(x.status)}</div></a>`))
-    + bloco('Produtos', pr.map(p => `<a class="card" href="#/produto/${p.id}"><div class="row"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div><div class="s">${esc(p.marca)}</div></a>`))
-    + bloco('Anúncios', as.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)} ${tag(a.status)}</div></a>`))
-    + bloco('Vendas', vs.map(v => `<a class="card" href="#/venda/${v.id}"><div class="t">Venda ${v.numero} · ${esc(v.descricao)}</div></a>`));
+  const out = bloco('Pessoas', ps.map(p => `<div class="card" data-href="#/pessoa/${p.id}"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.telefone || '')} ${esc(p.cidade || '')}</div></div>`))
+    + bloco('Negociações', ns.map(x => `<div class="card" data-href="#/pessoa/${x.pessoa_id}?n=${x.id}"><div class="t">Nº ${x.numero} · ${esc(x.descricao)}</div><div class="s">${esc(x.pessoas?.nome || '')} ${tag(x.status)}</div></div>`))
+    + bloco('Produtos', pr.map(p => `<div class="card" data-href="#/produto/${p.id}"><div class="row"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div><div class="s">${esc(p.marca)}</div></div>`))
+    + bloco('Anúncios', as.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)} ${tag(a.status)}</div></div>`))
+    + bloco('Vendas', vs.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="t">Venda ${v.numero} · ${esc(v.descricao)}</div></div>`));
   return out || '<div class="vazio">Nada encontrado.</div>';
 }
 function ligarBusca(main, conteudoOriginal) {
@@ -158,7 +158,7 @@ async function telaHoje() {
     out += `<div class="sec">Ligar hoje <b>${retornos.length}</b></div>`;
     out += retornos.length ? retornos.map(n => {
       const d = diasAte(n.proximo_contato);
-      return `<a class="card" href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}</div>${bolinhaWa(n.pessoas?.telefone)}</div></a>`;
+      return `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}</div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`;
     }).join('') : '<div class="vazio">Ninguém para ligar hoje.</div>';
     if (encaixes.length) {
       out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
@@ -166,15 +166,15 @@ async function telaHoje() {
     }
     if (analise.length) {
       out += `<div class="sec">Vitrine em análise <b>${analise.length}</b></div>`;
-      out += analise.map(a => `<a class="card" href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} · ${esc(a.regiao || '')} · ${rs0(a.valor)}</div></div>${tag('Aprovar', 't-a')}</div></a>`).join('');
+      out += analise.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} · ${esc(a.regiao || '')} · ${rs0(a.valor)}</div></div>${tag('Aprovar', 't-a')}</div></div>`).join('');
     }
     if (vendasPend.length) {
       out += `<div class="sec">Vendas pendentes <b>${vendasPend.length}</b></div>`;
-      out += vendasPend.map(v => `<a class="card" href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></a>`).join('');
+      out += vendasPend.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></div>`).join('');
     }
     if (contas.length) {
       out += `<div class="sec">Contas até ${dCurta(somaDias(h, 3))} <b>${contas.length}</b></div>`;
-      out += contas.map(l => `<a class="card" href="#/financeiro/fluxo"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${quando(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></a>`).join('');
+      out += contas.map(l => `<div class="card" data-href="#/financeiro/fluxo"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${quando(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></div>`).join('');
     }
     return out;
   };
@@ -218,5 +218,11 @@ async function rota() {
   }
 }
 window.addEventListener('hashchange', rota);
+// cartões clicáveis (div com data-href, para poder ter botão de WhatsApp dentro)
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-href]');
+  if (!c || e.target.closest('a,button,input,select,textarea')) return;
+  location.hash = c.dataset.href;
+});
 db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') telaLogin(); });
 rota();
