@@ -1,7 +1,7 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, MES_CURTO, nomeMes } from './lib.js?v=12';
-import { tela, recarregar } from './app.js?v=12';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=12';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, MES_CURTO, nomeMes } from './lib.js?v=13';
+import { tela, recarregar } from './app.js?v=13';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=13';
 
 const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -107,7 +107,7 @@ export async function telaAnuncio(id) {
 
 async function ofertantes() {
   const conf = await q(db.rpc('admin_confirmacoes'));
-  const msg = c => `Olá ${(c.nome || '').split(' ')[0]}! Aqui é o Vitor, do Armazém do Agro. Pra manter a Vitrine em dia, confirma pra mim se seus equipamentos continuam disponíveis? É só tocar aqui: https://vitrinearmazem.com.br/confirmar.html?novo=1&o=${c.id}&k=${c.chave}`;
+  const msg = c => `Olá ${(c.nome || '').split(' ')[0]}! Aqui é o Vitor, do Armazém do Agro. Pra manter a Vitrine em dia, confirma pra mim se seus equipamentos continuam disponíveis? É só tocar aqui: https://vitrinearmazem.com.br/confirmar.html?o=${c.id}&k=${c.chave}`;
   const lista = await q(db.from('pessoas').select('id,nome,telefone,cidade,eh_parceiro,anuncios!anuncios_ofertante_id_fkey(id,status)').eq('eh_ofertante', true).order('nome'));
   tela({
     titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('ofertantes'),

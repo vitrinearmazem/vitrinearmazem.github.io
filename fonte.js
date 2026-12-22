@@ -2,7 +2,7 @@
 // USAR_BANCO_NOVO = false: planilha (Apps Script). true: banco novo (Supabase).
 // Teste sem mudar para o público: abrir com ?novo=1 (fica valendo naquele aparelho até abrir com ?novo=0).
 (function () {
-  var USAR_BANCO_NOVO = false;
+  var USAR_BANCO_NOVO = true;
   var PLANILHA = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
   var BANCO = 'https://ghpixgbohihgeprlvzcy.supabase.co/functions/v1/site';
   var teste = false;

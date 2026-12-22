@@ -80,7 +80,7 @@ fetch(URL_DADOS + '?acao=itensOfertante&o=' + encodeURIComponent(O) + '&k=' + en
       fetch(URL_DADOS + '?acao=confirmarOfertante&o=' + encodeURIComponent(O) + '&k=' + encodeURIComponent(K) + '&r=' + encodeURIComponent(JSON.stringify(lista)))
         .then(r => r.json()).then(x => {
           if (x.erro) return erro('Não consegui registrar. Tente de novo ou fale com o Vitor.');
-          m.innerHTML = '<div class="msg"><b>Obrigado! ✅</b>Sua confirmação foi registrada. A Vitrine já está atualizada.<br><br><a href="https://vitrinearmazem.com.br" style="color:#0E4D8A;font-weight:500">Ver a Vitrine</a></div>';
+          m.innerHTML = '<div class="msg"><b>Obrigado! ✅</b>Recebemos sua confirmação. Se algo mudou, o Vitor ajusta na Vitrine.<br><br><a href="https://vitrinearmazem.com.br" style="color:#0E4D8A;font-weight:500">Ver a Vitrine</a></div>';
         }).catch(() => erro('Sem conexão agora. Tente de novo em instantes.'));
     });
   }).catch(() => erro('Sem conexão agora. Tente de novo em instantes.'));

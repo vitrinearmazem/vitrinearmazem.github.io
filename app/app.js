@@ -1,10 +1,10 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=12';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=12';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=12';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=12';
-import { telaFinanceiro } from './financeiro.js?v=12';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=12';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=13';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=13';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=13';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=13';
+import { telaFinanceiro } from './financeiro.js?v=13';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=13';
 
 const app = document.getElementById('app');
 const ICONES = {
