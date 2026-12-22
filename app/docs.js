@@ -1,10 +1,11 @@
 // Documentos em PDF: cotação, pedido de venda, proposta (financiamento) e ordem de faturamento. Mesmo conteúdo dos PDFs antigos.
-import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=11';
-import { calcula } from './sim.js?v=11';
+import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=12';
+import { calcula } from './sim.js?v=12';
 
 const AZUL = '#0E4D8A', CINZA = '#5B6570', BORDA = '#C9CDD1';
 const brl = v => 'R$ ' + (Math.round((+v || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const s_ = v => String(v ?? '').trim();
+const semImport = t => s_(t).replace(/^Importado do comercial em [\d/]+\s*(\|\s*)?/i, '');
 const dig = v => s_(v).replace(/\D/g, '');
 export const fmtDoc = v => { const d = dig(v); return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : s_(v); };
 const fmtIE = v => { const d = dig(v); return d.length === 12 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{3})/, '$1.$2.$3.$4') : s_(v); };
@@ -136,7 +137,7 @@ export function montarVenda(v, itens, lancs, compras, emp) {
   const liquido = taxa > 0 && Math.abs(somaC + taxa + outros + troca - total) < Math.abs(somaC + outros + troca - total);
   const pagtos = [...rec].sort((a, b) => (a.pago_em || a.vencimento || '9') < (b.pago_em || b.vencimento || '9') ? -1 : 1).map(l => {
     if (ehC(l)) {
-      const t = somaC ? taxa * l.valor / somaC : 0, bt = +l.valor + (liquido ? t : 0), par = (s_(v.forma_pagamento).match(/\d+\s*x/i) || [''])[0];
+      const t = somaC ? taxa * l.valor / somaC : 0, bt = +l.valor + (liquido ? t : 0), par = (`${s_(v.forma_pagamento)} ${s_(v.condicao_pagamento)}`.match(/\d+\s*x/i) || [''])[0];
       return { valor: bt, txt: `Cartão de crédito${par ? ' ' + par : ''} – ` + (l.pago_em ? `passado em ${dBR(diaUtilAntes(l.pago_em))}; creditado em conta em ${dBR(l.pago_em)}${t ? `: ${brl(bt - t)} líquido (taxa da maquininha ${brl(t)})` : ''}` : l.vencimento ? `a passar em ${dBR(l.vencimento)}` : 'data a combinar') };
     }
     return { valor: +l.valor, txt: `${l.forma || 'Pagamento'} – ${l.pago_em ? 'realizado em ' + dBR(l.pago_em) : l.vencimento ? 'vence em ' + dBR(l.vencimento) : 'data a combinar'}` };
@@ -144,7 +145,7 @@ export function montarVenda(v, itens, lancs, compras, emp) {
   if (troca) pagtos.push({ valor: troca, txt: 'Implemento usado recebido como parte do pagamento: ' + s_(v.troca_descricao) });
   const c = compras[0], entrada = financ ? Math.min(+fin.entrada || 0, total - troca) : 0;
   return { emp, v, fin, financ, numero: v.numero, itens: its, total, troca, entrada, financiado: total - troca - entrada, venc, pagtos, dataTxt: dBR(v.data), fab: v.fornecedores || itens[0]?.produtos?.fornecedores || null,
-    prazo: prazoTxt(v.prazo_entrega, v.data) || (v.previsao_entrega ? 'Até ' + dBR(v.previsao_entrega) : ''), obs: [v.negociacoes?.obs_cliente, v.observacoes].map(s_).filter((o, i, a) => o && a.indexOf(o) === i),
+    prazo: prazoTxt(v.prazo_entrega, v.data) || (v.previsao_entrega ? 'Até ' + dBR(v.previsao_entrega) : ''), obs: [v.negociacoes?.obs_cliente, semImport(v.observacoes)].map(s_).filter((o, i, a) => o && a.indexOf(o) === i),
     compra: c ? { fornecedor: c.fornecedores?.nome || '', recebidoDe: c.fornecedores ? '' : c.pessoas ? c.pessoas.nome + (c.pessoas.cpf_cnpj ? ' – ' + fmtDoc(c.pessoas.cpf_cnpj) : '') : '', nf: c.nf, faturamento: c.faturamento ? dBR(c.faturamento) : '', recebida: c.status === 'Recebida' } : null,
     cli: { nome: s_(p.razao_social || p.nome), doc: p.cpf_cnpj, ie: p.ie, tel: fmtFone(p.telefone), email: s_(p.email), endereco: [[p.endereco, p.bairro].filter(Boolean).join(', '), [p.cidade, p.uf].filter(Boolean).join('/'), p.cep && 'CEP ' + p.cep].filter(Boolean).join(' – ') } };
 }
@@ -195,7 +196,7 @@ export async function gerarPedido(id, depois) {
     { k: 'prazo_entrega', r: 'Prazo de entrega (dias ou texto)', meia: true }, { k: 'frete_por_conta', r: 'Frete', t: 'select', op: [...new Set(['', 'Por conta do Armazém', 'Por conta do cliente', 'A retirar na revenda', 'A retirar no fabricante', s_(v.frete_por_conta)])], meia: true },
     { k: 'local_entrega', r: 'Local de entrega', ph: 'vazio = endereço do cliente' }, { k: 'observacoes', r: 'Observações (saem no pedido)', t: 'area' },
     { k: 'financ', r: 'Financiado pelo banco (gera também a proposta)', t: 'check' },
-  ], { condicao_pagamento: v.condicao_pagamento || v.forma_pagamento, prazo_entrega: v.prazo_entrega, frete_por_conta: v.frete_por_conta, local_entrega: v.local_entrega, observacoes: v.observacoes, financ: !!v.financiamento || /financ/i.test(v.forma_pagamento || '') }, async x => {
+  ], { condicao_pagamento: v.condicao_pagamento || v.forma_pagamento, prazo_entrega: v.prazo_entrega, frete_por_conta: v.frete_por_conta, local_entrega: v.local_entrega, observacoes: semImport(v.observacoes), financ: !!v.financiamento || /financ/i.test(v.forma_pagamento || '') }, async x => {
     const { financ, ...d } = x; d.financiamento = financ ? fin : null;
     await q(db.from('vendas').update(d).eq('id', id)); Object.assign(v, d);
     const emitir = async () => {
