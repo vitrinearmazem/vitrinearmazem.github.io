@@ -1,7 +1,7 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js';
-import { tela, ir, recarregar } from './app.js';
-import { formNegociacao, formPessoa, formVenda } from './forms.js';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, bolinhaWa, tag, STATUS_ABERTOS, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=2';
+import { tela, ir, recarregar } from './app.js?v=2';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=2';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 

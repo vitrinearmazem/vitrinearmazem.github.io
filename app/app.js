@@ -1,10 +1,10 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js';
-import { telaPessoas, telaPessoa } from './pessoas.js';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js';
-import { telaVitrine, telaAnuncio } from './vitrine.js';
-import { telaFinanceiro } from './financeiro.js';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js?v=2';
+import { telaPessoas, telaPessoa } from './pessoas.js?v=2';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=2';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=2';
+import { telaFinanceiro } from './financeiro.js?v=2';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=2';
 
 const app = document.getElementById('app');
 const ICONES = {
