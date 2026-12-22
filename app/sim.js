@@ -1,7 +1,7 @@
 // Simulação de preço dentro da negociação: custo + frete + despesas + comissão, várias formas de pagamento.
-import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=15';
-import { recarregar } from './app.js?v=15';
-import { formVenda } from './forms.js?v=15';
+import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=16';
+import { recarregar } from './app.js?v=16';
+import { formVenda } from './forms.js?v=16';
 
 let PARAM = null;
 async function parametros() {

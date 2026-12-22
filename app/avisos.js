@@ -1,6 +1,6 @@
 // Avisos do sistema: notificação no aparelho e a lista dos últimos avisos.
-import { db, esc, q, toast, SUPABASE_URL } from './lib.js?v=15';
-import { tela } from './app.js?v=15';
+import { db, esc, q, toast, SUPABASE_URL } from './lib.js?v=16';
+import { tela } from './app.js?v=16';
 
 const FN = SUPABASE_URL + '/functions/v1/avisos';
 const b64 = s => { const p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(p), c => c.charCodeAt(0)); };
@@ -31,7 +31,7 @@ export async function desligarAvisos() {
 export async function telaAvisos() {
   const [l, ligado] = await Promise.all([q(db.from('avisos').select('id,titulo,mensagem,criado_em').order('id', { ascending: false }).limit(30)), avisosLigados()]);
   const quando = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const main = tela({ titulo: 'Avisos', voltar: 'Voltar', aba: 'hoje', corpo: (ligado ? '' : '<div class="card destaque"><div class="t">Receber os avisos neste aparelho</div><div class="bts" style="margin:10px 0 0"><button class="bt bt-p" data-ligar>Ligar avisos</button></div></div>')
+  const main = tela({ titulo: 'Avisos', voltar: 'Voltar', aba: 'hoje', corpo: (ligado ? '' : '<div class="card"><div class="t">Receber os avisos neste aparelho</div><div class="bts" style="margin:10px 0 0"><button class="bt bt-p" data-ligar>Ligar avisos</button></div></div>')
     + (l.length ? l.map(a => `<div class="card"><div class="s">${quando(a.criado_em)}</div><div class="t">${esc(a.titulo)}</div><div style="white-space:pre-line;margin-top:4px">${esc(a.mensagem)}</div></div>`).join('') : '<div class="vazio">Nenhum aviso ainda.</div>') });
   main.onclick = async e => { if (e.target.closest('[data-ligar]')) { await ligarAvisos(); telaAvisos(); } };
 }
