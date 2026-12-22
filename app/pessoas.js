@@ -1,10 +1,10 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=18';
-import { gerarCotacao } from './docs.js?v=18';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=18';
-import { tela, ir, recarregar } from './app.js?v=18';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=18';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=18';
+import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=19';
+import { gerarCotacao } from './docs.js?v=19';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=19';
+import { tela, ir, recarregar } from './app.js?v=19';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=19';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=19';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -98,10 +98,9 @@ export async function telaPessoa(id, negSel) {
       ${sel && lst.includes(sel) ? `<div class="sec" style="margin-top:6px"><span>${esc(sel.descricao)}</span></div>
         ${sel.anuncios ? `<div class="card" data-href="#/anuncio/${sel.anuncios.id}"><div class="s" style="margin:0">Anúncio Nº ${sel.anuncios.numero}</div><div class="t">${esc([sel.anuncios.marca, sel.anuncios.descricao].filter(Boolean).join(' '))} · ${rs0(sel.anuncios.valor)}</div></div>` : ''}
         ${timeline(sel)}
-        ${blocoDemanda(achados, sel.id)}
         ${htmlSims(sims.filter(x => x.negociacao_id === sel.id))}
         ${sims.some(x => x.negociacao_id === sel.id) ? '<div class="bts"><button class="bt bt-o" data-acao="cotacao">Gerar cotação em PDF</button></div>' : ''}
-        <div class="bts"><button class="bt bt-p" data-acao="anotar">+ Anotar</button>${STATUS_ABERTOS.includes(sel.status) ? '<button class="bt bt-s" data-acao="simular">Simular</button><button class="bt bt-g" data-acao="fechar">Fechar negócio</button><button class="bt bt-o" data-acao="perdida">Perdida</button>' : '<button class="bt bt-o" data-acao="reabrir">Reabrir</button>'}<button class="bt bt-o" data-acao="editar">Editar</button></div>` : '<div class="vazio">Nenhuma nesse filtro.</div>'}`;
+        <div class="bts"><button class="bt bt-p" data-acao="anotar">+ Anotar</button>${STATUS_ABERTOS.includes(sel.status) ? '<button class="bt bt-s" data-acao="simular">Simular</button><button class="bt bt-g" data-acao="fechar">Fechar negócio</button><button class="bt bt-o" data-acao="perdida">Perdida</button>' : '<button class="bt bt-o" data-acao="reabrir">Reabrir</button>'}<button class="bt bt-o" data-acao="editar">Editar</button></div>${blocoDemanda(achados, sel.id)}` : '<div class="vazio">Nenhuma nesse filtro.</div>'}`;
   };
 
   const dados = () => {
