@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Google Analytics (tag do Google) -->
+<script src="/fonte.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9E0Y74FPG"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -69,6 +70,8 @@
     <input id="vNome" autocomplete="name">
     <label>Seu WhatsApp (com DDD)</label>
     <input id="vTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999" autocomplete="tel">
+    <label id="lEmail">Seu e-mail (opcional)</label>
+    <input id="vEmail" type="email" inputmode="email" autocomplete="email" placeholder="Para acompanhar seu anúncio">
     <label>Sua cidade / região</label>
     <input id="vCidade">
     <label>Você é</label>
@@ -94,7 +97,7 @@
 </div>
 
 <script>
-  const API = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
+  const API = window.FONTE;
   const CHAVE = 'anunciar_vendedor';
   let categorias = [];
   let contador = 0;
@@ -124,6 +127,7 @@
     return {
       nome: document.getElementById('vNome').value.trim(),
       tel: document.getElementById('vTel').value.trim(),
+      email: document.getElementById('vEmail').value.trim(),
       cidade: document.getElementById('vCidade').value.trim(),
       tipo: document.getElementById('vTipo').value,
       comoConheceu: document.getElementById('vComo').value
@@ -287,6 +291,7 @@
   }
 
   // ---------- Início ----------
+  if (!window.BANCO_NOVO) ['lEmail', 'vEmail'].forEach(x => document.getElementById(x).style.display = 'none');
   document.getElementById('btAdd').addEventListener('click', adicionarItem);
   document.getElementById('btEnviar').addEventListener('click', enviar);
   carregarVendedor();

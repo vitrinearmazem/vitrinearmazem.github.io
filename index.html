@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Google Analytics (tag do Google) -->
+<script src="/fonte.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9E0Y74FPG"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -378,7 +379,7 @@ body.comVend{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 <div class="aviso" id="aviso"></div>
 
 <script>
-const URL_DADOS = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
+const URL_DADOS = window.FONTE;
 const WHATS = '5517981991295';
 const SITE = 'https://vitrinearmazem.com.br/';
 let itens = [], config = [], procuras = [], vendidos = [], fCat = '', fCond = '', modo = 'vitrine', itemAtual = null;
@@ -402,7 +403,7 @@ const paginaDe = i => 'maquinas/' + i.n + '-' + (slug(titulo(i)) || 'maquina') +
 const linkDe = nome => { const c = config.find(x => x.opcao.toLowerCase().indexOf(nome) >= 0); return c ? c.link : '#'; };
 const linhaLink = c => '<a class="ct" href="' + esc(c.link) + '"><b>' + esc(c.opcao) + '</b><span>' + esc(c.desc) + '</span></a>';
 // Fotos da lista em tamanho menor (a grande só na página do item) e carregadas conforme a pessoa rola
-const miniFoto = u => String(u || '').replace(/sz=w\d+/, 'sz=w500');
+const miniFoto = u => String(u || '').replace(/sz=w\d+/, 'sz=w500').replace(/(\/object\/public\/fotos\/.+)\.jpg$/, '$1_p.jpg');
 const fundoFoto = u => u ? ' data-bg="' + esc(miniFoto(u)) + '"' : '';
 let obsFotos = null;
 function pintarFoto(el) {
@@ -1054,7 +1055,7 @@ function prepararDados(d) {
 }
 // Faixa fixa "Vendidos recentemente": miniaturas passando devagar (a lista vai duas vezes para emendar sem pulo)
 function montarVendFixo() {
-  const vs = vendidos.map((v, k) => '<div class="vfItem vd" onclick="abrirStoryVendido(' + k + ')"><div class="f" data-bg="' + esc(String(v.foto || '').replace(/sz=w\d+/, 'sz=w200')) + '"><span>Vendido</span></div><p>' +
+  const vs = vendidos.map((v, k) => '<div class="vfItem vd" onclick="abrirStoryVendido(' + k + ')"><div class="f" data-bg="' + esc(String(v.foto || '').replace(/sz=w\d+/, 'sz=w200').replace(/(\/object\/public\/fotos\/.+)\.jpg$/, '$1_p.jpg')) + '"><span>Vendido</span></div><p>' +
     esc((v.marca ? v.marca + ' ' : '') + v.desc) + '</p></div>');
   const ps = procuras.map(p => '<div class="vfItem pq" onclick="irProcura(' + esc(JSON.stringify(String(p.n))) + ')"><div class="f"><small>🔎 PROCURA-SE</small><b>' +
     esc((p.marca ? p.marca + ' ' : '') + p.desc) + '</b></div><p>' + esc(p.regiao || 'Toque se você tem') + '</p></div>');
@@ -1108,7 +1109,7 @@ function atualizarDados(d) {
   prepararDados(d);
   mostrar();   // mantém filtros, busca e a aba em que a pessoa está
 }
-const CHAVE_DADOS = 'vitrine_dados_v1';
+const CHAVE_DADOS = window.BANCO_NOVO ? 'vitrine_dados_v2' : 'vitrine_dados_v1';
 let dadosAtuais = '';
 try {
   const salvo = localStorage.getItem(CHAVE_DADOS);

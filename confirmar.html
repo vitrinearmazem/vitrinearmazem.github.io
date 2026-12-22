@@ -36,8 +36,9 @@ main{max-width:620px;margin:0 auto;padding:14px}
 <body>
 <header><img src="logo.jpg" alt=""><div><h1>Vitrine Armazém</h1><p>Confirmação dos seus equipamentos</p></div></header>
 <main id="m"><div class="msg">Carregando seus equipamentos…</div></main>
+<script src="/fonte.js"></script>
 <script>
-const URL_DADOS = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
+const URL_DADOS = window.FONTE;
 const q = new URLSearchParams(location.search), O = q.get('o') || '', K = q.get('k') || '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const brl = v => v ? v.toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}) : '';

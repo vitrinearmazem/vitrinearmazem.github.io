@@ -54,9 +54,10 @@ main{max-width:480px;margin:0 auto;padding:14px 14px 32px}
   </div>
 </main>
 
+<script src="/fonte.js"></script>
 <script>
 // Endereço do Apps Script (o mesmo usado no ordem.html)
-const SCRIPT = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
+const SCRIPT = window.FONTE;
 
 const q = new URLSearchParams(location.search);
 const N = q.get('n') || '';

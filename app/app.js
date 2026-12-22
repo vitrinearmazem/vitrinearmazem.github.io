@@ -1,10 +1,10 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal } from './lib.js?v=7';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=7';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=7';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=7';
-import { telaFinanceiro } from './financeiro.js?v=7';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=7';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=8';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=8';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=8';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=8';
+import { telaFinanceiro } from './financeiro.js?v=8';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=8';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -126,9 +126,10 @@ const PALAVRAS_FRACAS = new Set('para com sem de da do das dos uma um com por ma
 const palavras = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PALAVRAS_FRACAS.has(w)));
 
 let filtroLigar = 'todas';
+const privDe = a => (Array.isArray(a.anuncios_privado) ? a.anuncios_privado[0] : a.anuncios_privado) || {};
 async function telaHoje() {
   const h = hoje();
-  const [retornos, analise, vendasPend, contas, abertas, disp, decididos] = await Promise.all([
+  const [retornos, analise, vendasPend, contas, abertas, disp, decididos, pedidos] = await Promise.all([
     q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
     q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
@@ -136,6 +137,7 @@ async function telaHoje() {
     q(db.from('negociacoes').select('id,numero,descricao,marca,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor').eq('status', 'Disponível')),
     q(db.from('encaixes').select('negociacao_id,anuncio_id')),
+    q(db.from('anuncios').select('id,numero,descricao,marca,valor,pedido_dono,pessoas:ofertante_id(nome,telefone),anuncios_privado(valor_dono,observacoes)').not('pedido_dono', 'is', null)),
   ]);
   // encaixes: basta uma palavra em comum; some quando decidido ou descartado
   const ja = new Set(decididos.map(e => e.negociacao_id + e.anuncio_id));
@@ -165,6 +167,10 @@ async function telaHoje() {
       const d = diasAte(n.proximo_contato);
       return `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}${tagsOrigem(n)}</div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`;
     }).join('') : '<div class="vazio">Ninguém para ligar hoje.</div>';
+    if (pedidos.length) {
+      out += `<div class="sec">Avisos dos anunciantes <b>${pedidos.length}</b></div>`;
+      out += pedidos.map((a, i) => { const p = a.pedido_dono, dono = privDe(a).valor_dono; return `<div class="card"><div class="row"><div class="f" data-href="#/anuncio/${a.id}"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao].filter(Boolean).join(' '))}</div><div class="s">${esc(a.pessoas?.nome || '')} ${p.tipo === 'vendido' ? 'diz que <b>já vendeu</b>' : `quer <b>${rs0(p.valor)}</b>${dono ? ' (antes ' + rs0(dono) + ')' : ''} · na vitrine ${rs0(a.valor)}`}</div></div>${bolinhaWa(a.pessoas?.telefone)}</div><div class="bts" style="margin-bottom:0">${p.tipo === 'vendido' ? `<button class="bt bt-r" data-ped="${i}|baixa">Dar baixa</button><button class="bt bt-o" data-ped="${i}|manter">Ainda está à venda</button>` : `<button class="bt bt-p" data-ped="${i}|preco">Ajustar preço</button><button class="bt bt-o" data-ped="${i}|manter">Deixar como está</button>`}</div></div>`; }).join('');
+    }
     if (encaixes.length) {
       out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
       out += encaixes.slice(0, 6).map((e, i) => `<div class="card"><div class="s" style="margin:0">${esc(e.n.pessoas?.nome || '')} procura · Nº ${e.n.numero}</div><div class="t">${esc(e.n.descricao)}</div><div class="s" style="margin-top:6px">Na vitrine: <b style="color:var(--tx)">Nº ${e.a.numero} · ${esc([e.a.marca, e.a.descricao].filter(Boolean).join(' '))} · ${rs0(e.a.valor)}</b></div><div class="bts"><button class="bt bt-p" data-serve="${i}">Serve</button><button class="bt bt-o" data-naoserve="${i}">Não serve</button></div></div>`).join('');
@@ -191,7 +197,24 @@ async function telaHoje() {
     if (decisao === 'serve') await q(db.from('eventos').insert({ negociacao_id: e.n.id, pessoa_id: e.n.pessoa_id, anuncio_id: e.a.id, tipo: 'encaixe', texto: `Serve: anúncio Nº ${e.a.numero} · ${[e.a.marca, e.a.descricao].filter(Boolean).join(' ')} (${rs0(e.a.valor)})`, autor: 'Vitor' }));
     toast(decisao === 'serve' ? 'Marcado: serve' : 'Descartado'); telaHoje();
   };
+  const resolver = async (i, ac) => {
+    const a = pedidos[i], pv = privDe(a);
+    if (ac === 'manter') await q(db.from('anuncios').update({ pedido_dono: null, confirmado_em: h }).eq('id', a.id));
+    if (ac === 'baixa') {
+      await q(db.from('anuncios_privado').upsert({ anuncio_id: a.id, observacoes: [pv.observacoes, `Vendido pelo próprio dono (baixa em ${dCurta(h)}) – sem venda nossa.`].filter(Boolean).join(' ') }));
+      await q(db.from('anuncios').update({ status: 'Vendido', pedido_dono: null }).eq('id', a.id));
+    }
+    if (ac === 'preco') {
+      const novo = a.pedido_dono.valor, sug = pv.valor_dono && a.valor > pv.valor_dono ? novo + (a.valor - pv.valor_dono) : novo;
+      return formulario('Ajustar preço', [{ k: 'valor', r: 'Preço na vitrine', t: 'money', ajuda: `Ele quer ${rs0(novo)}${sug !== novo ? '; somei a diferença que você já tinha' : ''}` }], { valor: sug }, async x => {
+        await q(db.from('anuncios_privado').upsert({ anuncio_id: a.id, valor_dono: novo }));
+        await q(db.from('anuncios').update({ valor: x.valor, pedido_dono: null }).eq('id', a.id)); toast('Preço ajustado'); telaHoje();
+      });
+    }
+    toast('Feito'); telaHoje();
+  };
   main.addEventListener('click', ev => {
+    const pd = ev.target.closest('[data-ped]'); if (pd) { const [i, ac] = pd.dataset.ped.split('|'); return resolver(+i, ac); }
     const fl = ev.target.closest('[data-fl]'); if (fl) { filtroLigar = fl.dataset.fl; main.innerHTML = corpo(); return; }
     const s = ev.target.closest('[data-serve]'), n = ev.target.closest('[data-naoserve]');
     if (s) decidir(+s.dataset.serve, 'serve'); else if (n) decidir(+n.dataset.naoserve, 'nao_serve');

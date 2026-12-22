@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=7';
-import { recarregar, ir } from './app.js?v=7';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=8';
+import { recarregar, ir } from './app.js?v=8';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -250,7 +250,10 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
       const { somar_juros, gerar_compra, ...dados } = x;
       const venda = await q(db.from('vendas').insert({ ...dados, numero, descricao: desc, valor, custo, taxa_cartao: arm ? pg.taxa : 0, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (arm && pg.boleto && pg.parcelas > 1 ? ' a cada 28 dias' : '') + (arm && pg.juros ? ` (juros ${rs(pg.juros)})` : '') }).select('id').single());
       await q(db.from('venda_itens').insert(itens.map(i => ({ venda_id: venda.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || [i.anuncio?.marca, i.anuncio?.descricao].filter(Boolean).join(' ') || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, custo_unit: i.custo_unit }))));
-      for (const i of itens.filter(i => i.anuncio)) await q(db.from('anuncios').update({ status: 'Vendido' }).eq('id', i.anuncio.id));
+      for (const i of itens.filter(i => i.anuncio)) {
+        const [an, vs] = await Promise.all([q(db.from('anuncios').select('quantidade').eq('id', i.anuncio.id).single()), q(db.from('venda_itens').select('quantidade').eq('anuncio_id', i.anuncio.id))]);
+        if (vs.reduce((s, x) => s + (+x.quantidade || 0), 0) >= (an.quantidade || 1)) await q(db.from('anuncios').update({ status: 'Vendido' }).eq('id', i.anuncio.id));
+      }
       if (negociacao) await q(db.from('negociacoes').update({ status: 'Finalizado' }).eq('id', negociacao.id));
       const p = await q(db.from('pessoas').select('nome').eq('id', x.pessoa_id).single());
       if (x.destino === 'armazem') {

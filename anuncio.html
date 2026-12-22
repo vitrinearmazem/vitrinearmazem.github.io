@@ -60,11 +60,12 @@
 <div class="wrap" id="app"><p class="vazio">Carregando ofertas…</p></div>
 <div class="aviso" id="aviso"></div>
 
+<script src="/fonte.js"></script>
 <script>
-const URL_DADOS = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec';
+const URL_DADOS = window.FONTE;
 const RODAPE = 'Armazém do Agro – São José do Rio Preto/SP. Veja mais máquinas em vitrinearmazem.com.br';
 // Canais em uso (o MF Rural foi abandonado em dez/2026).
-const SITES = [['olx','OLX'], ['fb','Facebook']];
+const SITES = [['fb','Facebook']];   // OLX só no rodízio das vagas grátis (marcar pelo app)
 // Todos os canais que já foram usados: servem para avisar o que precisa sair do ar,
 const SITES_TODOS = [['olx','OLX'], ['fb','Facebook']];
 const CHAVE = 'kit_anuncio_v1';
@@ -81,8 +82,21 @@ const hojeTxt = () => new Date().toLocaleDateString('pt-BR');
 const CHAVE_SINC = 'kit_anuncio_sinc_v1';
 function ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } }
 function gravarLocal(o) { try { localStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) {} }
+// Banco novo: usa o login do app (vitrinearmazem.com.br/app) deste aparelho
+const dataIso = t => { const p = String(t || '').match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return p ? p[3] + '-' + p[2] + '-' + p[1] : t ? '2000-01-01' : null; };
+const dataTxt = d => !d ? '' : d < '2001' ? 'já postado' : d.slice(0, 10).split('-').reverse().join('/');
+let bancoP = null;
+const banco = () => bancoP || (bancoP = import('/app/lib.js?v=8').then(m => m.db));
+async function lerBanco() {
+  const db = await banco(); const { data: { session } } = await db.auth.getSession();
+  if (!session) { aviso('Entre no app (vitrinearmazem.com.br/app) neste aparelho para ver e salvar as marcações.'); return; }
+  const { data, error } = await db.from('anuncios').select('numero,postado_olx,postado_facebook,divulgacao_tirada_em,kit_titulo,kit_texto'); if (error) return;
+  marc = {}; data.forEach(a => { marc[a.numero] = { olx: dataTxt(a.postado_olx), fb: dataTxt(a.postado_facebook), tirado: dataTxt(a.divulgacao_tirada_em), textoT: a.kit_titulo || undefined, textoD: a.kit_texto || undefined }; });
+}
 function enviar(n) {
   const r = marc[n] || {};
+  if (window.BANCO_NOVO) return banco().then(db => db.from('anuncios').update({ postado_olx: dataIso(r.olx), postado_facebook: dataIso(r.fb), divulgacao_tirada_em: dataIso(r.tirado), kit_titulo: r.textoT || null, kit_texto: r.textoD || null }).eq('numero', n).select('id'))
+    .then(x => { if (x.error || !x.data.length) throw 0; }).catch(() => aviso('⚠️ Não salvou. Entre no app neste aparelho e marque de novo.'));
   return fetch(URL_DADOS + '?acao=kitGravar&n=' + encodeURIComponent(n) + '&r=' + encodeURIComponent(JSON.stringify(r)), { credentials:'omit' })
     .then(x => x.json()).then(j => { if (!j.ok) throw 0; })
     .catch(() => aviso('⚠️ Não consegui salvar na planilha. Confira a internet e marque de novo.'));
@@ -90,6 +104,7 @@ function enviar(n) {
 function gravar(o, n) { gravarLocal(o); if (n != null) enviar(String(n)); }
 let marc = ler(); // { n: { nome, olx:'20/10/2026', fb:'', tirado, textoT, textoD } }
 async function sincronizar() {
+  if (window.BANCO_NOVO) return lerBanco();
   try {
     const j = await fetch(URL_DADOS + '?acao=kitLer', { credentials:'omit' }).then(r => r.json());
     if (!j || !j.ok) return;
@@ -303,7 +318,7 @@ function abrir(n) {
     const o = marc[i.n] = marc[i.n] || {};
     o.nome = titulo(i); o[c.dataset.k] = c.checked ? hojeTxt() : ''; delete o.tirado;
     gravar(marc, i.n); c.closest('.chk').querySelector('em').textContent = o[c.dataset.k];
-    if (completo(i.n)) aviso('✅ Oferta nº ' + i.n + ' postada nos dois sites');
+    if (completo(i.n)) aviso('✅ Oferta nº ' + i.n + ' postada');
   });
   window.scrollTo(0, 0);
 }
