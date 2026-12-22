@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=21';
-import { tela, recarregar } from './app.js?v=21';
-import { formLancamento } from './forms.js?v=21';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=22';
+import { tela, recarregar } from './app.js?v=22';
+import { formLancamento } from './forms.js?v=22';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;

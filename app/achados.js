@@ -1,6 +1,6 @@
 // Aba Agentes: o que as rotinas do Claude acharam (máquinas para demandas, garimpo, compradores) e fizeram.
-import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=21';
-import { recarregar, ir, tela } from './app.js?v=21';
+import { db, esc, rs0, q, hoje, somaDias, dCurta, toast, tag, linkWa, formulario } from './lib.js?v=22';
+import { recarregar, ir, tela } from './app.js?v=22';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 const linhaInfo = a => [a.ano, a.horas && /\d/.test(a.horas) ? a.horas + (/h/i.test(a.horas) ? '' : ' h') : '', a.cidade].filter(Boolean).map(esc).join(' · ');
@@ -13,7 +13,7 @@ const ordem = l => l.sort((a, b) => golpe(a) - golpe(b) || (a.km ?? 9999) - (b.k
 const ABERTOS = ['Pesquisando', 'Sem resposta', 'Adiou'];
 
 const cardMaquina = (a, bts) => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(a.titulo)}</div><div class="s">${linhaInfo(a)}</div>${a.status === 'ligar' ? tag('Ligar', 't-a') : ''}${a.desconto ? tag(Math.round(a.desconto) + '% abaixo', 't-g') : ''}</div><div style="text-align:right"><div class="t mono">${a.preco ? rs0(a.preco) : 'sem preço'}</div>${a.media ? `<div class="s">média ${rs0(a.media)}</div>` : ''}</div></div>${alerta(a)}<div class="bts" style="margin:8px 0 0">${abrir(a)}${bts}</div></div>`;
-const cardPost = a => `<div class="card"><div class="t">${esc(a.quem || 'Sem nome')}</div><div class="s">${esc(a.titulo)}</div><div class="s">${[a.cidade, a.grupo, dCurta(a.data)].filter(Boolean).map(esc).join(' · ')}</div><div class="bts" style="margin:8px 0 0"><a class="bt bt-s bt-mini" href="${esc(/^https?:/.test(a.link) ? a.link : '#')}" target="_blank" rel="noopener">Ver post</a>${botao(a.id, 'contato', 'Criar demanda', 'bt-p')}${botao(a.id, 'descartado', 'Descartar', 'bt-o')}</div></div>`;
+const cardPost = a => `<div class="card"><div class="t">${esc(a.quem || 'Sem nome')}</div><div class="s">${esc(a.titulo)}</div><div class="s">${[a.cidade, a.grupo, dCurta(a.data)].filter(Boolean).map(esc).join(' · ')}</div><div class="bts" style="margin:8px 0 0"><a class="bt bt-s bt-mini" href="${esc(/^https?:/.test(a.link) ? a.link : '#')}" target="_blank" rel="noopener">${a.grupo === 'OLX' ? 'Ver conversa' : 'Ver post'}</a>${botao(a.id, 'contato', 'Criar demanda', 'bt-p')}${botao(a.id, 'descartado', 'Descartar', 'bt-o')}</div></div>`;
 
 // ---------- na ficha da pessoa: só o que o Vitor jogou para a demanda
 export async function lerAchados(negIds) {
@@ -29,7 +29,7 @@ export function blocoDemanda(lista, negId) {
 const FUNCOES = {
   demandas: { t: 'Máquinas para demandas', s: 'Procura na internet o que os clientes pediram', rot: 'demanda' },
   garimpo: { t: 'Garimpo', s: 'Máquinas abaixo do preço para comprar e revender', rot: 'garimpo' },
-  compradores: { t: 'Compradores nos grupos', s: 'Gente procurando máquina no Facebook', rot: 'grupos' },
+  compradores: { t: 'Compradores', s: 'Gente procurando máquina nos grupos do Facebook e na OLX', rot: 'grupos' },
   marketplace: { t: 'Marketplace', s: 'Respostas aos interessados', aviso: 'Marketplace%' },
   resumo: { t: 'Resumo da manhã', s: 'O dia de trabalho e o financeiro', aviso: 'Resumo%' },
 };
@@ -102,7 +102,7 @@ function criarDemanda(a) {
     let p = null; const d = String(x.telefone || '').replace(/\D/g, '');
     if (d.length >= 10) { const l = await q(db.from('pessoas').select('id,telefone').not('telefone', 'is', null)); p = l.find(z => String(z.telefone).replace(/\D/g, '').slice(-9) === d.slice(-9)) || null; }
     p ||= await q(db.from('pessoas').insert({ nome: x.nome, telefone: x.telefone, cidade: x.cidade, eh_cliente: true, origem: 'Direto' }).select('id').single());
-    const n = await q(db.from('negociacoes').insert({ pessoa_id: p.id, data: hoje(), descricao: x.descricao, categoria: x.categoria, status: 'Pesquisando', proximo_contato: hoje(), origem: 'Direto', como_conheceu: 'Outro', observacoes: `Grupo do Facebook: ${a.grupo || ''}\n${a.link}` }).select('id').single());
+    const n = await q(db.from('negociacoes').insert({ pessoa_id: p.id, data: hoje(), descricao: x.descricao, categoria: x.categoria, status: 'Pesquisando', proximo_contato: hoje(), origem: 'Direto', como_conheceu: 'Outro', observacoes: `${a.grupo === 'OLX' ? 'OLX' : 'Grupo do Facebook: ' + (a.grupo || '')}\n${a.link}` }).select('id').single());
     await q(db.from('achados').update({ status: 'virou_demanda', negociacao_id: n.id, decidido_em: new Date().toISOString() }).eq('id', a.id));
     toast('Demanda criada'); setTimeout(() => ir(`#/pessoa/${p.id}?n=${n.id}`), 50);
   });

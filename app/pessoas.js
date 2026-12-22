@@ -1,10 +1,10 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=21';
-import { gerarCotacao } from './docs.js?v=21';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=21';
-import { tela, ir, recarregar } from './app.js?v=21';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=21';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=21';
+import { lerAchados, blocoDemanda, cliqueAchado } from './achados.js?v=22';
+import { gerarCotacao } from './docs.js?v=22';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=22';
+import { tela, ir, recarregar } from './app.js?v=22';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=22';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=22';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
