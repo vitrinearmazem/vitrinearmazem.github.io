@@ -1,10 +1,11 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=14';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=14';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=14';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=14';
-import { telaFinanceiro } from './financeiro.js?v=14';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=14';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario } from './lib.js?v=15';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=15';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=15';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=15';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=15';
+import { telaFinanceiro } from './financeiro.js?v=15';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=15';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -57,8 +58,11 @@ async function telaLogin(msg = '') {
     rota();
   };
 }
-function menuConta() {
+async function menuConta() {
+  const lig = await avisosLigados();
   menu('Sua conta', [
+    { t: 'Ver avisos', f: () => ir('#/avisos') },
+    lig ? { t: 'Desligar avisos neste aparelho', f: desligarAvisos } : { t: 'Ligar avisos neste aparelho', s: 'Notificação de interessados, ofertas novas e resumo da manhã', f: ligarAvisos },
     { t: 'Trocar senha', f: trocarSenha },
     { t: 'Sair', s: 'Desconectar este aparelho', f: async () => { await db.auth.signOut(); telaLogin(); } },
   ]);
@@ -245,6 +249,7 @@ async function rota() {
   const params = new URLSearchParams(busca || '');
   try {
     if (!p || p === 'hoje') return await telaHoje();
+    if (p === 'avisos') return await telaAvisos();
     if (p === 'pessoas') return a === 'demandas' ? await telaDemandas() : await telaPessoas(a);
     if (p === 'pessoa') return await telaPessoa(a, params.get('n'));
     if (p === 'armazem') return await telaArmazem(a || 'produtos');
