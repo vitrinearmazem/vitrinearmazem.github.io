@@ -1,7 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=10';
-import { tela, recarregar, ir } from './app.js?v=10';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=10';
+import { gerarPedido, gerarOrdem } from './docs.js?v=11';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=11';
+import { tela, recarregar, ir } from './app.js?v=11';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=11';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -127,6 +128,7 @@ export async function telaVenda(id) {
       <div class="sec">Itens</div>${itens.map(i => `<div class="card"><div class="row"><div class="f">${i.produtos ? `<span class="cod">${esc(i.produtos.codigo)}</span> ` : i.anuncios ? `<span class="cod">Nº ${i.anuncios.numero}</span> ` : ''}<span class="t">${esc(i.descricao || i.produtos?.nome || i.anuncios?.descricao)}</span><div class="s">${+i.quantidade} × ${rs(i.valor_unit)}${i.custo_unit ? ' · custo ' + rs(i.custo_unit) : ''}</div></div></div></div>`).join('')}
       ${lancs.length ? `<div class="sec">Financeiro</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
       <div class="sec">Detalhes</div><div class="card">${[['Cliente', v.pessoas?.nome], ['Negociação', v.negociacoes?.numero ? 'Nº ' + v.negociacoes.numero : ''], ['Forma de pagamento', v.forma_pagamento], ['Condição', v.condicao_pagamento], ['Vencimento combinado', v.vencimento_cliente ? dBR(v.vencimento_cliente) : ''], ['Parceiro', v.parceiro?.nome], ['Troca', v.troca_descricao ? `${v.troca_descricao} (${rs0(v.troca_valor)})` : ''], ['Previsão de entrega', v.previsao_entrega ? dBR(v.previsao_entrega) : ''], ['Frete', v.frete_por_conta], ['Observações', v.observacoes]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('')}</div>
+      ${vip ? '' : `<div class="sec">Documentos</div><div class="bts"><button class="bt bt-p" data-a="pedido">Gerar pedido</button><button class="bt bt-o" data-a="ordem">Enviar ao escritório</button></div>${v.ordem_enviada_em ? `<div class="s" style="margin:-4px 0 10px">Ordem enviada em ${dBR(v.ordem_enviada_em)}</div>` : ''}${/^https:/.test(v.link_pedido || '') ? `<div class="s" style="margin:-4px 0 10px"><a href="${esc(v.link_pedido)}" target="_blank" rel="noopener">Ver o pedido antigo (Drive)</a></div>` : ''}`}
       <div class="bts">${botaoWa(v.pessoas?.telefone, null, 'WhatsApp do cliente')}<button class="bt bt-o" data-a="editar">Editar</button></div>`,
   });
   main.onclick = async e => {
@@ -139,6 +141,8 @@ export async function telaVenda(id) {
     if (a === 'entregue') { if (await confirmar('Entregue', 'Marcar a venda como entregue hoje?', 'Entregue')) { await q(db.from('vendas').update({ status_entrega: 'Entregue', data_entrega: hoje() }).eq('id', v.id)); recarregar(); } }
     if (a === 'recebido') { if (await confirmar('Recebido', 'Marcar como recebido (e dar baixa nas parcelas em aberto)?', 'Recebido')) { await q(db.from('vendas').update({ recebimento: 'Recebido' }).eq('id', v.id)); await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('venda_id', v.id).eq('tipo', 'Receber').is('pago_em', null)); recarregar(); } }
     if (a === 'editar') editarVenda(v);
+    if (a === 'pedido') gerarPedido(v.id);
+    if (a === 'ordem') { const b = e.target.closest('button'); b.disabled = true; await gerarOrdem(v.id, recarregar); b.disabled = false; }
   };
 }
 function editarVenda(v) {

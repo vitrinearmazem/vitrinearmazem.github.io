@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=10';
-import { recarregar, ir } from './app.js?v=10';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=11';
+import { recarregar, ir } from './app.js?v=11';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -22,7 +22,8 @@ export async function formNegociacao(n) {
     { k: 'proximo_contato', r: 'Próximo contato', t: 'date', meia: true },
     { k: 'status', r: 'Situação', t: 'select', op: ['Pesquisando', 'Sem resposta', 'Adiou', 'Perdido', 'Finalizado'], meia: true },
     { k: 'como_conheceu', r: 'Como conheceu', t: 'select', op: ['', 'Facebook Marketplace', 'Vitrine (site)', 'Indicação', 'Parceiro/vendedor', 'WhatsApp', 'Rádio', 'Instagram', 'Google/Internet', 'Já sou cliente', 'Outro'] },
-    { k: 'observacoes', r: 'Observações', t: 'area' },
+    { k: 'observacoes', r: 'Observações (só para você)', t: 'area' },
+    { k: 'obs_cliente', r: 'Observação para o cliente (sai na cotação e no pedido)', t: 'area' },
     { k: 'divulgar', r: 'Divulgar no Procura-se da vitrine', t: 'check' },
   ];
   const v = { status: 'Pesquisando', origem: 'Direto', proximo_contato: hoje(), ...n };

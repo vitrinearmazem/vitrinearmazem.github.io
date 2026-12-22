@@ -1,8 +1,9 @@
 // Pessoas: lista e ficha com um cartão por negociação e a linha do tempo de cada uma.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=10';
-import { tela, ir, recarregar } from './app.js?v=10';
-import { formNegociacao, formPessoa, formVenda } from './forms.js?v=10';
-import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=10';
+import { gerarCotacao } from './docs.js?v=11';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, iniciais, fmtFone, botaoWa, linkTel, linkWa, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, quando, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos } from './lib.js?v=11';
+import { tela, ir, recarregar } from './app.js?v=11';
+import { formNegociacao, formPessoa, formVenda } from './forms.js?v=11';
+import { listaSims, htmlSims, formSimulacao, virouNegocio } from './sim.js?v=11';
 
 const FILTROS = [['todos', 'Todos'], ['clientes', 'Clientes'], ['ofertantes', 'Ofertantes'], ['parceiros', 'Parceiros']];
 
@@ -96,6 +97,7 @@ export async function telaPessoa(id, negSel) {
         ${sel.anuncios ? `<div class="card" data-href="#/anuncio/${sel.anuncios.id}"><div class="s" style="margin:0">Anúncio Nº ${sel.anuncios.numero}</div><div class="t">${esc([sel.anuncios.marca, sel.anuncios.descricao].filter(Boolean).join(' '))} · ${rs0(sel.anuncios.valor)}</div></div>` : ''}
         ${timeline(sel)}
         ${htmlSims(sims.filter(x => x.negociacao_id === sel.id))}
+        ${sims.some(x => x.negociacao_id === sel.id) ? '<div class="bts"><button class="bt bt-o" data-acao="cotacao">Gerar cotação em PDF</button></div>' : ''}
         <div class="bts"><button class="bt bt-p" data-acao="anotar">+ Anotar</button>${STATUS_ABERTOS.includes(sel.status) ? '<button class="bt bt-s" data-acao="simular">Simular</button><button class="bt bt-g" data-acao="fechar">Fechar negócio</button><button class="bt bt-o" data-acao="perdida">Perdida</button>' : '<button class="bt bt-o" data-acao="reabrir">Reabrir</button>'}<button class="bt bt-o" data-acao="editar">Editar</button></div>` : '<div class="vazio">Nenhuma nesse filtro.</div>'}`;
   };
 
@@ -135,6 +137,7 @@ export async function telaPessoa(id, negSel) {
       } catch (e) { if (jan) jan.close(); toast('Não consegui gerar o link'); }
       return;
     }
+    if (acao === 'cotacao') { a.disabled = true; await gerarCotacao(sel, p, sims.filter(x => x.negociacao_id === sel.id)); a.disabled = false; return; }
     if (acao === 'nova') return formNegociacao({ pessoa_id: id });
     if (acao === 'editarpessoa') return formPessoa(p);
     if (acao === 'editar') return formNegociacao(sel);
