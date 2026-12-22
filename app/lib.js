@@ -219,4 +219,14 @@ export const limparApoio = n => { delete cache[n]; };
 export const STATUS_ABERTOS = ['Pesquisando', 'Sem resposta', 'Adiou'];
 export const corStatus = s => ({ Pesquisando: 't-b', 'Sem resposta': 't-a', Adiou: 't-c', Perdido: 't-v', Finalizado: 't-g', 'Disponível': 't-g', 'Em análise': 't-a', Vendido: 't-c', Retirado: 't-c', Reservado: 't-a', Rascunho: 't-c', 'A pedir': 't-a', 'Aguardando entrega': 't-b', Recebida: 't-g' }[s] || 't-c');
 export const tag = (txt, cls) => txt ? `<span class="tag ${cls || corStatus(txt)}">${esc(txt)}</span>` : '';
+// de onde veio a demanda e se ainda não foi aberta
+export const CANAIS = [['marketplace', 'Marketplace'], ['parceiro', 'Parceiro'], ['site', 'Site'], ['manual', 'Manual']];
+export const canal = n => /^Facebook Marketplace/i.test(n.como_conheceu || n.observacoes || '') ? 'marketplace'
+  : n.parceiro_id || n.origem === 'Parceiro' ? 'parceiro'
+  : n.criado_por === 'Site' || /pela vitrine/i.test(n.observacoes || '') || n.como_conheceu === 'Vitrine (site)' ? 'site' : 'manual';
+export const ehNova = n => n.criado_por !== 'Vitor' && !n.visto_em;
+export const tagsOrigem = n => {
+  const c = canal(n), parc = n.parceiro?.nome;
+  return (ehNova(n) ? tag('Nova', 't-v') : '') + (c === 'marketplace' ? tag('Marketplace', 't-b') : c === 'parceiro' ? tag(parc && parc !== n.pessoas?.nome ? 'Parceiro: ' + parc : 'Parceiro', 't-a') : c === 'site' ? tag('Site', 't-g') : tag('Manual', 't-c'));
+};
 export const fotoUrl = f => (f && /^https?:/.test(f)) ? f : null;

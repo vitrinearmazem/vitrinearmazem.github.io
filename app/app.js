@@ -1,10 +1,10 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, norm, abrirModal, fecharModal } from './lib.js?v=4';
-import { telaPessoas, telaPessoa } from './pessoas.js?v=4';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=4';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=4';
-import { telaFinanceiro } from './financeiro.js?v=4';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=4';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal } from './lib.js?v=5';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=5';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=5';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=5';
+import { telaFinanceiro } from './financeiro.js?v=5';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra } from './forms.js?v=5';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -125,10 +125,11 @@ function ligarBusca(main, conteudoOriginal) {
 const PALAVRAS_FRACAS = new Set('para com sem de da do das dos uma um com por mais muito ano anos novo nova usado usada linhas linha tipo marca cabinado cabine'.split(' '));
 const palavras = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PALAVRAS_FRACAS.has(w)));
 
+let filtroLigar = 'todas';
 async function telaHoje() {
   const h = hoje();
   const [retornos, analise, vendasPend, contas, abertas, disp, decididos] = await Promise.all([
-    q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
+    q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
     q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
     q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome').is('pago_em', null).lte('vencimento', somaDias(h, 3)).order('vencimento')),
@@ -155,10 +156,14 @@ async function telaHoje() {
 
   const corpo = () => {
     let out = '';
+    const FL = [['todas', 'Todas', () => true], ['novas', 'Novas', ehNova], ...CANAIS.map(([k, r]) => [k, r, n => canal(n) === k])].filter(([k, , f]) => k === 'todas' || retornos.some(f));
+    if (!FL.some(f => f[0] === filtroLigar)) filtroLigar = 'todas';
+    const ligar = retornos.filter(FL.find(f => f[0] === filtroLigar)[2]);
     out += `<div class="sec">Ligar hoje <b>${retornos.length}</b></div>`;
-    out += retornos.length ? retornos.map(n => {
+    if (FL.length > 2) out += `<div class="chips" style="margin-bottom:8px">${FL.map(([k, r, f]) => `<button class="chip ${k === filtroLigar ? 'on' : ''}" data-fl="${k}">${r} ${retornos.filter(f).length}</button>`).join('')}</div>`;
+    out += ligar.length ? ligar.map(n => {
       const d = diasAte(n.proximo_contato);
-      return `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}</div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`;
+      return `<div class="card" data-href="#/pessoa/${n.pessoa_id}?n=${n.id}"><div class="row"><div class="av">${esc(iniciais(n.pessoas?.nome))}</div><div class="f"><div class="t">${esc(n.pessoas?.nome || '—')}</div><div class="s">${esc(n.descricao)} · Nº ${n.numero}</div>${d < 0 ? tag(`Atrasado ${-d} dia${d < -1 ? 's' : ''}`, 't-v') : tag('Hoje', 't-b')}${tagsOrigem(n)}</div>${bolinhaWa(n.pessoas?.telefone)}</div></div>`;
     }).join('') : '<div class="vazio">Ninguém para ligar hoje.</div>';
     if (encaixes.length) {
       out += `<div class="sec">Encaixe procura × vitrine <b>${encaixes.length}</b></div>`;
@@ -187,6 +192,7 @@ async function telaHoje() {
     toast(decisao === 'serve' ? 'Marcado: serve' : 'Descartado'); telaHoje();
   };
   main.addEventListener('click', ev => {
+    const fl = ev.target.closest('[data-fl]'); if (fl) { filtroLigar = fl.dataset.fl; main.innerHTML = corpo(); return; }
     const s = ev.target.closest('[data-serve]'), n = ev.target.closest('[data-naoserve]');
     if (s) decidir(+s.dataset.serve, 'serve'); else if (n) decidir(+n.dataset.naoserve, 'nao_serve');
   });
@@ -201,7 +207,7 @@ async function rota() {
   const params = new URLSearchParams(busca || '');
   try {
     if (!p || p === 'hoje') return await telaHoje();
-    if (p === 'pessoas') return await telaPessoas(a);
+    if (p === 'pessoas') return a === 'demandas' ? await telaDemandas() : await telaPessoas(a);
     if (p === 'pessoa') return await telaPessoa(a, params.get('n'));
     if (p === 'armazem') return await telaArmazem(a || 'produtos');
     if (p === 'produto') return await telaProduto(a);
