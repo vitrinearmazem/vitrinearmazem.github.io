@@ -17,7 +17,9 @@ const crypto = require('crypto');
 let sharp = null;
 try { sharp = require('sharp'); } catch (e) { console.log('Sem o sharp: as prévias usam a foto original.'); }
 
-const URL_DADOS = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5BScIjwjVEjWdaNIK5jP4ZJbDtTA94IgqaYWDQddXPmjM/exec?formato=json';
+// Mesma fonte do site: a chave USAR_BANCO_NOVO do fonte.js decide (planilha ou banco novo)
+const FONTE = fs.readFileSync(path.join(__dirname, '..', '..', 'fonte.js'), 'utf8');
+const URL_DADOS = /USAR_BANCO_NOVO = true/.test(FONTE) ? FONTE.match(/BANCO = '([^']+)'/)[1] : FONTE.match(/PLANILHA = '([^']+)'/)[1] + '?formato=json';
 const SITE = 'https://vitrinearmazem.com.br/';
 const RAIZ = path.join(__dirname, '..', '..');
 const PASTA = path.join(RAIZ, 'maquinas');

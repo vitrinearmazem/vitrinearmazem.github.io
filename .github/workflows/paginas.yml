@@ -1,11 +1,11 @@
 # Gera uma página por máquina da vitrine (pasta maquinas/) e atualiza o sitemap.xml.
-# Roda sozinho todo dia às 7h (horário de Brasília) e também pelo botão "Run workflow"
+# Roda sozinho a cada 30 minutos (6h às 21h) e também pelo botão "Run workflow"
 # (aba Actions → Páginas das máquinas → Run workflow).
 name: Páginas das máquinas
 
 on:
   schedule:
-    - cron: '0 10 * * *'   # 10h UTC = 7h de Brasília
+    - cron: '7,37 9-23 * * *'   # a cada 30 min, das 6h às 21h de Brasília; só salva se algo mudou
   workflow_dispatch:
 
 permissions:
