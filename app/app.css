@@ -121,3 +121,29 @@ a.card,button.card,.card[data-href]{cursor:pointer;width:100%;text-align:left;bo
 .barras .b i{display:block;height:100%;background:var(--azul2)}
 .entrada{color:var(--verde)}.saida{color:var(--verm)}
 @media(prefers-reduced-motion:no-preference){.card,.nb,.chip{transition:border-color .15s,background .15s}}
+
+/* computador: menu na lateral e tela larga (no celular nada muda) */
+@media(min-width:1000px){
+  #app:has(.barra){max-width:none;padding:0 0 40px 216px}
+  .barra{top:0;bottom:0;left:0;right:auto;width:216px;border-top:0;border-right:1px solid var(--linha);display:block;padding:20px 12px}
+  .barra nav{flex-direction:column;gap:4px;max-width:none}
+  .barra nav:before{content:'Armazém do Agro';font-weight:800;font-size:17px;color:var(--azul);padding:4px 12px 16px}
+  .barra a{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:11px 12px;border-radius:11px;color:var(--tx2)}
+  .barra a:hover{background:var(--fundo)}
+  .barra a.on{background:var(--azulc)}
+  .topo{padding:16px 28px 14px}
+  .topo h1{font-size:24px}
+  .busca,.topo .seg{max-width:620px}
+  .cont{padding:16px 28px;max-width:1500px}
+  .cont,.cont div:has(>.card+.card){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:12px;align-items:start}
+  .cont>*,.cont div:has(>.card+.card)>*{grid-column:1/-1}
+  .cont>.card:has(+.card),.cont>.card+.card,.cont div>.card:has(+.card),.cont div>.card+.card{grid-column:auto}
+  .cont .card.destaque{grid-column:1/-1}
+  .chips{flex-wrap:wrap;overflow:visible}
+  .cont .bts .bt{flex:0 1 auto;min-width:150px}
+  .cont .card .bts .bt{flex:1;min-width:0}
+  .negs{margin:4px 0 6px;padding:2px 0 6px;flex-wrap:wrap;overflow:visible}
+  a.card:hover,.card[data-href]:hover{box-shadow:0 2px 10px rgba(20,26,36,.12)}
+  .fab{right:32px;bottom:32px}
+  #toast{bottom:32px}
+}

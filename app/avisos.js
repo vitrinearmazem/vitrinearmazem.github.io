@@ -1,6 +1,6 @@
 // Avisos do sistema: notificação no aparelho e a lista dos últimos avisos.
-import { db, esc, q, toast, abrirModal, SUPABASE_URL } from './lib.js?v=24';
-import { tela } from './app.js?v=24';
+import { db, esc, q, toast, abrirModal, SUPABASE_URL } from './lib.js?v=25';
+import { tela } from './app.js?v=25';
 
 const FN = SUPABASE_URL + '/functions/v1/avisos';
 const b64 = s => { const p = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(p), c => c.charCodeAt(0)); };
