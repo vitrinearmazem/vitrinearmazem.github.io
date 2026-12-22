@@ -1785,7 +1785,7 @@
    "79-baldan-grade-aradora-16-discos-34-polegadas-espacamento-360.html"
   ],
   "capaVersao": "aeb3d11d",
-  "atualizado": "2026-12-12",
+  "atualizado": "2026-12-22",
   "saiuEm": "2026-12-10"
  },
  "80": {
@@ -2383,6 +2383,31 @@
   },
   "antigos": [],
   "capaVersao": "975e205e",
+  "atualizado": "2026-12-22"
+ },
+ "105": {
+  "arquivo": "105-jacto-atomizador-arbus-4000-litros.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 105,
+   "cat": "Implemento",
+   "cond": "Usado",
+   "marca": "Jacto",
+   "desc": "Atomizador Arbus 4000 litros",
+   "ano": 2017,
+   "estado": "Reformado",
+   "regiao": "Região de Olímpia-SP",
+   "valor": 65000,
+   "hor": 0,
+   "fotos": [
+    "https://drive.google.com/thumbnail?id=1gGAwUdOShHiRPBh1YRyhlTTYVbwvDLON&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1A3_f0i_WsrdP6mc5GSt4ShuLcbuYZxLE&sz=w1200",
+    "https://drive.google.com/thumbnail?id=1gUv9l_FQ1VuKJ2CVsvtL6RrgwHB2Ayet&sz=w1200"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "02897e99",
   "atualizado": "2026-12-22"
  }
 }
