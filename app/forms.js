@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=13';
-import { recarregar, ir } from './app.js?v=13';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=14';
+import { recarregar, ir } from './app.js?v=14';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -184,7 +184,7 @@ function ligarItens(raiz, itens, comCusto, aoMudar) {
 const BUSCA_ITEM = `<label>Adicionar item</label><input data-buscaitem placeholder="Código (ASU-002), nome ou nº do anúncio" autocomplete="off"><div class="opcoes" data-opitens hidden></div><div data-itens style="margin-top:8px"></div>`;
 
 // ---------- venda (item a item, pelo código)
-export async function formVenda({ negociacao, pessoa_id, itens = [], destino, forma, frete, outras, comissao, jurosIncluso }) {
+export async function formVenda({ negociacao, pessoa_id, itens = [], destino, forma, frete, outras, comissao, prazo, freteTxt, jurosIncluso }) {
   const [formas, parceiros] = await Promise.all([apoio('formas'), apoio('parceiros')]);
   itens = itens.map(i => ({ ...i }));
   if (negociacao && !itens.length && negociacao.anuncio_id) {
@@ -206,7 +206,7 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
     { k: 'forma_pagamento', r: 'Forma de pagamento', t: 'select', op: formas.map(f => f.nome).filter(f => f !== 'PIX / Dinheiro / Boleto'), meia: true },
     { k: 'vencimento_cliente', r: '1º vencimento / recebimento', t: 'date', meia: true },
     { k: 'somar_juros', r: 'Somar os juros do boleto ao preço', t: 'check' },
-    { k: 'previsao_entrega', r: 'Previsão de entrega', t: 'date', meia: true },
+    { k: 'prazo_entrega', r: 'Prazo de entrega (dias)', meia: true },
     { k: 'frete', r: 'Frete', t: 'money', meia: true }, { k: 'outras_despesas', r: 'Outras despesas', t: 'money', meia: true },
     { k: 'parceiro_id', r: 'Parceiro', t: 'select', op: [['', '—'], ...parceiros.map(p => [p.id, p.nome])], meia: true },
     { k: 'comissao_parceiro', r: 'Comissão do parceiro', t: 'money', meia: true },
@@ -215,7 +215,7 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
     { k: 'observacoes', r: 'Observação (sai no pedido)', t: 'area' },
     { k: 'gerar_compra', r: 'Gerar pedido de compra dos itens sem estoque', t: 'check' },
   ];
-  const v = { pessoa_id: pessoa_id || negociacao?.pessoa_id, destino, data: hoje(), forma_pagamento: forma && forma !== 'PIX / Dinheiro / Boleto' ? forma : 'Pix', frete, outras_despesas: outras, comissao_parceiro: comissao, somar_juros: !jurosIncluso, vencimento_cliente: hoje(), parceiro_id: negociacao?.parceiro_id || '', gerar_compra: destino === 'armazem' };
+  const v = { pessoa_id: pessoa_id || negociacao?.pessoa_id, destino, data: hoje(), forma_pagamento: forma && forma !== 'PIX / Dinheiro / Boleto' ? forma : 'Pix', frete, outras_despesas: outras, comissao_parceiro: comissao, somar_juros: !jurosIncluso, prazo_entrega: prazo, vencimento_cliente: hoje(), parceiro_id: negociacao?.parceiro_id || '', gerar_compra: destino === 'armazem' };
   const c = abrirModal(negociacao ? `Fechar negócio · Nº ${negociacao.numero}` : 'Nova venda', `<form class="form">${htmlCampos(campos.slice(0, 1), v)}${BUSCA_ITEM}<div class="card destaque" data-total style="margin-top:8px"></div>${htmlCampos(campos.slice(1), v)}<div class="bts" style="margin-top:18px"><button type="button" class="bt bt-o" data-cancel>Cancelar</button><button class="bt bt-p">Salvar venda</button></div></form>`);
   montarPickers(c);
   const somaItens = k => itens.reduce((s, i) => s + (i.quantidade || 0) * (i[k] || 0), 0);
@@ -249,7 +249,7 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
       let numero = null;
       if (x.destino === 'armazem') { const ult = await q(db.from('vendas').select('numero').not('numero', 'is', null).order('numero', { ascending: false }).limit(1)); numero = (ult[0]?.numero || 148) + 1; }
       const { somar_juros, gerar_compra, ...dados } = x;
-      const venda = await q(db.from('vendas').insert({ ...dados, numero, descricao: desc, valor, custo, taxa_cartao: arm ? pg.taxa : 0, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (arm && pg.boleto && pg.parcelas > 1 ? ' a cada 28 dias' : '') + (arm && pg.juros ? ` (juros ${rs(pg.juros)})` : '') }).select('id').single());
+      const venda = await q(db.from('vendas').insert({ ...dados, frete_por_conta: freteTxt || null, previsao_entrega: /^\d+( dias?)?$/.test(x.prazo_entrega || '') ? somaDias(x.data, parseInt(x.prazo_entrega)) : null, numero, descricao: desc, valor, custo, taxa_cartao: arm ? pg.taxa : 0, negociacao_id: negociacao?.id || null, anuncio_id: itens.find(i => i.anuncio)?.anuncio.id || null, recebimento: x.destino === 'vitor_vip' ? 'Recebido' : 'A receber', status_entrega: x.destino === 'vitor_vip' ? null : 'A entregar', condicao_pagamento: x.forma_pagamento + (arm && pg.boleto && pg.parcelas > 1 ? ' a cada 28 dias' : '') + (arm && pg.juros ? ` (juros ${rs(pg.juros)})` : '') }).select('id').single());
       await q(db.from('venda_itens').insert(itens.map(i => ({ venda_id: venda.id, produto_id: i.produto?.id || null, anuncio_id: i.anuncio?.id || null, descricao: i.produto?.nome || [i.anuncio?.marca, i.anuncio?.descricao].filter(Boolean).join(' ') || i.descricao, quantidade: i.quantidade || 1, valor_unit: i.valor_unit, custo_unit: i.custo_unit }))));
       for (const i of itens.filter(i => i.anuncio)) {
         const [an, vs] = await Promise.all([q(db.from('anuncios').select('quantidade').eq('id', i.anuncio.id).single()), q(db.from('venda_itens').select('quantidade').eq('anuncio_id', i.anuncio.id))]);
@@ -261,6 +261,10 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
         // contas a receber: cartão entra líquido (a taxa fica na venda); boleto entra com juros, a cada 28 dias
         if (pg.receber > 0) await gerarParcelas({ tipo: 'Receber', categoria: 'Recebimento de vendas', descricao: `Pedido ${numero} – ${desc}`, pessoa_id: x.pessoa_id, pessoa_nome: p.nome, valor: pg.receber, n: pg.parcelas, primeiro: x.vencimento_cliente || pg.primeiro, intervalo: pg.intervalo, forma: pg.tipo, venda_id: venda.id, pedido: String(numero) });
         if (x.comissao_parceiro) await gerarParcelas({ tipo: 'Pagar', categoria: 'Comissões', descricao: `Comissão pd. ${numero}`, pessoa_nome: parceiros.find(z => z.id === x.parceiro_id)?.nome, valor: x.comissao_parceiro, primeiro: x.vencimento_cliente || x.data, forma: 'Pix', venda_id: venda.id, pedido: String(numero) });
+        // frete e outras despesas da venda já entram no contas a pagar (dá para mudar data e valor no Financeiro)
+        const vencDesp = /^\d+( dias?)?$/.test(x.prazo_entrega || '') ? somaDias(x.data, parseInt(x.prazo_entrega)) : x.vencimento_cliente || x.data;
+        if (x.frete) await gerarParcelas({ tipo: 'Pagar', categoria: 'Fretes', descricao: `Frete pd. ${numero}`, valor: x.frete, primeiro: vencDesp, forma: 'Pix', venda_id: venda.id, pedido: String(numero) });
+        if (x.outras_despesas) await gerarParcelas({ tipo: 'Pagar', categoria: 'Despesas da venda', descricao: `Outras despesas pd. ${numero}`, valor: x.outras_despesas, primeiro: vencDesp, forma: 'Pix', venda_id: venda.id, pedido: String(numero) });
         if (gerar_compra) {
           const est = await q(db.from('produto_estoque').select('*'));
           const E = Object.fromEntries(est.map(z => [z.produto_id, +z.estoque]));

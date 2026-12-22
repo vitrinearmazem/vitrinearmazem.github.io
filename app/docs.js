@@ -1,6 +1,6 @@
 // Documentos em PDF: cotação, pedido de venda, proposta (financiamento) e ordem de faturamento. Mesmo conteúdo dos PDFs antigos.
-import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=13';
-import { calcula } from './sim.js?v=13';
+import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=14';
+import { calcula } from './sim.js?v=14';
 
 const AZUL = '#0E4D8A', CINZA = '#5B6570', BORDA = '#C9CDD1';
 const brl = v => 'R$ ' + (Math.round((+v || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -196,7 +196,7 @@ export async function gerarPedido(id, depois) {
     { k: 'prazo_entrega', r: 'Prazo de entrega (dias ou texto)', meia: true }, { k: 'frete_por_conta', r: 'Frete', t: 'select', op: [...new Set(['', 'Por conta do Armazém', 'Por conta do cliente', 'A retirar na revenda', 'A retirar no fabricante', s_(v.frete_por_conta)])], meia: true },
     { k: 'local_entrega', r: 'Local de entrega', ph: 'vazio = endereço do cliente' }, { k: 'observacoes', r: 'Observações (saem no pedido)', t: 'area' },
     { k: 'financ', r: 'Financiado pelo banco (gera também a proposta)', t: 'check' },
-  ], { condicao_pagamento: v.condicao_pagamento || v.forma_pagamento, prazo_entrega: v.prazo_entrega, frete_por_conta: v.frete_por_conta, local_entrega: v.local_entrega, observacoes: semImport(v.observacoes), financ: !!v.financiamento || /financ/i.test(v.forma_pagamento || '') }, async x => {
+  ], { condicao_pagamento: s_(v.condicao_pagamento || v.forma_pagamento).replace(/\s*\(juros [^)]*\)/, ''), prazo_entrega: v.prazo_entrega, frete_por_conta: v.frete_por_conta, local_entrega: v.local_entrega, observacoes: semImport(v.observacoes), financ: !!v.financiamento || /financ/i.test(v.forma_pagamento || '') }, async x => {
     const { financ, ...d } = x; d.financiamento = financ ? fin : null;
     await q(db.from('vendas').update(d).eq('id', id)); Object.assign(v, d);
     const emitir = async () => {

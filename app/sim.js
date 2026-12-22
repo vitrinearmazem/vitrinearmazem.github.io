@@ -1,7 +1,7 @@
 // Simulação de preço dentro da negociação: custo + frete + despesas + comissão, várias formas de pagamento.
-import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=13';
-import { recarregar } from './app.js?v=13';
-import { formVenda } from './forms.js?v=13';
+import { db, esc, rs, rs0, num, q, hoje, toast, abrirModal, fecharModal, htmlCampos, lerCampos, apoio, dBR } from './lib.js?v=14';
+import { recarregar } from './app.js?v=14';
+import { formVenda } from './forms.js?v=14';
 
 let PARAM = null;
 async function parametros() {
@@ -95,5 +95,5 @@ export async function virouNegocio(neg, sims, simId, condId) {
     : s.anuncios ? { anuncio: s.anuncios, quantidade: 1, valor_unit: k.preco_praticado, custo_unit: s.custo_unit }
     : { descricao: s.item, quantidade: +s.quantidade || 1, valor_unit: k.preco_praticado, custo_unit: s.custo_unit };
   await q(db.from('sim_condicoes').update({ escolhida: true }).eq('id', condId));
-  formVenda({ negociacao: neg, pessoa_id: neg.pessoa_id, itens: [item], forma: k.forma_pagamento, frete: s.frete, outras: s.outras_despesas, comissao: s.comissao_parceiro, jurosIncluso: true });
+  formVenda({ negociacao: neg, pessoa_id: neg.pessoa_id, itens: [item], forma: k.forma_pagamento, frete: s.frete, outras: s.outras_despesas, comissao: s.comissao_parceiro, prazo: s.prazo_entrega, freteTxt: s.frete_cotacao, jurosIncluso: true });
 }

@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=13';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=13';
-import { tela, recarregar, ir } from './app.js?v=13';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=13';
+import { gerarPedido, gerarOrdem } from './docs.js?v=14';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses } from './lib.js?v=14';
+import { tela, recarregar, ir } from './app.js?v=14';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas } from './forms.js?v=14';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -107,14 +107,16 @@ export async function telaVenda(id) {
   const despesas = (+v.frete || 0) + (+v.outras_despesas || 0) + (+v.comissao_parceiro || 0) + (+v.taxa_cartao || 0);
   const resultado = vip ? (v.comissao_recebida != null ? v.comissao_recebida - (v.comissao_parceiro || 0) : (v.valor || 0) - (v.custo || 0) - despesas) : (v.valor || 0) - (v.custo || 0) - despesas;
   const compra = compras[0];
+  const est = itens.some(i => i.produto_id) ? await q(db.from('produto_estoque').select('produto_id,estoque').in('produto_id', itens.map(i => i.produto_id).filter(Boolean))) : [];
+  const temTudo = itens.length > 0 && itens.every(i => i.anuncio_id || est.some(e => e.produto_id === i.produto_id && +e.estoque >= 0));
   const passos = vip ? [
     ['Fechado', true, v.data ? dBR(v.data) : ''],
     ['Entregue', v.status_entrega === 'Entregue', v.data_entrega ? dBR(v.data_entrega) : '', 'entregue'],
     ['Recebido', v.recebimento === 'Recebido', '', 'recebido'],
   ] : [
     ['Fechado', true, v.forma_pagamento || ''],
-    ['Pedido de compra', !!compra || itens.some(i => i.anuncios), compra ? `${compra.fornecedores?.nome || ''} · ${compra.status}` : (itens.some(i => i.anuncios) ? 'Usado próprio' : 'Gerar pedido de compra'), compra ? 'abrircompra' : 'gerarcompra'],
-    ['Máquina chegou', !compra || compra.status === 'Recebida', compra && compra.status !== 'Recebida' ? 'Marcar quando chegar' : '', compra && compra.status !== 'Recebida' ? 'abrircompra' : null],
+    ['Pedido de compra', !!compra || temTudo, compra ? `${compra.fornecedores?.nome || ''} · ${compra.status}` : (temTudo ? 'Já temos em estoque' : 'Gerar pedido de compra'), compra ? 'abrircompra' : temTudo ? null : 'gerarcompra'],
+    ['Máquina chegou', compra ? compra.status === 'Recebida' : temTudo, compra && compra.status !== 'Recebida' ? 'Marcar quando chegar' : '', compra && compra.status !== 'Recebida' ? 'abrircompra' : null],
     ['Faturado (NF)', !!v.nf_numero, v.nf_numero ? `NF ${v.nf_numero}` : 'Informar NF', 'nf'],
     ['Entregue', v.status_entrega === 'Entregue', v.data_entrega ? dBR(v.data_entrega) : '', 'entregue'],
     ['Recebido', v.recebimento === 'Recebido', lancs.filter(l => l.tipo === 'Receber' && !l.pago_em).length ? 'Ver parcelas abaixo' : '', 'recebido'],
