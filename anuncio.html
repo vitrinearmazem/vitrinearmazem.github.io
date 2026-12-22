@@ -18,6 +18,7 @@
   header h1 { margin:0; font-size:19px; }
   header p { margin:2px 0 0; font-size:13px; color:#C9DCEF; }
   .wrap { max-width:640px; margin:0 auto; padding:10px 12px 40px; }
+  .busca { margin:4px 0 6px; font-size:16px !important; background:var(--caixa) !important; padding:11px !important; }
   .seg { display:flex; background:var(--caixa); border:1px solid var(--linha); border-radius:10px; padding:3px; margin:4px 0 10px; }
   .seg button { flex:1; border:0; background:none; color:var(--sec); padding:8px 0; border-radius:8px; font-size:14px; }
   .seg button.on { background:var(--azul); color:#fff; }
@@ -68,7 +69,7 @@ const SITES = [['olx','OLX'], ['fb','Facebook']];
 const SITES_TODOS = [['olx','OLX'], ['fb','Facebook']];
 const CHAVE = 'kit_anuncio_v1';
 const app = document.getElementById('app');
-let itens = [], filtro = 'falta', atual = null;
+let itens = [], filtro = 'falta', busca = '', atual = null;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl = v => v ? Number(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}) : 'Consulte';
@@ -221,18 +222,36 @@ function lista() {
   if (sairam.length) html += '<div class="alerta"><b>⚠️ TIRAR DO AR</b> (saíram da vitrine):<br>' +
     sairam.map(n => '• nº ' + esc(n) + ' – ' + esc(marc[n].nome || '') + ' <em>(' + SITES_TODOS.filter(([k]) => marc[n][k]).map(s => s[1]).join(', ') + ')</em>' +
       '<br><button onclick="tirado(\'' + esc(n) + '\')">Já tirei do ar</button>').join('<br>') + '</div>';
-  const falta = itens.filter(i => !completo(i.n)), feitos = itens.length - falta.length;
+  const falta = itens.filter(i => !completo(i.n));
+  html += '<input class="txt busca" id="busca" type="search" placeholder="🔎 Buscar por nome, marca ou número" aria-label="Buscar oferta" value="' + esc(busca) + '">';
   html += '<div class="seg"><button data-f="falta" class="' + (filtro === 'falta' ? 'on' : '') + '">Faltam (' + falta.length + ')</button>' +
     '<button data-f="todos" class="' + (filtro === 'todos' ? 'on' : '') + '">Todos (' + itens.length + ')</button></div>';
-  const r = filtro === 'falta' ? falta : itens;
-  html += r.length ? r.map(i => '<button class="item" onclick="abrir(\'' + esc(i.n) + '\')">' +
+  html += '<div id="lst"></div>';
+  app.innerHTML = html;
+  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => { filtro = b.dataset.f; busca = ''; lista(); });
+  document.getElementById('busca').addEventListener('input', e => { busca = e.target.value; desenharLista(); });
+  desenharLista();
+  window.scrollTo(0, 0);
+}
+// A busca procura em todas as ofertas, inclusive nas já postadas.
+const semAcento = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function buscar(txt) {
+  const ps = semAcento(txt).split(/\s+/).filter(Boolean);
+  const r = itens.filter(i => { const t = semAcento([i.n, titulo(i), i.marca, i.desc, i.cat, i.ano, i.regiao].join(' ')); return ps.every(p => t.includes(p)); });
+  const n = ps.join(' ').replace(/^n[º°o]?\s*/, '');
+  const exato = itens.find(i => String(i.n) === n);              // número exato vem primeiro
+  return exato ? [exato, ...r.filter(i => i !== exato)] : r;
+}
+function desenharLista() {
+  const q = busca.trim();
+  const r = q ? buscar(q) : filtro === 'falta' ? itens.filter(i => !completo(i.n)) : itens;
+  app.querySelector('.seg').style.display = q ? 'none' : '';
+  document.getElementById('lst').innerHTML = r.length ? r.map(i => '<button class="item" onclick="abrir(\'' + esc(i.n) + '\')">' +
       '<div class="f" style="background-image:url(\'' + esc(i.fotos[0] || '') + '\')"></div>' +
       '<div class="t"><b>' + esc(titulo(i)) + '</b><small>nº ' + esc(i.n) + ' · ' + brl(i.valor) + (i.regiao ? ' · ' + esc(i.regiao) : '') + '</small>' +
       '<div class="sites">' + (i.disp === 'Reservado' ? '<span class="tag rs">Reservado</span>' : '') + statusSites(i.n) + '</div></div></button>').join('')
-    : '<p class="vazio">🎉 Tudo postado nos dois sites (' + feitos + ' ofertas).</p>';
-  app.innerHTML = html;
-  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => { filtro = b.dataset.f; lista(); });
-  window.scrollTo(0, 0);
+    : q ? '<p class="vazio">Nenhuma oferta encontrada com "' + esc(q) + '".</p>'
+    : '<p class="vazio">🎉 Tudo postado nos dois sites (' + itens.length + ' ofertas).</p>';
 }
 
 function tirado(n) { marc[n].tirado = hojeTxt(); gravar(marc, n); lista(); }
@@ -291,7 +310,7 @@ function abrir(n) {
 // ---------- imagem para status (1080 x 1920) ----------
 // A foto vem do Apps Script já em base64 (compartilharDados), então o celular pode montar
 // e salvar a imagem. Nada é gravado no Drive.
-const TELEFONES = ['Vitor (17) 98199-1295 · Diego (17) 98138-1850', 'Caio (17) 99707-0188'];
+const TELEFONES = ['Vitor (17) 98199-1295 · Diego (17) 98138-1850', 'Caio (17) 98130-5583'];
 let imgMarca = true, imgFoto = null, logoImg = null;
 const carregarImg = src => new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; });
 async function fotoDoItem(i) {
@@ -412,6 +431,8 @@ Promise.all([fetch(URL_DADOS + '?formato=json', { credentials:'omit' }).then(r =
     itens = (d.itens || []).filter(i => i.disp !== 'Vendido').map(i => ({ ...i, fotos: i.fotos || [] }));
     itens.sort((a, b) => (Number(a.n) || 0) - (Number(b.n) || 0));
     lista();
+    const n = new URLSearchParams(location.search).get('n');     // anuncio.html?n=57 abre direto na oferta
+    if (n) { if (itens.some(i => String(i.n) === n)) abrir(n); else aviso('A oferta nº ' + n + ' não está publicada na vitrine.'); }
   })
   .catch(() => { app.innerHTML = '<p class="vazio">Não consegui carregar as ofertas. Atualize a página.</p>'; });
 </script>

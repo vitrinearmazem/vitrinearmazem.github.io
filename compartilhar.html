@@ -18,10 +18,14 @@ main{max-width:480px;margin:0 auto;padding:14px 14px 32px}
 .modos button{flex:1;font:inherit;font-size:16px;padding:11px 0;border:1px solid var(--azul);border-radius:10px;background:#fff;color:var(--azul);cursor:pointer}
 .modos button[aria-pressed="true"]{background:var(--azul);color:#fff;font-weight:500}
 #foto{display:block;width:100%;border-radius:12px;background:#E8EBE6}
+#outras{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+#outras img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#E8EBE6}
+#qtd{color:var(--sec);font-size:15px;margin:8px 0 0}
 #semfoto{color:var(--erro);margin:4px 0 10px}
 #txt{white-space:pre-wrap;font-family:inherit;font-size:16px;line-height:1.45;background:#fff;border:1px solid var(--linha);padding:12px 14px;border-radius:12px;margin:12px 0}
 .btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:500;border:0;border-radius:12px;padding:15px;cursor:pointer}
 .btn.principal{background:var(--verde);color:#fff}
+.btn:disabled{opacity:.6}
 .btn.secundario{background:#fff;color:var(--azul);border:1px solid var(--azul);font-size:16px;padding:12px;margin-top:10px}
 #msg{color:var(--sec);font-size:15px;text-align:center;min-height:1.4em}
 #estado{color:var(--sec);text-align:center;padding:48px 10px}
@@ -40,6 +44,8 @@ main{max-width:480px;margin:0 auto;padding:14px 14px 32px}
       <button type="button" data-m="limpo" aria-pressed="false">Limpo (sem contato)</button>
     </div>
     <img id="foto" alt="" hidden>
+    <div id="outras" hidden></div>
+    <p id="qtd" hidden></p>
     <p id="semfoto" hidden>Esta oferta não tem foto.</p>
     <div id="txt"></div>
     <button type="button" class="btn principal" id="btnCompartilhar">📤 Compartilhar</button>
@@ -55,7 +61,7 @@ const SCRIPT = 'https://script.google.com/macros/s/AKfycbzX6TfdgbSE6N6R-M7saDM5B
 const q = new URLSearchParams(location.search);
 const N = q.get('n') || '';
 const TOKEN = q.get('t') || '';
-let TEXTOS = {}, MODO = 'limpo', ARQUIVO = null;
+let TEXTOS = {}, MODO = 'limpo', ARQUIVOS = [];
 
 const $ = id => document.getElementById(id);
 
@@ -88,12 +94,12 @@ async function compartilhar() {
   const msg = $('msg');
   const copiou = await copiarTexto();
   try {
-    if (ARQUIVO && navigator.canShare && navigator.canShare({ files: [ARQUIVO] })) {
-      await navigator.share({ files: [ARQUIVO], text: TEXTOS[MODO] });
-      msg.textContent = 'Pronto! Se o texto não apareceu junto da foto, é só colar como legenda.';
+    if (ARQUIVOS.length && navigator.canShare && navigator.canShare({ files: ARQUIVOS })) {
+      await navigator.share({ files: ARQUIVOS, text: TEXTOS[MODO] });
+      msg.textContent = 'Pronto! Se o texto não apareceu junto das fotos, é só colar na conversa.';
       return;
     }
-    if (!ARQUIVO && navigator.share) {
+    if (!ARQUIVOS.length && navigator.share) {
       await navigator.share({ text: TEXTOS[MODO] });
       msg.textContent = 'Pronto!';
       return;
@@ -106,9 +112,49 @@ async function compartilhar() {
   }
 }
 
+// ---------- todas as fotos da oferta ----------
+// A 1ª foto vem do Apps Script (compartilharDados); as outras vêm da lista da vitrine.
+function variantes(u) {
+  const out = [u];
+  const m = String(u).match(/[?&]id=([\w-]{20,})/) || String(u).match(/\/d\/([\w-]{20,})/);
+  if (m) out.push('https://lh3.googleusercontent.com/d/' + m[1] + '=w1600');
+  return out;
+}
+async function baixarBlob(u) {
+  for (const v of variantes(u)) {
+    try { const r = await fetch(v, { mode: 'cors', credentials: 'omit' }); if (r.ok) { const b = await r.blob(); if (b.size > 1000 && /^image\//.test(b.type)) return b; } } catch (e) {}
+  }
+  return null;
+}
+async function outrasFotos(pLista) {
+  const bt = $('btnCompartilhar'), rotulo = bt.textContent;
+  bt.disabled = true; bt.textContent = 'Carregando as fotos…';
+  let faltou = 0;
+  try {
+    const l = await pLista;
+    const item = ((l && l.itens) || []).find(i => String(i.n) === String(N));
+    const urls = ((item && item.fotos) || []).slice(ARQUIVOS.length ? 1 : 0);
+    const blobs = await Promise.all(urls.map(baixarBlob));
+    blobs.forEach(b => {
+      if (!b) { faltou++; return; }
+      ARQUIVOS.push(new File([b], 'oferta-' + N + '-' + (ARQUIVOS.length + 1) + '.jpg', { type: b.type }));
+      const im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(b);
+      $('outras').appendChild(im); $('outras').hidden = false; $('semfoto').hidden = true;
+    });
+  } catch (e) {}
+  const q = ARQUIVOS.length;
+  if (q > 1 || faltou) {
+    $('qtd').textContent = (q === 1 ? '1 foto vai' : q + ' fotos vão') + ' junto.' + (faltou ? ' Não consegui carregar ' + faltou + '.' : '');
+    $('qtd').hidden = false;
+  }
+  bt.textContent = q > 1 ? '📤 Compartilhar as ' + q + ' fotos' : rotulo;
+  bt.disabled = false;
+}
+
 async function carregar() {
   if (!N) return erro('Link incompleto: falta o número da oferta.');
   $('titulo').textContent = 'Oferta nº ' + N;
+  const pLista = fetch(SCRIPT + '?formato=json', { credentials: 'omit' }).then(r => r.json()).catch(() => null);
   let d;
   try {
     const url = SCRIPT + '?acao=compartilharDados&n=' + encodeURIComponent(N) +
@@ -129,13 +175,14 @@ async function carregar() {
     $('foto').hidden = false;
     const bin = atob(d.foto.b64), arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    ARQUIVO = new File([arr], 'oferta-' + N + '.jpg', { type: d.foto.tipo || 'image/jpeg' });
+    ARQUIVOS = [new File([arr], 'oferta-' + N + '-1.jpg', { type: d.foto.tipo || 'image/jpeg' })];
   } else {
     $('semfoto').hidden = false;
   }
 
   $('estado').hidden = true;
   $('conteudo').hidden = false;
+  outrasFotos(pLista);
 }
 
 document.querySelectorAll('#modos button').forEach(b => b.addEventListener('click', () => usar(b.dataset.m)));
