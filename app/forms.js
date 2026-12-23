@@ -1,6 +1,6 @@
 // Formulários de cadastro e lançamento: negociação, pessoa, anúncio, produto, venda, compra e lançamento.
-import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento } from './lib.js?v=25';
-import { recarregar, ir } from './app.js?v=25';
+import { db, esc, rs, num, q, hoje, somaDias, somaMeses, fmtFone, toast, formulario, abrirModal, fecharModal, htmlCampos, lerCampos, montarPickers, apoio, limparApoio, STATUS_ABERTOS, regraPagamento, contaPagamento, guardarComprovante } from './lib.js?v=26';
+import { recarregar, ir } from './app.js?v=26';
 
 const CATEGORIAS = ['Trator', 'Implemento', 'Acessório', 'Colheitadeira', 'Pulverizador Autopropelido', 'Veículos', 'Outro'];
 
@@ -146,16 +146,18 @@ export async function formLancamento(l) {
     { k: 'pago', r: 'Já está pago', t: 'check' },
     { k: 'observacoes', r: 'Observações', t: 'area' },
   ];
-  formulario('Novo lançamento', campos, { tipo: 'Pagar', vencimento: hoje(), n: 1, forma: 'Pix', categoria: 'Combustível', ...l }, async x => {
+  formulario('Novo lançamento', campos, { tipo: 'Pagar', vencimento: hoje(), n: 1, forma: 'Pix', categoria: 'Combustível', ...l }, async (x, c) => {
     if (!x.valor || !x.descricao) { toast('Informe descrição e valor'); throw new Error('incompleto'); }
     const nome = x.pessoa_nome || forn.find(f => f.id === x.fornecedor_id)?.nome || null;
     await gerarParcelas({ tipo: x.tipo, categoria: x.categoria, descricao: x.descricao, fornecedor_id: x.fornecedor_id, pessoa_nome: nome, valor: x.valor, n: x.n || 1, primeiro: x.vencimento, intervalo: x.intervalo, forma: x.forma });
-    if (x.pago && (x.n || 1) === 1) {
+    const arq = c.querySelector('[data-comprovante]').files[0];
+    if ((x.pago || arq) && (x.n || 1) === 1) {
       const ult = await q(db.from('lancamentos').select('id').eq('descricao', x.descricao).is('pago_em', null).order('created_at', { ascending: false }).limit(1));
-      if (ult[0]) await q(db.from('lancamentos').update({ pago_em: x.vencimento || hoje(), observacoes: x.observacoes }).eq('id', ult[0].id));
+      if (ult[0] && arq) await guardarComprovante(ult[0].id, arq);
+      if (ult[0] && x.pago) await q(db.from('lancamentos').update({ pago_em: x.vencimento || hoje(), observacoes: x.observacoes }).eq('id', ult[0].id));
     }
     toast('Lançado'); recarregar();
-  });
+  }, '<label>Comprovante (foto ou PDF)</label><input type="file" accept="image/*,application/pdf" data-comprovante>');
 }
 
 // ---------- busca de item (produto pelo código ou anúncio pelo nº)
@@ -228,6 +230,7 @@ export async function formVenda({ negociacao, pessoa_id, itens = [], destino, fo
     { k: 'troca_descricao', r: 'Usado recebido na troca (se tiver)' }, { k: 'troca_valor', r: 'Valor da troca', t: 'money' },
     { k: 'observacoes', r: 'Observação (sai no pedido)', t: 'area' },
     { k: 'gerar_compra', r: 'Gerar pedido de compra dos itens sem estoque', t: 'check' },
+    { k: 'montagem', r: 'Precisa de montagem', t: 'check' },
   ];
   const v = { pessoa_id: pessoa_id || negociacao?.pessoa_id, destino, data: hoje(), forma_pagamento: forma && forma !== 'PIX / Dinheiro / Boleto' ? forma : 'Pix', frete, outras_despesas: outras, comissao_parceiro: comissao, somar_juros: !jurosIncluso, prazo_entrega: prazo, vencimento_cliente: hoje(), parceiro_id: negociacao?.parceiro_id || '', gerar_compra: destino === 'armazem' };
   const c = abrirModal(negociacao ? `Fechar negócio · Nº ${negociacao.numero}` : 'Nova venda', `<form class="form">${htmlCampos(campos.slice(0, 1), v)}${BUSCA_ITEM}<div class="card destaque" data-total style="margin-top:8px"></div>${htmlCampos(campos.slice(1), v)}<div class="bts" style="margin-top:18px"><button type="button" class="bt bt-o" data-cancel>Cancelar</button><button class="bt bt-p">Salvar venda</button></div></form>`);

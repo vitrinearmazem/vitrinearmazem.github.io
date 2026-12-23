@@ -1,7 +1,7 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=25';
-import { tela, recarregar } from './app.js?v=25';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=25';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=26';
+import { tela, recarregar } from './app.js?v=26';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=26';
 
 const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões'], ['tv', 'TV']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -109,10 +109,19 @@ export async function telaAnuncio(id) {
 async function ofertantes() {
   const conf = await q(db.rpc('admin_confirmacoes'));
   const msg = c => `Olá ${(c.nome || '').split(' ')[0]}! Aqui é o Vitor, do Armazém do Agro. Pra manter a Vitrine em dia, confirma pra mim se seus equipamentos continuam disponíveis? É só tocar aqui: https://vitrinearmazem.com.br/confirmar.html?o=${c.id}&k=${c.chave}`;
-  const lista = await q(db.from('pessoas').select('id,nome,telefone,cidade,eh_parceiro,anuncios!anuncios_ofertante_id_fkey(id,status)').eq('eh_ofertante', true).order('nome'));
+  const [lista, oa, on] = await Promise.all([
+    q(db.from('pessoas').select('id,nome,telefone,cidade,eh_parceiro,anuncios!anuncios_ofertante_id_fkey(id,status)').eq('eh_ofertante', true).order('nome')),
+    q(db.from('anuncios').select('como_conheceu,ofertante_id').not('como_conheceu', 'is', null)),
+    q(db.from('negociacoes').select('como_conheceu,pessoa_id').not('como_conheceu', 'is', null)),
+  ]);
+  // como conheceram a Vitrine: conta pessoas, não anúncios
+  const origem = {};
+  for (const x of [...oa, ...on]) { const k = x.como_conheceu === 'Indicação' ? 'Indicação de amigo' : x.como_conheceu; if (k) (origem[k] ||= new Set()).add(x.ofertante_id || x.pessoa_id); }
+  const como = Object.entries(origem).map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]);
   tela({
     titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('ofertantes'),
-    corpo: (conf.length ? `<div class="sec">Pedir confirmação <b>${conf.length}</b></div>${conf.map(c => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(c.nome)} (${c.qtd})</div><div class="s">${esc(c.itens)}</div></div>${linkWa(c.telefone, msg(c)) ? `<a class="bt bt-wa bt-mini" href="${esc(linkWa(c.telefone, msg(c)))}" target="_blank" rel="noopener">Enviar</a>` : ''}</div></div>`).join('')}<div class="sec">Todos</div>` : '') + lista.map(p => {
+    corpo: (conf.length ? `<div class="sec">Pedir confirmação <b>${conf.length}</b></div>${conf.map(c => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(c.nome)} (${c.qtd})</div><div class="s">${esc(c.itens)}</div></div>${linkWa(c.telefone, msg(c)) ? `<a class="bt bt-wa bt-mini" href="${esc(linkWa(c.telefone, msg(c)))}" target="_blank" rel="noopener">Enviar</a>` : ''}</div></div>`).join('')}` : '')
+      + (como.length ? `<details class="card"><summary class="t" style="cursor:pointer">Como conheceram a Vitrine</summary>${como.map(([k, n]) => `<div class="kv"><span>${esc(k)}</span><span>${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span></div>`).join('')}</details>` : '') + '<div class="sec">Todos</div>' + lista.map(p => {
       const ar = (p.anuncios || []).filter(a => a.status === 'Disponível').length;
       return `<div class="card" data-href="#/pessoa/${p.id}"><div class="row"><div class="av">${esc(iniciais(p.nome))}</div><div class="f"><div class="t">${esc(p.nome)}</div><div class="s">${esc(p.cidade || '')} · ${(p.anuncios || []).length} anúncio${(p.anuncios || []).length === 1 ? '' : 's'}${ar ? `, ${ar} no ar` : ''}</div>${p.eh_parceiro ? tag('Parceiro', 't-b') : ''}</div>${bolinhaWa(p.telefone)}</div></div>`;
     }).join(''),

@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=25';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=25';
-import { tela, recarregar, ir } from './app.js?v=25';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=25';
+import { gerarPedido, gerarOrdem } from './docs.js?v=26';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=26';
+import { tela, recarregar, ir } from './app.js?v=26';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=26';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -88,11 +88,11 @@ async function usados() {
 
 // ---------- vendas
 async function vendas() {
-  const lista = await q(db.from('vendas').select('id,numero,data,descricao,valor,custo,recebimento,status_entrega,nf_numero,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').order('data', { ascending: false }));
+  const lista = await q(db.from('vendas').select('id,numero,data,descricao,valor,custo,recebimento,status_entrega,nf_numero,montagem,montagem_feita,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').order('data', { ascending: false }));
   tela({
     titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('vendas'), fab: () => formVenda({ destino: 'armazem' }),
     corpo: lista.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${v.numero ? v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')}</div><div class="s">${esc(v.descricao)} · ${dBR(v.data)}</div>
-      ${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entregar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}${!v.nf_numero ? tag('Sem NF', 't-c') : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></div>`).join(''),
+      ${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entregar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}${v.montagem && !v.montagem_feita ? tag('Montar', 't-a') : ''}${!v.nf_numero ? tag('Sem NF', 't-c') : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></div>`).join(''),
   });
 }
 
@@ -121,6 +121,7 @@ export async function telaVenda(id) {
     ['Entregue', v.status_entrega === 'Entregue', v.data_entrega ? dBR(v.data_entrega) : '', 'entregue'],
     ['Recebido', v.recebimento === 'Recebido', lancs.filter(l => l.tipo === 'Receber' && !l.pago_em).length ? 'Ver parcelas abaixo' : '', 'recebido'],
   ];
+  if (!vip && v.montagem) passos.splice(-1, 0, ['Montagem', !!v.montagem_feita, '', 'montagem']);
   const main = tela({
     titulo: v.descricao || 'Venda', voltar: 'Voltar', aba: 'armazem',
     sub: `${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')} ${tag(vip ? 'Vitor Vip · negócio e comissão' : 'Armazém', 't-b')}`,
@@ -147,6 +148,7 @@ export async function telaVenda(id) {
     if (a === 'gerarcompra') formCompra({ venda_id: v.id, destino: 'Venda', itens: itens.filter(i => i.produtos || !i.anuncios).map(i => ({ produto: i.produtos || undefined, descricao: i.descricao, quantidade: i.quantidade, valor_unit: i.custo_unit })) });
     if (a === 'nf') formulario('Nota fiscal', [{ k: 'nf_numero', r: 'Nº da NF' }, { k: 'nf_data', r: 'Data da NF', t: 'date' }, { k: 'nf_enviada', r: 'NF enviada ao cliente', t: 'check' }], { nf_data: v.nf_data || hoje(), nf_numero: v.nf_numero, nf_enviada: v.nf_enviada }, async x => { await q(db.from('vendas').update(x).eq('id', v.id)); recarregar(); });
     if (a === 'entregue') { if (await confirmar('Entregue', 'Marcar a venda como entregue hoje?', 'Entregue')) { await q(db.from('vendas').update({ status_entrega: 'Entregue', data_entrega: hoje() }).eq('id', v.id)); recarregar(); } }
+    if (a === 'montagem') { if (await confirmar('Montagem', 'Marcar a montagem como feita?', 'Feita')) { await q(db.from('vendas').update({ montagem_feita: true }).eq('id', v.id)); recarregar(); } }
     if (a === 'recebido') { if (await confirmar('Recebido', 'Marcar como recebido (e dar baixa nas parcelas em aberto)?', 'Recebido')) { await q(db.from('vendas').update({ recebimento: 'Recebido' }).eq('id', v.id)); await q(db.from('lancamentos').update({ pago_em: hoje() }).eq('venda_id', v.id).eq('tipo', 'Receber').is('pago_em', null)); recarregar(); } }
     if (a === 'editar') editarVenda(v);
     if (a === 'pedido') gerarPedido(v.id);
@@ -161,6 +163,7 @@ function editarVenda(v) {
     { k: 'comissao_recebida', r: 'Comissão recebida (Vitor Vip)', t: 'money', meia: true }, { k: 'taxa_cartao', r: 'Taxa do cartão', t: 'money', meia: true },
     { k: 'vencimento_cliente', r: 'Vencimento combinado', t: 'date', meia: true }, { k: 'previsao_entrega', r: 'Previsão de entrega', t: 'date', meia: true },
     { k: 'status_entrega', r: 'Entrega', t: 'select', op: ['', 'Aguardando fornecedor', 'A entregar', 'Entregue'], meia: true }, { k: 'recebimento', r: 'Recebimento', t: 'select', op: ['A receber', 'Recebido'], meia: true },
+    ...(v.destino === 'armazem' ? [{ k: 'montagem', r: 'Precisa de montagem', t: 'check' }, { k: 'montagem_feita', r: 'Montagem feita', t: 'check' }] : []),
     { k: 'observacoes', r: 'Observações', t: 'area' },
   ], v, async x => { await q(db.from('vendas').update(x).eq('id', v.id)); toast('Salvo'); recarregar(); });
 }
@@ -194,19 +197,19 @@ export { compras as listaCompras };
 
 export async function telaCompra(id) {
   const [c, itens, lancs] = await Promise.all([
-    q(db.from('compras').select('*,fornecedores!compras_fornecedor_id_fkey(id,nome,telefone),vendas!compras_venda_id_fkey(id,numero,descricao)').eq('id', id).single()),
+    q(db.from('compras').select('*,fornecedores!compras_fornecedor_id_fkey(id,nome,telefone),recebido:pessoas!compras_recebido_de_fkey(id,nome),vendas!compras_venda_id_fkey(id,numero,descricao)').eq('id', id).single()),
     q(db.from('compra_itens').select('*,produtos(id,codigo,nome),anuncios(id,numero)').eq('compra_id', id)),
     q(db.from('lancamentos').select('id,descricao,valor,vencimento,pago_em,parcela').eq('compra_id', id).order('vencimento')),
   ]);
   const prox = { 'A pedir': ['Pedido feito', 'Aguardando entrega'], 'Aguardando entrega': ['Recebida (chegou)', 'Recebida'] }[c.status];
   const main = tela({
-    titulo: `${c.fornecedores?.nome || 'Compra'}`, voltar: 'Voltar', aba: 'armazem', sub: `${dBR(c.data)} ${tag(c.status)} ${c.destino === 'Venda' ? tag('Para venda', 't-b') : tag('Estoque', 't-c')}`,
+    titulo: `${c.fornecedores?.nome || (c.recebido ? 'Usado recebido em troca' : 'Compra')}`, voltar: 'Voltar', aba: 'armazem', sub: `${dBR(c.data)} ${tag(c.status)} ${c.destino === 'Venda' ? tag('Para venda', 't-b') : tag('Estoque', 't-c')}`,
     corpo: `<div class="card"><div class="row"><div class="f"><div class="s">Valor</div><div class="num">${rs0(c.valor)}</div></div>${c.frete ? `<div class="f"><div class="s">Frete</div><div class="num" style="color:var(--tx2)">${rs0(c.frete)}</div></div>` : ''}</div></div>
       ${prox ? `<div class="bts"><button class="bt bt-p" data-a="avancar">${prox[0]}</button></div>` : ''}
       <div class="sec">Itens</div>${itens.map(i => `<div class="card">${i.produtos ? `<a href="#/produto/${i.produtos.id}"><span class="cod">${esc(i.produtos.codigo)}</span></a> ` : i.anuncios ? `<span class="cod">Nº ${i.anuncios.numero}</span> ` : ''}<span class="t">${esc(i.descricao || i.produtos?.nome)}</span><div class="s">${+i.quantidade} × ${rs(i.valor_unit)}${i.vai_vitrine ? ' · vai para a vitrine' : ''}</div></div>`).join('')}
       ${c.vendas ? `<div class="card" data-href="#/venda/${c.vendas.id}"><div class="s" style="margin:0">Para a venda</div><div class="t">${c.vendas.numero ? c.vendas.numero + ' · ' : ''}${esc(c.vendas.descricao)}</div></div>` : ''}
       ${lancs.length ? `<div class="sec">Pagamentos</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.parcela ? 'Parcela ' + l.parcela : l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono saida">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
-      <div class="sec">Detalhes</div><div class="card">${[['NF do fornecedor', c.nf], ['Faturamento', c.faturamento ? dBR(c.faturamento) : ''], ['Pedido do fornecedor', c.pedido_fornecedor], ['Condição', c.condicao], ['Forma', c.forma], ['Transportadora', c.transportadora]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('') || '<div class="s">—</div>'}</div>
+      <div class="sec">Detalhes</div><div class="card">${[['Recebido de', c.recebido?.nome], [c.recebido ? 'NF' : 'NF do fornecedor', c.nf], ['Faturamento', c.faturamento ? dBR(c.faturamento) : ''], ['Pedido do fornecedor', c.pedido_fornecedor], ['Condição', c.condicao], ['Forma', c.forma], ['Transportadora', c.transportadora]].filter(([, x]) => x).map(([k, x]) => `<div class="kv"><span>${k}</span><span>${esc(x)}</span></div>`).join('') || '<div class="s">—</div>'}</div>
       <div class="bts"><button class="bt bt-o" data-a="editar">Editar</button>${c.fornecedores ? '<button class="bt bt-o" data-a="fornecedor">Dados do fornecedor</button>' : ''}</div>`,
   });
   main.onclick = async e => {

@@ -1,13 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { encaixa } from './encaixe.js?v=25';
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=25';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=25';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=25';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=25';
-import { telaAgentes } from './achados.js?v=25';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=25';
-import { telaFinanceiro } from './financeiro.js?v=25';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=25';
+import { encaixa } from './encaixe.js?v=26';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=26';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=26';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=26';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=26';
+import { telaAgentes } from './achados.js?v=26';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=26';
+import { telaFinanceiro } from './financeiro.js?v=26';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=26';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -150,7 +150,7 @@ async function telaHoje() {
   const [retornos, analise, vendasPend, contas, abertas, disp, decididos, avisosDono] = await Promise.all([
     q(db.from('negociacoes').select('id,numero,descricao,status,proximo_contato,pessoa_id,origem,como_conheceu,observacoes,parceiro_id,criado_por,visto_em,parceiro:pessoas!negociacoes_parceiro_id_fkey(nome),pessoas!negociacoes_pessoa_id_fkey(nome,telefone)').in('status', STATUS_ABERTOS).lte('proximo_contato', h).order('proximo_contato')),
     q(db.from('anuncios').select('id,numero,descricao,marca,valor,regiao,pessoas:ofertante_id(nome)').eq('status', 'Em análise').order('data')),
-    q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null').order('data', { ascending: false })),
+    q(db.from('vendas').select('id,numero,descricao,destino,recebimento,status_entrega,montagem,montagem_feita,pessoas!vendas_pessoa_id_fkey(nome)').eq('destino', 'armazem').or('recebimento.eq.A receber,status_entrega.neq.Entregue,status_entrega.is.null,and(montagem.is.true,montagem_feita.not.is.true)').order('data', { ascending: false })),
     q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome').is('pago_em', null).lte('vencimento', somaDias(h, 3)).order('vencimento')),
     q(db.from('negociacoes').select('id,numero,descricao,marca,categoria,anuncio_id,anuncios_descartados,pessoa_id,pessoas!negociacoes_pessoa_id_fkey(nome)').in('status', STATUS_ABERTOS)),
     q(db.from('anuncios').select('id,numero,descricao,marca,categoria,valor').eq('status', 'Disponível')),
@@ -202,7 +202,7 @@ async function telaHoje() {
     }
     if (vendasPend.length) {
       out += `<div class="sec">Vendas pendentes <b>${vendasPend.length}</b></div>`;
-      out += vendasPend.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></div>`).join('');
+      out += vendasPend.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.montagem && !v.montagem_feita ? tag('Montar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></div>`).join('');
     }
     if (contas.length) {
       out += `<div class="sec">Contas até ${dCurta(somaDias(h, 3))} <b>${contas.length}</b></div>`;

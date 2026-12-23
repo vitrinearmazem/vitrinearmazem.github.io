@@ -254,3 +254,31 @@ export async function enviarFotos(arquivos, numero) {
   }
   return urls;
 }
+
+// ---------- comprovante de pagamento (foto ou PDF, guardado em pasta privada)
+export async function guardarComprovante(id, arquivo) {
+  const pdf = arquivo.type === 'application/pdf';
+  toast('Enviando o comprovante…');
+  try {
+    const caminho = `comprovantes/${id}_${Date.now()}.${pdf ? 'pdf' : 'jpg'}`;
+    const { error } = await db.storage.from('documentos').upload(caminho, pdf ? arquivo : await reduzir(arquivo, 1600, .8), { contentType: pdf ? 'application/pdf' : 'image/jpeg' });
+    if (error) throw error;
+    await q(db.from('lancamentos').update({ comprovante: caminho }).eq('id', id));
+    toast('Comprovante guardado'); return true;
+  } catch (e) { console.error(e); toast('Não consegui guardar esse comprovante'); return false; }
+}
+export function anexarComprovante(id, depois) {
+  const i = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*,application/pdf' });
+  i.onchange = async () => { if (i.files[0] && await guardarComprovante(id, i.files[0])) depois?.(); };
+  i.click();
+}
+export async function verComprovante(caminho) {
+  const w = window.open('', '_blank');   // abre já, senão o celular bloqueia
+  let url = /^https:/.test(caminho) ? caminho : null;
+  if (!url) url = (await db.storage.from('documentos').createSignedUrl(caminho, 600)).data?.signedUrl;
+  if (!url) { w?.close(); return toast('Não achei esse comprovante'); }
+  if (w) { w.opener = null; w.location = url; } else location.href = url;
+}
+export const opcoesComprovante = (l, depois) => l.comprovante
+  ? [{ t: 'Ver comprovante', f: () => verComprovante(l.comprovante) }, { t: 'Trocar comprovante', f: () => anexarComprovante(l.id, depois) }]
+  : [{ t: 'Anexar comprovante', s: 'Foto ou PDF', f: () => anexarComprovante(l.id, depois) }];

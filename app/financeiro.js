@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario } from './lib.js?v=25';
-import { tela, recarregar } from './app.js?v=25';
-import { formLancamento } from './forms.js?v=25';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=26';
+import { tela, recarregar } from './app.js?v=26';
+import { formLancamento } from './forms.js?v=26';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -36,7 +36,7 @@ async function fluxo() {
   const [contas, pagos, abertos] = await Promise.all([
     apoio('contas'),
     q(db.from('lancamentos').select('tipo,valor,pago_em').not('pago_em', 'is', null)),
-    q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome,parcela,categoria,venda_id,compra_id').is('pago_em', null).order('vencimento')),
+    q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento,pessoa_nome,parcela,categoria,venda_id,compra_id,comprovante').is('pago_em', null).order('vencimento')),
   ]);
   const c = contas[0] || { saldo_inicial: 0, data_saldo: '2000-01-01' };
   const saldo = +c.saldo_inicial + pagos.filter(l => l.pago_em > c.data_saldo).reduce((s, l) => s + (l.tipo === 'Receber' ? +l.valor : -l.valor), 0);
@@ -52,9 +52,10 @@ async function fluxo() {
     if (!g.length) continue;
     corpo += `<div class="sec">${nome} <b>${g.length}</b></div>` + (nome === 'Depois' && !verDepois ? g.slice(0, 12) : g).map(linha).join('') + (nome === 'Depois' && !verDepois && g.length > 12 ? `<button class="bt bt-o" data-verdepois style="width:100%">Ver os outros ${g.length - 12}</button>` : '');
   }
+  let ult = [];
   if (verPagos) {
-    const ult = await q(db.from('lancamentos').select('tipo,descricao,valor,pago_em').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(40));
-    corpo += `<div class="sec">Últimos pagos</div>` + ult.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${dBR(l.pago_em)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></div>`).join('');
+    ult = await q(db.from('lancamentos').select('id,tipo,descricao,valor,pago_em,comprovante').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(40));
+    corpo += `<div class="sec">Últimos pagos</div>` + ult.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${dBR(l.pago_em)}${l.comprovante ? ' · com comprovante' : ''}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><button class="bt bt-o bt-mini" data-mais="${l.id}" aria-label="Mais opções">⋯</button></div></div>`).join('');
   } else corpo += `<div class="bts"><button class="bt bt-o" data-verpagos>Ver últimos pagos</button></div>`;
   const main = tela({ titulo: 'Financeiro', sub: 'Armazém do Agro', aba: 'financeiro', topoExtra: seg('fluxo'), fab: () => formLancamento({}), corpo });
   main.onclick = async e => {
@@ -64,9 +65,12 @@ async function fluxo() {
     if (e.target.closest('[data-verpagos]')) { verPagos = true; recarregar(); }
     const m = e.target.closest('[data-mais]');
     if (m) {
+      const pago = ult.find(x => x.id === m.dataset.mais);
+      if (pago) return menu(pago.descricao, opcoesComprovante(pago, recarregar));
       const l = abertos.find(x => x.id === m.dataset.mais);
       menu(l.descricao, [
         { t: 'Editar', s: 'Valor, vencimento ou descrição', f: () => formulario('Editar lançamento', [{ k: 'descricao', r: 'Descrição' }, { k: 'valor', r: 'Valor', t: 'money', meia: true }, { k: 'vencimento', r: 'Vencimento', t: 'date', meia: true }], l, async x => { await q(db.from('lancamentos').update(x).eq('id', l.id)); toast('Salvo'); recarregar(); }) },
+        ...opcoesComprovante(l, recarregar),
         { t: 'Excluir', s: 'Apaga este lançamento', f: async () => { if (await confirmar('Excluir lançamento', `Apagar "${l.descricao}" (${rs(l.valor)})? Não dá para desfazer.`, 'Excluir')) { await q(db.from('lancamentos').delete().eq('id', l.id)); toast('Excluído'); recarregar(); } } },
       ]);
     }
