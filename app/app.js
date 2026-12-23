@@ -1,13 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { encaixa } from './encaixe.js?v=26';
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=26';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=26';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=26';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=26';
-import { telaAgentes } from './achados.js?v=26';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=26';
-import { telaFinanceiro } from './financeiro.js?v=26';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=26';
+import { encaixa } from './encaixe.js?v=27';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=27';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=27';
+import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=27';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=27';
+import { telaAgentes } from './achados.js?v=27';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=27';
+import { telaFinanceiro } from './financeiro.js?v=27';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=27';
 
 const app = document.getElementById('app');
 const ICONES = {

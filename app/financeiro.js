@@ -1,7 +1,7 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=26';
-import { tela, recarregar } from './app.js?v=26';
-import { formLancamento } from './forms.js?v=26';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=27';
+import { tela, recarregar } from './app.js?v=27';
+import { formLancamento } from './forms.js?v=27';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -54,7 +54,7 @@ async function fluxo() {
   }
   let ult = [];
   if (verPagos) {
-    ult = await q(db.from('lancamentos').select('id,tipo,descricao,valor,pago_em,comprovante').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(40));
+    ult = await q(db.from('lancamentos').select('id,tipo,descricao,valor,pago_em,comprovante').not('pago_em', 'is', null).order('pago_em', { ascending: false }).limit(80));
     corpo += `<div class="sec">Últimos pagos</div>` + ult.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${dBR(l.pago_em)}${l.comprovante ? ' · com comprovante' : ''}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><button class="bt bt-o bt-mini" data-mais="${l.id}" aria-label="Mais opções">⋯</button></div></div>`).join('');
   } else corpo += `<div class="bts"><button class="bt bt-o" data-verpagos>Ver últimos pagos</button></div>`;
   const main = tela({ titulo: 'Financeiro', sub: 'Armazém do Agro', aba: 'financeiro', topoExtra: seg('fluxo'), fab: () => formLancamento({}), corpo });
