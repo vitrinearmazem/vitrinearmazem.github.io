@@ -1,7 +1,7 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=28';
-import { tela, recarregar } from './app.js?v=28';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=28';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, tagAcao, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=29';
+import { tela, recarregar } from './app.js?v=29';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=29';
 
 const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões'], ['tv', 'TV']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -140,7 +140,7 @@ async function comissoes() {
     titulo: 'Vitrine Armazém', aba: 'vitrine', topoExtra: seg('comissoes'),
     corpo: `<div class="card destaque"><div class="s">Vitor Vip em ${nomeMes(+atual.slice(0, 4), +atual.slice(5) - 1).toLowerCase()}</div><div style="font-size:26px;font-weight:800">${rs0(totalAtual)}</div><div class="s">${(porMes[atual] || []).length} negócio${(porMes[atual] || []).length === 1 ? '' : 's'} fechado${(porMes[atual] || []).length === 1 ? '' : 's'}</div></div>
       <div class="sec">Por mês</div><div class="card barras">${meses.slice(0, 8).map(m => { const t = porMes[m].reduce((s, v) => s + resultadoVip(v), 0); return `<div style="margin-bottom:8px"><div class="row"><span class="f">${MES_CURTO[+m.slice(5) - 1]}/${m.slice(2, 4)}</span><b class="mono">${rs0(t)}</b></div><div class="b"><i style="width:${Math.max(2, t / max * 100)}%"></i></div></div>`; }).join('')}</div>
-      <div class="sec">Negócios</div>${vendas.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></div>`).join('')}`,
+      <div class="sec">Negócios</div>${vendas.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.descricao)}</div><div class="s">${dBR(v.data)} · ${esc(v.pessoas?.nome || '')} ${v.recebimento === 'A receber' ? tagAcao('A receber', 't-b', 'recebido', v.id) : ''}</div></div><div class="t mono entrada">${rs0(resultadoVip(v))}</div></div></div>`).join('')}`,
   });
 }
 

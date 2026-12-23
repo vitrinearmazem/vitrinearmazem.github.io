@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=28';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=28';
-import { tela, recarregar, ir } from './app.js?v=28';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=28';
+import { gerarPedido, gerarOrdem } from './docs.js?v=29';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, tagAcao, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=29';
+import { tela, recarregar, ir } from './app.js?v=29';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=29';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -103,8 +103,33 @@ async function vendas() {
   tela({
     titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('vendas'), fab: () => formVenda({ destino: 'armazem' }),
     corpo: lista.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${v.numero ? v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')}</div><div class="s">${esc(v.descricao)} · ${dBR(v.data)}</div>
-      ${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entregar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}${v.montagem && !v.montagem_feita ? tag('Montar', 't-a') : ''}${!v.nf_numero ? tag('Sem NF', 't-c') : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></div>`).join(''),
+      ${v.status_entrega !== 'Entregue' ? tagAcao(v.status_entrega || 'Entregar', 't-a', 'entregue', v.id) : ''}${v.recebimento === 'A receber' ? tagAcao('A receber', 't-b', 'recebido', v.id) : ''}${v.montagem && !v.montagem_feita ? tagAcao('Montar', 't-a', 'montagem', v.id) : ''}${!v.nf_numero ? tagAcao('Sem NF', 't-c', 'nf', v.id) : ''}</div><div style="text-align:right"><div class="t mono">${rs0(v.valor)}</div>${v.custo ? `<div class="s mono">margem ${rs0(v.valor - v.custo)}</div>` : ''}</div></div></div>`).join(''),
   });
+}
+
+// ---------- resolver a pendência pela etiqueta (Hoje, Vendas e Comissões)
+export async function acaoVenda(acao, id) {
+  const v = await q(db.from('vendas').select('id,numero,descricao,nf_numero,nf_data,nf_enviada,pessoas!vendas_pessoa_id_fkey(nome)').eq('id', id).single());
+  const info = `<p class="s" style="margin:12px 2px 0">${esc([v.numero && 'Venda ' + v.numero, v.pessoas?.nome, v.descricao].filter(Boolean).join(' · '))}</p>`;
+  const grava = async (x, msg) => { await q(db.from('vendas').update(x).eq('id', id)); toast(msg); recarregar(); };
+  if (acao === 'montagem') { if (await confirmar('Montagem feita?', [v.pessoas?.nome, v.descricao].filter(Boolean).join(' · '), 'Montagem feita')) await grava({ montagem_feita: true }, 'Montagem confirmada'); return; }
+  if (acao === 'entregue') return formulario('Marcar como entregue', [{ k: 'data', r: 'Entregue em', t: 'date' }], { data: hoje() }, x => grava({ status_entrega: 'Entregue', data_entrega: x.data || hoje() }, 'Entrega confirmada'), info);
+  if (acao === 'nf') return formulario('Nota fiscal', [{ k: 'nf_numero', r: 'Nº da NF' }, { k: 'nf_data', r: 'Data da NF', t: 'date' }, { k: 'nf_enviada', r: 'NF enviada ao cliente', t: 'check' }], { ...v, nf_data: v.nf_data || hoje() }, x => grava(x, 'NF salva'), info);
+  if (acao === 'recebido') {
+    const ab = await q(db.from('lancamentos').select('id,valor').eq('venda_id', id).eq('tipo', 'Receber').is('pago_em', null));
+    const aviso = ab.length ? `<p class="s" style="margin:6px 2px 0">Dá baixa em ${ab.length === 1 ? '1 parcela' : ab.length + ' parcelas'} em aberto: <b>${rs(ab.reduce((s, l) => s + +l.valor, 0))}</b></p>` : '';
+    return formulario('Marcar como recebido', [{ k: 'data', r: 'Recebido em', t: 'date' }], { data: hoje() }, async x => {
+      if (ab.length) await q(db.from('lancamentos').update({ pago_em: x.data || hoje() }).in('id', ab.map(l => l.id)));
+      await grava({ recebimento: 'Recebido' }, 'Recebimento confirmado');
+    }, info + aviso);
+  }
+}
+// dar baixa numa conta (a pagar ou a receber) sem sair da tela
+export async function baixarConta(id) {
+  const l = await q(db.from('lancamentos').select('id,tipo,descricao,valor,vencimento').eq('id', id).single()), pagar = l.tipo === 'Pagar';
+  return formulario(pagar ? 'Marcar como pago' : 'Marcar como recebido', [{ k: 'valor', r: 'Valor', t: 'money', meia: true }, { k: 'pago_em', r: pagar ? 'Pago em' : 'Recebido em', t: 'date', meia: true }], { valor: l.valor, pago_em: hoje() }, async x => {
+    await q(db.from('lancamentos').update({ pago_em: x.pago_em || hoje(), valor: x.valor || l.valor }).eq('id', id)); toast('Baixa feita'); recarregar();
+  }, `<p class="s" style="margin:12px 2px 0">${esc(l.descricao)}${l.vencimento ? ' · vence ' + dBR(l.vencimento) : ''}</p>`);
 }
 
 export async function telaVenda(id) {

@@ -219,6 +219,8 @@ export const limparApoio = n => { delete cache[n]; };
 export const STATUS_ABERTOS = ['Pesquisando', 'Sem resposta', 'Adiou'];
 export const corStatus = s => ({ Pesquisando: 't-b', 'Sem resposta': 't-a', Adiou: 't-c', Perdido: 't-v', Finalizado: 't-g', 'Disponível': 't-g', 'Em análise': 't-a', Vendido: 't-c', Retirado: 't-c', Reservado: 't-a', Rascunho: 't-c', 'A pedir': 't-a', 'Aguardando entrega': 't-b', Recebida: 't-g' }[s] || 't-c');
 export const tag = (txt, cls) => txt ? `<span class="tag ${cls || corStatus(txt)}">${esc(txt)}</span>` : '';
+// etiqueta que resolve a pendência na hora (tocar abre a confirmação; quem trata é o acaoVenda, em armazem.js)
+export const tagAcao = (txt, cls, acao, id) => `<button type="button" class="tag tag-bt ${cls}" data-acaovenda="${acao}|${id}">${esc(txt)} ›</button>`;
 // de onde veio a demanda e se ainda não foi aberta
 export const CANAIS = [['marketplace', 'Marketplace'], ['parceiro', 'Parceiro'], ['site', 'Site'], ['manual', 'Manual']];
 export const canal = n => /^Facebook Marketplace/i.test(n.como_conheceu || n.observacoes || '') ? 'marketplace'

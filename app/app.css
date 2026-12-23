@@ -40,6 +40,7 @@ a.card,button.card,.card[data-href]{cursor:pointer;width:100%;text-align:left;bo
 .row>.f{flex:1}
 .av{width:38px;height:38px;border-radius:50%;background:var(--azulc);color:var(--azul);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
 .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:8px;padding:2px 7px;white-space:nowrap;margin:4px 4px 0 0}
+.tag-bt{border:0;font-family:inherit;font-size:13px;padding:8px 11px;min-height:36px;border-radius:10px;cursor:pointer}
 .t-v{background:var(--vermc);color:var(--verm)}.t-a{background:var(--ambarc);color:var(--ambar)}.t-g{background:var(--verdec);color:var(--verde)}.t-b{background:var(--azulc);color:var(--azul)}.t-c{background:#eef0f4;color:#5b6577}
 .vazio{color:var(--tx2);font-size:14px;padding:14px 4px}
 .num{font-weight:800;font-size:20px}

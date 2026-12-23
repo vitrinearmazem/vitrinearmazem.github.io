@@ -1,13 +1,13 @@
 // App Armazém do Agro – casca, login, navegação, busca e tela Hoje.
-import { encaixa } from './encaixe.js?v=28';
-import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=28';
-import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=28';
-import { telaArmazem, telaProduto, telaVenda, telaCompra } from './armazem.js?v=28';
-import { telaVitrine, telaAnuncio } from './vitrine.js?v=28';
-import { telaAgentes } from './achados.js?v=28';
-import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=28';
-import { telaFinanceiro } from './financeiro.js?v=28';
-import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=28';
+import { encaixa } from './encaixe.js?v=29';
+import { db, esc, rs, rs0, hoje, somaDias, dExtenso, dCurta, quando, diasAte, iniciais, toast, q, menu, bolinhaWa, tag, tagAcao, STATUS_ABERTOS, CANAIS, canal, ehNova, tagsOrigem, norm, abrirModal, fecharModal, formulario, SUPABASE_URL } from './lib.js?v=29';
+import { telaPessoas, telaPessoa, telaDemandas } from './pessoas.js?v=29';
+import { telaArmazem, telaProduto, telaVenda, telaCompra, acaoVenda, baixarConta } from './armazem.js?v=29';
+import { telaVitrine, telaAnuncio } from './vitrine.js?v=29';
+import { telaAgentes } from './achados.js?v=29';
+import { telaAvisos, ligarAvisos, desligarAvisos, avisosLigados } from './avisos.js?v=29';
+import { telaFinanceiro } from './financeiro.js?v=29';
+import { formNegociacao, formPessoa, formAnuncio, formProduto, formLancamento, formVenda, formCompra, formFornecedor } from './forms.js?v=29';
 
 const app = document.getElementById('app');
 const ICONES = {
@@ -202,11 +202,11 @@ async function telaHoje() {
     }
     if (vendasPend.length) {
       out += `<div class="sec">Vendas pendentes <b>${vendasPend.length}</b></div>`;
-      out += vendasPend.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div></div><div>${v.status_entrega !== 'Entregue' ? tag(v.status_entrega || 'Entrega', 't-a') : ''}${v.montagem && !v.montagem_feita ? tag('Montar', 't-a') : ''}${v.recebimento === 'A receber' ? tag('A receber', 't-b') : ''}</div></div></div>`).join('');
+      out += vendasPend.map(v => `<div class="card" data-href="#/venda/${v.id}"><div class="row"><div class="f"><div class="t">${esc(v.pessoas?.nome || '')} · ${esc(v.descricao)}</div><div class="s">${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${v.destino === 'vitor_vip' ? 'Vitor Vip' : 'Armazém'}</div><div>${v.status_entrega !== 'Entregue' ? tagAcao(v.status_entrega || 'Entregar', 't-a', 'entregue', v.id) : ''}${v.montagem && !v.montagem_feita ? tagAcao('Montar', 't-a', 'montagem', v.id) : ''}${v.recebimento === 'A receber' ? tagAcao('A receber', 't-b', 'recebido', v.id) : ''}</div></div></div></div>`).join('');
     }
     if (contas.length) {
       out += `<div class="sec">Contas até ${dCurta(somaDias(h, 3))} <b>${contas.length}</b></div>`;
-      out += contas.map(l => `<div class="card" data-href="#/financeiro/fluxo"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${quando(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div></div></div>`).join('');
+      out += contas.map(l => `<div class="card" data-baixa="${l.id}" style="cursor:pointer"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${quando(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${l.tipo === 'Pagar' ? '−' : '+'} ${rs(l.valor)}</div><button type="button" class="bt bt-s bt-mini" style="min-height:36px">${l.tipo === 'Pagar' ? 'Pagar' : 'Receber'}</button></div></div>`).join('');
     }
     return out;
   };
@@ -286,6 +286,9 @@ async function rota() {
 window.addEventListener('hashchange', rota);
 // cartões clicáveis (div com data-href, para poder ter botão de WhatsApp dentro)
 document.addEventListener('click', e => {
+  // etiquetas que resolvem a pendência e contas para dar baixa
+  const av = e.target.closest('[data-acaovenda]'), bx = e.target.closest('[data-baixa]');
+  if (av || bx) return void (av ? acaoVenda(...av.dataset.acaovenda.split('|')) : baixarConta(bx.dataset.baixa)).catch(err => { console.error(err); toast('Não consegui abrir. Tente de novo.'); });
   const c = e.target.closest('[data-href]');
   if (!c || e.target.closest('a,button,input,select,textarea')) return;
   location.hash = c.dataset.href;
