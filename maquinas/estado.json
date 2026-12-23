@@ -2400,14 +2400,37 @@
    "valor": 65000,
    "hor": 0,
    "fotos": [
-    "https://lh3.googleusercontent.com/d/1gGAwUdOShHiRPBh1YRyhlTTYVbwvDLON",
-    "https://lh3.googleusercontent.com/d/1A3_f0i_WsrdP6mc5GSt4ShuLcbuYZxLE",
-    "https://lh3.googleusercontent.com/d/1gUv9l_FQ1VuKJ2CVsvtL6RrgwHB2Ayet"
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/105/1797991538873_1.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/105/1797991539796_2.jpg",
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/105/1797991540502_3.jpg"
    ],
    "disp": "1 unidade"
   },
   "antigos": [],
-  "capaVersao": "12f50579",
+  "capaVersao": "cbfab676",
+  "atualizado": "2026-12-22"
+ },
+ "107": {
+  "arquivo": "107-terris-piloto-eletrico-smart7-pro-2-5-cm.html",
+  "situacao": "Disponível",
+  "dados": {
+   "n": 107,
+   "cat": "Acessório",
+   "cond": "Novo",
+   "marca": "Terris",
+   "desc": "Piloto elétrico Smart7 Pro 2,5 cm",
+   "ano": "",
+   "estado": "Novo",
+   "regiao": "Rio Preto",
+   "valor": 45000,
+   "hor": 0,
+   "fotos": [
+    "https://ghpixgbohihgeprlvzcy.supabase.co/storage/v1/object/public/fotos/107/1797987370100_1.jpg"
+   ],
+   "disp": "1 unidade"
+  },
+  "antigos": [],
+  "capaVersao": "8d0f567b",
   "atualizado": "2026-12-22"
  }
 }
