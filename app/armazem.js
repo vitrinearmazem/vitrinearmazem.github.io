@@ -1,8 +1,8 @@
 // Armazém do Agro (a empresa): produtos com código, usados próprios, vendas e compras.
-import { gerarPedido, gerarOrdem } from './docs.js?v=27';
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=27';
-import { tela, recarregar, ir } from './app.js?v=27';
-import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=27';
+import { gerarPedido, gerarOrdem } from './docs.js?v=28';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, tag, toast, formulario, confirmar, botaoWa, fotoUrl, apoio, somaDias, somaMeses, enviarFotos } from './lib.js?v=28';
+import { tela, recarregar, ir } from './app.js?v=28';
+import { formProduto, formVenda, formCompra, formAnuncio, gerarParcelas, formFornecedor } from './forms.js?v=28';
 
 const ABAS = [['produtos', 'Produtos'], ['usados', 'Usados'], ['vendas', 'Vendas'], ['compras', 'Compras']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/armazem/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
@@ -14,7 +14,13 @@ export async function telaArmazem(aba) {
   return produtos();
 }
 
-// ---------- produtos (com filtro de marca)
+// "Em estoque" x "Todos": vale para Produtos e Usados e fica lembrado no aparelho
+let soEstoque = false;
+try { soEstoque = localStorage.getItem('armazem_so_estoque') === '1'; } catch (e) {}
+const guardaEstoque = v => { soEstoque = v; try { localStorage.setItem('armazem_so_estoque', v ? '1' : '0'); } catch (e) {} };
+const chipsEstoque = (tem, total) => `<div class="chips" style="margin-bottom:6px"><button class="chip ${soEstoque ? 'on' : ''}" data-est="1">Em estoque (${tem})</button><button class="chip ${soEstoque ? '' : 'on'}" data-est="0">Todos (${total})</button></div>`;
+
+// ---------- produtos (com filtro de estoque e de marca)
 let marcaSel = '';
 async function produtos() {
   const [lista, est, abertas] = await Promise.all([
@@ -25,22 +31,24 @@ async function produtos() {
   const E = Object.fromEntries(est.map(e => [e.produto_id, e]));
   const interessados = {};
   abertas.forEach(n => { const pid = n.produto_id || n.anuncios?.produto_id; if (pid) interessados[pid] = (interessados[pid] || 0) + 1; });
-  const marcas = [...new Set(lista.map(p => p.marca))].sort((a, b) => a.localeCompare(b));
-  if (marcaSel && !marcas.includes(marcaSel)) marcaSel = '';
+  const tem = p => E[p.id]?.estoque > 0;
   const corpo = (s = '') => {
-    const f = lista.filter(p => (!marcaSel || p.marca === marcaSel) && (!s || `${p.codigo} ${p.nome} ${p.marca}`.toLowerCase().includes(s)));
-    return `<div class="chips" style="margin-bottom:8px"><button class="chip ${!marcaSel ? 'on' : ''}" data-marca="">Todas</button>${marcas.map(m => `<button class="chip ${m === marcaSel ? 'on' : ''}" data-marca="${esc(m)}">${esc(m)}</button>`).join('')}</div>`
+    const base = soEstoque ? lista.filter(tem) : lista;
+    const marcas = [...new Set(base.map(p => p.marca))].sort((a, b) => a.localeCompare(b));
+    if (marcaSel && !marcas.includes(marcaSel)) marcaSel = '';
+    const f = base.filter(p => (!marcaSel || p.marca === marcaSel) && (!s || `${p.codigo} ${p.nome} ${p.marca}`.toLowerCase().includes(s)));
+    return chipsEstoque(lista.filter(tem).length, lista.length) + `<div class="chips" style="margin-bottom:8px"><button class="chip ${!marcaSel ? 'on' : ''}" data-marca="">Todas as marcas</button>${marcas.map(m => `<button class="chip ${m === marcaSel ? 'on' : ''}" data-marca="${esc(m)}">${esc(m)}</button>`).join('')}</div>`
       + (f.length ? f.map(p => {
         const e = E[p.id] || {};
         return `<div class="card" data-href="#/produto/${p.id}"><div class="row"><div class="f"><div class="row" style="gap:8px"><span class="cod">${esc(p.codigo)}</span><span class="t">${esc(p.nome)}</span></div>
           <div class="s" style="margin-top:4px">${esc(p.marca)} · ${e.estoque > 0 ? `<b style="color:var(--verde)">estoque ${+e.estoque}</b>` : 'sem estoque'}${e.n_vendas ? ` · ${e.n_vendas} venda${e.n_vendas > 1 ? 's' : ''}` : ''}${e.ultimo_custo ? ` · últ. custo ${rs0(e.ultimo_custo)}` : ''}</div></div>
           <div>${interessados[p.id] ? tag(interessados[p.id] + ' interessado' + (interessados[p.id] > 1 ? 's' : ''), 't-g') : ''}${p.na_vitrine ? tag('Na vitrine', 't-b') : ''}</div></div></div>`;
-      }).join('') : '<div class="vazio">Nenhum produto.</div>');
+      }).join('') : `<div class="vazio">${soEstoque ? 'Nada em estoque aqui.' : 'Nenhum produto.'}</div>`);
   };
   const main = tela({ titulo: 'Armazém do Agro', aba: 'armazem', busca: 'Código, nome ou marca', topoExtra: seg('produtos'), fab: () => formProduto({ marca: marcaSel || '' }), corpo: corpo() });
   const inp = document.querySelector('[data-busca]');
   inp.oninput = () => (main.innerHTML = corpo(inp.value.toLowerCase().trim()));
-  main.onclick = e => { const b = e.target.closest('[data-marca]'); if (b) { marcaSel = b.dataset.marca; main.innerHTML = corpo(inp.value.toLowerCase().trim()); } };
+  main.onclick = e => { const x = e.target.closest('[data-est]'); if (x) { guardaEstoque(x.dataset.est === '1'); main.innerHTML = corpo(inp.value.toLowerCase().trim()); return; } const b = e.target.closest('[data-marca]'); if (b) { marcaSel = b.dataset.marca; main.innerHTML = corpo(inp.value.toLowerCase().trim()); } };
 }
 
 export async function telaProduto(id) {
@@ -79,11 +87,14 @@ export async function telaProduto(id) {
 // ---------- usados próprios do Armazém (cada um é único)
 async function usados() {
   const lista = await q(db.from('anuncios').select('id,numero,descricao,marca,ano,valor,status,fotos').eq('dono', 'armazem').is('produto_id', null).order('numero', { ascending: false }));
-  tela({
-    titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('usados'), fab: () => formAnuncio({ dono: 'armazem', condicao: 'Usado' }),
-    corpo: `<div class="s" style="margin:4px 4px 10px;color:var(--tx2);font-size:13px">Usados do próprio Armazém (troca ou compra para revender). Cada máquina é única.</div>`
-      + (lista.length ? lista.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao, a.ano].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></div>`).join('') : '<div class="vazio">Nenhum usado próprio.</div>'),
-  });
+  const tem = a => !['Vendido', 'Retirado'].includes(a.status);
+  const corpo = () => {
+    const f = soEstoque ? lista.filter(tem) : lista;
+    return `<div class="s" style="margin:4px 4px 10px;color:var(--tx2);font-size:13px">Usados do próprio Armazém (troca ou compra para revender). Cada máquina é única.</div>` + chipsEstoque(lista.filter(tem).length, lista.length)
+      + (f.length ? f.map(a => `<div class="card" data-href="#/anuncio/${a.id}"><div class="row"><div class="f"><div class="t">Nº ${a.numero} · ${esc([a.marca, a.descricao, a.ano].filter(Boolean).join(' '))}</div><div class="s">${rs0(a.valor)}</div></div>${tag(a.status)}</div></div>`).join('') : `<div class="vazio">${soEstoque ? 'Nenhum usado em estoque agora.' : 'Nenhum usado próprio.'}</div>`);
+  };
+  const main = tela({ titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('usados'), fab: () => formAnuncio({ dono: 'armazem', condicao: 'Usado' }), corpo: corpo() });
+  main.onclick = e => { const x = e.target.closest('[data-est]'); if (x) { guardaEstoque(x.dataset.est === '1'); main.innerHTML = corpo(); } };
 }
 
 // ---------- vendas
@@ -127,6 +138,7 @@ export async function telaVenda(id) {
     sub: `${v.numero ? 'Venda ' + v.numero + ' · ' : ''}${esc(v.pessoas?.nome || '')} ${tag(vip ? 'Vitor Vip · negócio e comissão' : 'Armazém', 't-b')}`,
     corpo: `<div class="card"><div class="row"><div class="f"><div class="s">${vip && v.comissao_recebida != null ? 'Comissão' : 'Venda'}</div><div class="num">${rs0(vip && v.comissao_recebida != null ? v.comissao_recebida : v.valor)}</div></div>${v.custo ? `<div class="f"><div class="s">Custo</div><div class="num" style="color:var(--tx2)">${rs0(v.custo)}</div></div>` : ''}<div class="f"><div class="s">Resultado</div><div class="num" style="color:${resultado >= 0 ? 'var(--verde)' : 'var(--verm)'}">${rs0(resultado)}</div></div></div>
       ${despesas ? `<div class="s" style="margin-top:6px">Despesas: ${[v.frete && 'frete ' + rs0(v.frete), v.outras_despesas && 'outras ' + rs0(v.outras_despesas), v.comissao_parceiro && 'parceiro ' + rs0(v.comissao_parceiro), v.taxa_cartao && 'cartão ' + rs0(v.taxa_cartao)].filter(Boolean).join(' · ')}${!vip && v.imposto ? ` · imposto estimado ${rs0(v.imposto)} (referência)` : ''}</div>` : ''}</div>
+      ${vip && v.recebimento === 'A receber' ? '<div class="bts"><button class="bt bt-g" data-a="recebido">Marcar como recebido</button></div>' : ''}
       ${vip ? '' : `<div class="sec">Andamento</div><div class="card" style="padding:6px 13px">${passos.map(([r, ok, s, a]) => `<div class="row" style="padding:7px 0"><div style="width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;${ok ? 'background:var(--verde)' : 'border:2px solid #cfd5df'}">${ok ? '✓' : ''}</div><div class="f"><div class="t" style="font-size:14px;${ok ? '' : 'color:var(--tx2)'}">${r}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>${a && (!ok || a === 'abrircompra') ? `<button class="bt bt-s bt-mini" data-a="${a}">${a === 'abrircompra' ? 'Abrir' : ok ? 'Ver' : 'Marcar'}</button>` : ''}</div>`).join('')}</div>`}
       <div class="sec">Itens</div>${itens.map(i => `<div class="card"><div class="row"><div class="f">${i.produtos ? `<span class="cod">${esc(i.produtos.codigo)}</span> ` : i.anuncios ? `<span class="cod">Nº ${i.anuncios.numero}</span> ` : ''}<span class="t">${esc(i.descricao || i.produtos?.nome || i.anuncios?.descricao)}</span><div class="s">${+i.quantidade} × ${rs(i.valor_unit)}${i.custo_unit ? ' · custo ' + rs(i.custo_unit) : ''}</div></div></div></div>`).join('')}
       ${lancs.length ? `<div class="sec">Financeiro</div>${lancs.map(l => `<div class="card"><div class="row"><div class="f"><div class="t">${esc(l.descricao)}</div><div class="s">${l.pago_em ? 'Pago em ' + dBR(l.pago_em) : 'Vence ' + dBR(l.vencimento)}</div></div><div class="t mono ${l.tipo === 'Pagar' ? 'saida' : 'entrada'}">${rs(l.valor)}</div>${!l.pago_em ? `<button class="bt bt-s bt-mini" data-pago="${l.id}">Pago</button>` : ''}</div></div>`).join('')}` : ''}
@@ -182,12 +194,12 @@ async function paraVitrine(itens) {
 }
 
 // ---------- compras (A pedir → Aguardando entrega → Recebida)
-let statusCompra = 'abertas';
+let statusCompra = 'todas'; // abre mostrando tudo: com "Em aberto" a tela parecia vazia
 async function compras() {
   const lista = await q(db.from('compras').select('id,data,descricao,valor,status,destino,nf,fornecedores!compras_fornecedor_id_fkey(nome),vendas!compras_venda_id_fkey(numero)').order('data', { ascending: false }));
   const corpo = () => {
     const f = lista.filter(c => statusCompra === 'todas' || (statusCompra === 'abertas' ? c.status !== 'Recebida' : c.status === statusCompra));
-    return `<div class="chips" style="margin-bottom:8px">${[['abertas', 'Em aberto'], ['A pedir', 'A pedir'], ['Aguardando entrega', 'Aguardando'], ['Recebida', 'Recebidas'], ['todas', 'Todas']].map(([k, r]) => `<button class="chip ${k === statusCompra ? 'on' : ''}" data-st="${k}">${r}</button>`).join('')}</div>`
+    return `<div class="chips" style="margin-bottom:8px">${[['todas', 'Todas'], ['abertas', 'Em aberto'], ['A pedir', 'A pedir'], ['Aguardando entrega', 'Aguardando'], ['Recebida', 'Recebidas']].map(([k, r]) => `<button class="chip ${k === statusCompra ? 'on' : ''}" data-st="${k}">${r}</button>`).join('')}</div>`
       + (f.length ? f.map(c => `<div class="card" data-href="#/compra/${c.id}"><div class="row"><div class="f"><div class="t">${esc(c.fornecedores?.nome || '—')} · ${esc(c.descricao || '')}</div><div class="s">${dBR(c.data)} · ${c.destino === 'Venda' ? 'para venda ' + (c.vendas?.numero || '') : 'estoque'}${c.nf ? ' · NF ' + esc(c.nf) : ''}</div>${tag(c.status)}</div><div class="t mono">${rs0(c.valor)}</div></div></div>`).join('') : '<div class="vazio">Nenhuma compra aqui.</div>');
   };
   const main = tela({ titulo: 'Armazém do Agro', aba: 'armazem', topoExtra: seg('compras'), fab: () => formCompra({}), corpo: corpo() });
