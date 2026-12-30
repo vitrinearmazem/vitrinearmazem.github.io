@@ -1,7 +1,7 @@
 // Relatórios do Financeiro: contas pagas, a pagar, recebidas, a receber e fluxo geral, em qualquer período, com PDF e Excel.
-import { db, esc, rs, q, hoje, iso, dParse, dBR, somaDias, toast, apoio, nomeMes, abrirModal } from './lib.js?v=33';
-import { tela, recarregar } from './app.js?v=33';
-import { pdf, script, empresa, limpo } from './docs.js?v=33';
+import { db, esc, rs, q, hoje, iso, dParse, dBR, somaDias, toast, apoio, nomeMes, abrirModal } from './lib.js?v=34';
+import { tela, recarregar } from './app.js?v=34';
+import { pdf, script, empresa, limpo } from './docs.js?v=34';
 
 const TIPOS = {
   pagas: { n: 'Contas pagas', tipo: 'Pagar', campo: 'pago_em', data: 'Pago em', quem: 'Fornecedor' },

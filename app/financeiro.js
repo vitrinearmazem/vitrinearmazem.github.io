@@ -1,8 +1,8 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=33';
-import { tela, recarregar } from './app.js?v=33';
-import { formLancamento } from './forms.js?v=33';
-import { relatorios } from './relatorios.js?v=33';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=34';
+import { tela, recarregar } from './app.js?v=34';
+import { formLancamento } from './forms.js?v=34';
+import { relatorios } from './relatorios.js?v=34';
 
 const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Fixas'], ['relatorios', 'Relatórios']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
@@ -107,6 +107,8 @@ async function resultado() {
   lancs.filter(l => l.tipo === 'Pagar' && !(l.venda_id && l.categoria === 'Taxa de cartão') && G[l.categoria] && !/^Fluxo|Vitor Vip|Custos Variáveis/.test(G[l.categoria])).forEach(l => { desp[G[l.categoria]] = (desp[G[l.categoria]] || 0) + +l.valor; });
   // frete sem venda ligada (ex.: máquina em demonstração) também é despesa do mês; o frete com venda já entra pela venda
   lancs.filter(l => l.tipo === 'Pagar' && l.categoria === 'Fretes' && !l.venda_id).forEach(l => { desp['Fretes sem venda (demonstração e outros)'] = (desp['Fretes sem venda (demonstração e outros)'] || 0) + (+l.valor || 0); });
+  // impostos e taxas pagos (o imposto estimado da venda é só referência e não desconta)
+  lancs.filter(l => l.tipo === 'Pagar' && l.categoria === 'Impostos').forEach(l => { desp['Impostos e taxas'] = (desp['Impostos e taxas'] || 0) + (+l.valor || 0); });
   const outras = lancs.filter(l => l.tipo === 'Receber' && G[l.categoria] === 'Outras receitas').reduce((s, l) => s + +l.valor, 0);
   const totDesp = Object.values(desp).reduce((s, v) => s + v, 0);
   const res = fat - cmv - varv - totDesp;

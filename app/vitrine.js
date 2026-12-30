@@ -1,7 +1,7 @@
 // Vitrine Armazém (classificado, resultado no Vitor Vip): anúncios, ofertantes e comissões.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, tagAcao, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=33';
-import { tela, recarregar } from './app.js?v=33';
-import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=33';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, somaDias, tag, tagAcao, toast, confirmar, botaoWa, bolinhaWa, fotoUrl, fotoMini, enviarFotos, linkWa, tagsOrigem, menu, iniciais, formulario, MES_CURTO, nomeMes } from './lib.js?v=34';
+import { tela, recarregar } from './app.js?v=34';
+import { formAnuncio, formNegociacao, formVenda } from './forms.js?v=34';
 
 const ABAS = [['anuncios', 'Anúncios'], ['ofertantes', 'Ofertantes'], ['comissoes', 'Comissões'], ['tv', 'TV']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/vitrine/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}</div>`;
