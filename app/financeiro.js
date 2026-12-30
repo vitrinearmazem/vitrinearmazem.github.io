@@ -1,15 +1,17 @@
 // Financeiro do Armazém (o antigo Gestão): fluxo de caixa, contas fixas e resultado do mês.
-import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=32';
-import { tela, recarregar } from './app.js?v=32';
-import { formLancamento } from './forms.js?v=32';
+import { db, esc, rs, rs0, q, hoje, dBR, dCurta, dExtenso, somaDias, quando, tag, toast, apoio, MES_CURTO, nomeMes, menu, confirmar, formulario, opcoesComprovante } from './lib.js?v=33';
+import { tela, recarregar } from './app.js?v=33';
+import { formLancamento } from './forms.js?v=33';
+import { relatorios } from './relatorios.js?v=33';
 
-const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Contas fixas']];
+const ABAS = [['fluxo', 'Fluxo'], ['resultado', 'Resultado'], ['fixos', 'Fixas'], ['relatorios', 'Relatórios']];
 const seg = a => `<div class="seg">${ABAS.map(([k, n]) => `<a href="#/financeiro/${k}" class="${k === a ? 'on' : ''}">${n}</a>`).join('')}<a href="#/armazem/compras">Compras</a></div>`;
 
 export async function telaFinanceiro(aba) {
   await gerarFixosDoMes();
   if (aba === 'resultado') return resultado();
   if (aba === 'fixos') return fixos();
+  if (aba === 'relatorios') return relatorios(seg('relatorios'));
   return fluxo();
 }
 
@@ -66,7 +68,13 @@ async function fluxo() {
     const m = e.target.closest('[data-mais]');
     if (m) {
       const pago = ult.find(x => x.id === m.dataset.mais);
-      if (pago) return menu(pago.descricao, opcoesComprovante(pago, recarregar));
+      if (pago) return menu(pago.descricao, [
+        { t: 'Editar', s: 'Valor, data ou descrição', f: () => formulario('Editar lançamento', [{ k: 'descricao', r: 'Descrição' }, { k: 'valor', r: 'Valor', t: 'money', meia: true }, { k: 'pago_em', r: pago.tipo === 'Receber' ? 'Recebido em' : 'Pago em', t: 'date', meia: true }], pago, async x => {
+          if (!x.descricao || !x.valor || !x.pago_em) { toast('Preencha descrição, valor e data'); throw new Error('campo vazio'); }
+          await q(db.from('lancamentos').update(x).eq('id', pago.id)); toast('Salvo'); recarregar();
+        }) },
+        ...opcoesComprovante(pago, recarregar),
+      ]);
       const l = abertos.find(x => x.id === m.dataset.mais);
       menu(l.descricao, [
         { t: 'Editar', s: 'Valor, vencimento ou descrição', f: () => formulario('Editar lançamento', [{ k: 'descricao', r: 'Descrição' }, { k: 'valor', r: 'Valor', t: 'money', meia: true }, { k: 'vencimento', r: 'Vencimento', t: 'date', meia: true }], l, async x => { await q(db.from('lancamentos').update(x).eq('id', l.id)); toast('Salvo'); recarregar(); }) },

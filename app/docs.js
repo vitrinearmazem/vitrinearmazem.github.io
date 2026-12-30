@@ -1,6 +1,6 @@
 // Documentos em PDF: cotação, pedido de venda, proposta (financiamento) e ordem de faturamento. Mesmo conteúdo dos PDFs antigos.
-import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=32';
-import { calcula } from './sim.js?v=32';
+import { db, esc, q, hoje, dBR, dParse, somaDias, num, toast, fmtFone, linkWa, formulario, abrirModal, fecharModal } from './lib.js?v=33';
+import { calcula } from './sim.js?v=33';
 
 const AZUL = '#0E4D8A', CINZA = '#5B6570', BORDA = '#C9CDD1';
 const brl = v => 'R$ ' + (Math.round((+v || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -116,7 +116,7 @@ export function docCotacao(x) {
 }
 
 // ---------- dados
-const empresa = async () => (await q(db.from('config').select('valor').eq('chave', 'empresa').single())).valor;
+export const empresa = async () => (await q(db.from('config').select('valor').eq('chave', 'empresa').single())).valor;
 const diaUtilAntes = s => { let d = somaDias(s, -1); while ([0, 6].includes(dParse(d).getDay())) d = somaDias(d, -1); return d; };
 export function montarVenda(v, itens, lancs, compras, emp) {
   const p = v.pessoas || {}, fin = v.financiamento || {}, total = +v.valor || 0, troca = +v.troca_valor || 0, financ = !!v.financiamento;
@@ -159,9 +159,9 @@ async function lerVenda(id) {
 }
 
 // ---------- gerar, guardar e enviar
-const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+export const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 let lib;
-async function pdf(doc) {
+export async function pdf(doc) {
   lib ||= (async () => {
     await script('https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/pdfmake.min.js'); await script('https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/vfs_fonts.js');
     const b = await (await fetch('/logo.jpg')).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
@@ -169,7 +169,7 @@ async function pdf(doc) {
   doc.images = { logo: await lib };
   return new Promise((ok, no) => { try { window.pdfMake.createPdf(doc).getBlob(ok); } catch (e) { no(e); } });
 }
-const limpo = s => s_(s).normalize('NFD').replace(/[^\w .-]/g, '').replace(/\s+/g, ' ').slice(0, 60).trim();
+export const limpo = s => s_(s).normalize('NFD').replace(/[^\w .-]/g, '').replace(/\s+/g, ' ').slice(0, 60).trim();
 async function pronto(titulo, docs, { fone, msg, aoEnviar } = {}) {
   toast('Gerando o PDF…');
   const arqs = [];
